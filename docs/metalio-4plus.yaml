@@ -1,0 +1,210 @@
+# Metalio E-Ink 4 Plus — dữ liệu phần cứng/phần mềm tối giản
+# checked: 2026-12-17 | nguồn: README các repo công khai (mục sources), CHƯA kiểm trên máy thật
+# conflict = các nguồn nói khác nhau; unverified = chưa có nguồn xác nhận
+
+device:
+  name: Metalio E-Ink 4 Plus
+  size_mm: [71, 122, 7.8]
+  weight_g: 100-110            # conflict giữa các trang bán
+  battery_mah: 2000
+  board_rev: [V1.3, V1.4]      # XSTL/MODE khác nhau theo rev, xem vendor config.h
+
+soc:
+  chip: ESP32-S31              # RISC-V; vài trang bán ghi nhầm ESP32-S3
+  flash_mb: 16
+  psram: 16MB octal @200MHz
+  wifi: on-chip (2.4GHz b/g/n; tx power nên giới hạn 15dBm)
+  ble: on-chip (NimBLE)
+  toolchain: ESP-IDF 6.1 (target esp32s31 = preview) | pioarduino 61.04.00-RC1 + Arduino-ESP32 4.0.0-RC1
+  flasher: esptool >= 5.6.0, --chip esp32s31
+  cpu_note: phải chạy 320MHz khi vẽ màn hình
+
+display:
+  panel: E0470A14-AF           # conflict: vendor ghi ED047TC2_1216
+  inch: 4.7
+  res: [1216, 684]             # native ngang; UI dọc 684x1216
+  ppi: 297
+  gray: 16
+  interface: parallel 8-bit, không có controller trên kính (EPDiy)
+  pmic: TPS65185 @0x68
+  refresh:
+    full: GC16 mọi pixel (nháy)
+    fast: DU trên pixel thay đổi (>1/4 màn hình thì GC16)
+    gray_overlay: GC16, dùng cho anti-alias chữ và ảnh
+
+gpio:
+  i2c: {sda: 0, scl: 1, hz: 400000}
+  expander_int: 2              # chung với INT accel
+  epd: {d0_d7: 8-15, xcl: 16, xle: 17, xoe: 18, xstl: 4, mode: 19, spv: 35, border: 37, ckv: 40}
+  touch_int: 5
+  frontlight: {cool: 6, warm: 7}   # PWM 20kHz 10-bit, driver YX6016N
+  sdmmc: {d0_d3: 20-23, clk: 24, cmd: 25}   # 4-bit
+  usb_ana_sw: 36               # low = USB MSC (OTG HS), high = USB-Serial-JTAG
+  bt_audio_uart: {tx: 39, rx: 38}
+  i2s: {bclk: 42, ws: 43, dout: 44, din: 45}
+  boot_key: 61                 # = nút AI, chủ máy đã xác nhận (stock: giữ 500ms = push-to-talk)
+
+expander_tca9555:              # @0x20, tương thích PCA9555
+  p0_0: VCOM_CTRL
+  p0_1: PWRUP
+  p0_2: WAKEUP
+  p0_3: MOTOR
+  p0_4: PA_EN
+  p0_5: SCREEN_CAM_RAIL
+  p0_7: PWR_GOOD (in)
+  p1_0: VOL_UP (in)
+  p1_1: VOL_DOWN (in)
+  p1_2: TOUCH_RST
+  p1_3: PWR_KEY_PULSE          # xung tắt nguồn
+  p1_4: RADIO_PA_RAIL          # phải luôn bật, TPS65185 phụ thuộc
+  p1_6: RTC_INT (in)
+  p1_7: POWER_KEY (in)
+
+i2c_devices:
+  touch: FT6336U @0x38         # raw 684x1216 dọc, 2 điểm chạm
+  rtc: PCF8563 @0x51
+  fuel_gauge: BQ27220 @0x55
+  charger: CX25601N @0x6B      # mặc định 1000mA
+  accel: SC7A20H @0x19         # alt 0x18, không có gyro
+
+inputs:
+  physical: [BOOT/AI (gpio61), POWER, VOL_UP, VOL_DOWN]
+  bezel_touch: {home: [100, 1600], prev: [200, 1600], next: [300, 1600]}   # toạ độ raw FT6336U
+  touch: tap, swipe, hold, 2 ngón
+
+other_hw: [microSD, motor rung, loa + 2 mic qua module BT audio BH1098G, cổng camera, 4G tuỳ bản]
+
+power:
+  awake_idle_ma: 59            # 80MHz, tắt đèn
+  radio_rail_idle_ma: 11
+  light_sleep: không dùng được trên pioarduino 61.04.00-RC1 (hỏng frame buffer PSRAM); vendor IDF có bản vá
+  sleep_model: tắt nguồn hẳn, bấm POWER = cold boot
+
+flash_layout:
+  stock: {parttable: 0x8000, ota: 2x5MB, font_data: 5MB}
+  crosspoint: {bootloader: 0x2000, parttable: 0x8000, app0: 0x10000, app_size: 0x640000, ota: 2 slot, spiffs: 0x360000}
+  note: bootloader phải build cùng ESP-IDF với app; sau khi flash phải tắt/bật nguồn bằng tay
+
+software:
+  stock:
+    repo: CloudZao/Metalio-E-INK4-Plus
+    stack: ESP-IDF 6.1 + LVGL + EPDiy (nền xiaozhi-esp32)
+    license: MIT
+    formats: [.ebook, .epub, .txt]
+    features: [AI voice, checklist, wallpaper, USB MSC, AP/WiFi/APP transfer, BLE page turner]
+  crosspoint_upstream:
+    repo: crosspoint-reader/crosspoint-reader
+    branch: feat-metalio-eink4plus   # PR 4277, open, chưa merge
+    stack: Arduino + PlatformIO + freeink-sdk
+    license: MIT
+    version: 2.1.0-dev
+  kaft:
+    repo: maxvoltar/kaft-crosspoint   # branch theme; fork của PR 4277, UI cảm ứng viết lại
+    build: pio run -e metalio_eink4_plus -t upload   # PlatformIO >= 6.2, Python 3.13
+    formats: [epub, xtc, txt]
+    features: [web server + WebDAV, USB MSC, OTA, OPDS, KOReader sync, BLE page turner, plugins, đèn warm/cool, auto warmth]
+  bartiprime:
+    repo: bartiprime/metalio-crosspoint-public
+    build: ESP-IDF 6.1 của vendor, chỉ kiểm trên Windows
+    extra: [TTS, từ điển StarDict, light sleep, lật trang bằng nghiêng]
+  others:
+    - ngttai/esp_eink_reader            # ESP-IDF, TXT/EPUB, tiếng Việt
+    - Mikeung/metalio-4plus-firmware    # UI tiếng Việt, EPUB/TXT, TTS, OTA
+    - trantrungkienvt/meta-page-metalio4plus   # fork Pico Page, GPL-3.0
+    - thebitsworld/inkdesk-metalio      # fork vendor, giữ lớp driver
+
+vendor_design:                 # từ repo hãng CloudZao/Metalio-E-INK4-Plus, commit 6ef40d7 (2026-12-11), MIT
+  # nguồn chuẩn: main/boards/metalio-e-ink4-plus/config.h + main/sysmgmt/power/policy/README.en.md
+  idf: ESP-IDF 6.1.0 (tag công khai v6.1; target esp32s31 là preview)
+  panel:
+    vcom_default_mv: 1200      # phạm vi hợp lệ 1000-3000, bước 10
+    vcom_calibration: lưu trong flash của chip BT audio (slot 470, bản ghi "V1|-mV|panel_id"), đọc bằng AT+RDATA=470 qua UART1; KHÔNG nằm trong flash ESP32
+    vcom_fallback_levels_mv: [1200, 1600, 2000]   # khi không đọc được bản ghi
+    tps_wakeup_delay_us: 4000
+    tps_power_down: hạ P0.0/P0.1, 50ms sau hạ P0.2, chờ 120ms
+    refresh_profiles: [clear, balanced, fast]     # mặc định balanced
+    full_refresh_every: [10, 15, 20]              # số lần làm mới cục bộ
+    reader_antialias_default: off
+    content_inset_px: 2
+  frontlight:
+    driver: YX6016N, PWM trên GPIO6 (lạnh) / GPIO7 (ấm)
+    max_duty_percent: 10       # giới hạn của hãng cho mỗi kênh
+    rule: chỉ bật lại sau khi khung hình đã vẽ xong; ép về 0 trước khi cắt nguồn
+  keys:
+    long_press_ms: {boot: 500, power_off: 3000}
+    power_off_pulse: P1.3, 15 xung, mỗi mức 100ms
+    wake_from_standby: [POWER, BOOT]             # phím cảm ứng viền không đánh thức được
+    haptic_pulse_ms: [35, 50, 70]
+  rails:
+    P0_5: nguồn màn hình/camera, cắt khi ngủ, chờ 80ms sau khi bật lại
+    P1_4: nguồn chung 4G + BT + loa, hãng giữ nguyên khi ngủ
+    P0_4: PA loa, tắt khi không phát âm
+    P0_6: chọn đường âm thanh (0 = BT)
+  buses: {i2c_hz: 100000, bt_audio_uart: "115200 8N1", sdmmc: "4-bit, 20MHz mặc định, nhận thẻ 400kHz rồi 100kHz", psram: "octal 200MHz"}
+  cpu_mhz: {active: 320, idle: 53, active_hold_ms: 1500}
+  wifi_max_tx_power: 48        # đơn vị 0,25dBm = 12dBm
+  standby:
+    idle_to_standby_s: 300
+    auto_off_options_s: [1800, 3600, 10800, 86400]
+    method: light sleep theo lát <= 60s, đánh thức bằng EXT1 mức thấp trên GPIO2 (phím qua expander) và GPIO61
+    s31_fix: phải chuyển clock PSRAM sang XTAL trước khi ngủ, hiệu chỉnh lại MPLL khi thức (module s31_sleep của hãng)
+    sleep_pins: bus EPD và SDMMC kéo về 0 và giữ (gpio_hold); expander chuyển hết thành output trừ phím đánh thức
+  battery:
+    full_mv: 4300
+    discharge_curve_mv: [3300, 3481, 3565, 3624, 3663, 3702, 3757, 3828, 3919, 4021, 4211]   # 0..100% mỗi 10%
+    charge_current_ma: {options: [500, 1000, 1500], default: 1000}
+  touch: FT6336U, khởi động kiểm firmware cảm ứng (bản 0x04); chế độ ngủ sâu của chip không được hỗ trợ
+  sd: thẻ không hỗ trợ rút nóng; trước khi ngủ phải unmount và kéo chân về 0
+  extra_pins:
+    cellular_uart2: {tx: 58, rx: 59, mrdy: 60, srdy: 3}
+    camera: {d0: 46, pclk: 54, mclk: 55, vsync: 56, href: 57}
+  stock_partitions: {nvs: 0x9000, otadata: 0xd000, phy: 0xf000, model: 0x10000, ota_0: 0x80000 (5M), ota_1: 0x580000 (5M), resources: 0xa80000, font_data: 0xae4000 (5M), coredump: 0xfe4000}
+  bsp_size_lines: {display: 13286, power: 2707, input: 1845, storage: 3721, bus: 1043, io: 267, rtc: 208, haptics: 388}
+
+refresh_compare:               # đọc từ source ngày 2026-12-17, chưa đo trên máy
+  waveform_stock: {DU: 20 phase, GC16: 48 phase, GL16: 48 phase}
+  phase_ms: ~35                # suy từ log Mikeung: GC16-48 toàn màn ~1,67s
+  crosspoint_freeink:
+    page_turn: GC16 rút gọn, toàn màn hình   # không có đường DU -> mọi thao tác ~1s+
+    stack: Arduino, vòng lặp chính đồng bộ, không DFS, không light sleep
+  meta_page:
+    page_turn: {balanced: GL16 ~31-32 phase, fast: DU 14 phase}
+    stack: ESP-IDF 6.1 gốc + driver vendor, esp_pm 80-320MHz, light sleep chạy, giữ rail panel 8s
+    extra: [remap 6 phím kể cả AI, vùng chạm 3x3, VI/EN, web flasher, OTA, 2x7MB OTA]
+    formats: [epub, txt]       # không có xtc
+    license: GPL-3.0-or-later
+    version: 1.6.0
+    maturity:                  # kiểm 2026-12-17
+      commits: 15 (2026-12-04 -> 2026-12-10)
+      releases: 7 (1.0.0 -> 1.6.0 trong 5 ngày), 1-6 lượt tải mỗi bản
+      issues: 0
+      on_device_checklist: 0/9 đã đánh dấu
+      coredump: không có
+      upstream: eMUQI/pico-page (không hỗ trợ Metalio; có host test + danh sách nghiệm thu)
+    source_facts:              # đọc từ commit 4b2c610 (2026-12-10)
+      waveform_có_sẵn: [GC16 48, GL16 48, GC16/GL16 rút gọn 36/37, GL16 gray8 30, DU 20, DU 14, DU 8]
+      panel_bus: 8-bit, pixel clock 20MHz
+      present: đồng bộ, có cập nhật theo vùng và chỉ pixel thay đổi, có đo copy/poweron/draw
+      input: task riêng, lấy mẫu 10ms (40ms khi rỗi), debounce 30ms, ngắt đánh thức
+      frontlight: PWM 20kHz 10-bit, giới hạn 40% duty tối đa
+      build_opt: -Os (tối ưu kích thước)
+      perf_tooling: cấu hình performance + tools/summarize_reader_perf.py
+      perf_targets_upstream: {input_to_app_p95_ms: 30, page_prepare_p95_ms: 50}
+      key_actions: [prev, next, refresh, tools, library]   # chưa có bật/tắt đèn
+      settings_fields: ~45 (ReaderSettings, lưu TOML trên thẻ)
+      qr: có sẵn bộ vẽ QR
+      default_font: Literata
+      build: ESP-IDF 6.1, tools/build_metalio4plus.sh (macOS chưa ai xác nhận)
+  mikeung:
+    page_turn: GL16 37 phase
+    ui: {normal: DU 20 phase, typing: DU 8 phase}
+    stack: ESP-IDF 6.1 gốc + EPDiy vá cho S31
+    app_offset: 0x20000
+
+sources:
+  - https://github.com/CloudZao/Metalio-E-INK4-Plus
+  - https://github.com/maxvoltar/freeink-sdk/blob/kaft/docs/metalio-eink4-plus-support.md
+  - https://github.com/crosspoint-reader/crosspoint-reader/pull/4277
+  - https://github.com/maxvoltar/kaft-crosspoint
+  - https://github.com/bartiprime/metalio-crosspoint-public
+  - https://ereadercatalog.com/e-readers/metalio-e-ink-4-plus

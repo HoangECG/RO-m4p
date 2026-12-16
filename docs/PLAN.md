@@ -1,0 +1,449 @@
+# Plan triển khai: ROM đọc sách mới cho Metalio E-Ink 4 Plus
+
+Cập nhật: 2026-12-17.
+
+File này là bản tổng hợp đầy đủ để bắt đầu viết ROM. Thông số phần cứng chi tiết nằm ở [metalio-4plus.yaml](metalio-4plus.yaml); cách build và ghi máy nằm ở [../firmware/README.md](../firmware/README.md).
+
+## 0. Trạng thái hiện tại
+
+| Hạng mục | Trạng thái |
+|---|---|
+| Hướng đi | Đã chốt với chủ máy: dự án mới, dựa trên tài liệu thiết kế của hãng |
+| Môi trường build | Đã cài: ESP-IDF 6.1 tại `~/esp/esp-idf-v6.1`, công cụ tại `~/.espressif` (khoảng 4,3 GB) |
+| M0 (bản chẩn đoán) | Đã build được trên Mac (app 227 KB). **Chưa chạy trên máy** |
+| Sao lưu flash gốc | Chưa làm |
+| Mã nguồn | `firmware/` và `docs/` chưa commit |
+| Việc kế tiếp không cần máy | Dựng trình giả lập và bộ đọc sách (M2) |
+| Việc kế tiếp cần máy | Chủ máy sao lưu flash, ghi M0, gửi log |
+
+## 1. Mục tiêu
+
+Một firmware viết mới, chỉ để đọc sách:
+
+- Hiệu năng đọc là ưu tiên số một: lật trang nhanh, cảm ứng không trễ, không khựng khi làm mới màn hình.
+- Cài đặt thật ít nhưng đủ dùng; không có tính năng trang trí.
+- Nút AI bật/tắt đèn nền; có profile đèn.
+- Chuyển sách qua USB và Wi-Fi (tự phát hoặc vào mạng có sẵn, có QR).
+- Cài được từ bất kỳ firmware nào đang có trên máy.
+
+## 2. Quyết định đã chốt với chủ máy
+
+| Việc | Quyết định |
+|---|---|
+| Cách làm | Dự án mới. Không dựa trên CrossPoint, Kaft hay Meta Page |
+| "Mới hoàn toàn" | Toàn bộ ứng dụng viết mới. Riêng phần phát waveform cho panel và phần sửa lỗi ngủ của chip lấy nguyên mã của hãng (MIT). Chủ máy đã đồng ý ngày 2026-12-17 |
+| Thử ROM khác | Chủ máy không cài thử ROM nào khác |
+| Nút AI | Là nút BOOT vật lý (GPIO61) |
+| Định dạng sách | EPUB, TXT, XTC |
+| Ngôn ngữ | Mặc định tiếng Anh, đổi được sang tiếng Việt |
+| Font | Roboto mặc định cho giao diện và đọc sách; nạp được font khác từ thẻ |
+| Cách cài | Bộ đầy đủ ghi qua USB, không phụ thuộc firmware đang cài |
+| Giả lập | Phần mềm thử trên trình giả lập ở Mac; phần cứng thử trên máy thật |
+
+## 3. Phạm vi
+
+### 3.1 Có trong bản 1.0
+
+- Đọc EPUB, TXT, XTC; nhớ vị trí; mục lục; đánh dấu trang; nhảy tới phần trăm.
+- Thư viện dạng danh sách, có thư mục, xếp theo mới đọc hoặc theo tên.
+- Chỉnh chữ: font, cỡ, giãn dòng, lề, căn đều.
+- Hai chế độ lật trang: Nhanh (đen/trắng) và Nét (16 mức xám); làm sạch màn hình định kỳ và bằng tay.
+- Đèn nền: bật/tắt bằng nút AI, 3 profile độ sáng + độ ấm.
+- Chuyển file: USB hiện thành ổ đĩa; Wi-Fi tự phát hoặc vào mạng, có QR, trang web tải sách lên.
+- Ngủ, thức, tắt máy, tự ngủ, tự tắt; mở máy vào thẳng trang đang đọc.
+- Hiển thị pin, trạng thái sạc, đồng hồ.
+- Giao diện Anh / Việt.
+
+### 3.2 Không làm
+
+AI và giọng nói, loa, micro, đọc to; Bluetooth (điều khiển lật trang, âm thanh); camera; 4G; cảm biến nghiêng (tự xoay, lắc để lật trang); xoay ngang màn hình; chế độ tối; lưới ảnh bìa; từ điển; thống kê đọc; đồng bộ đám mây, OPDS, KOReader; PDF, MOBI, AZW; cập nhật firmware qua mạng; hình nền; ứng dụng và trò chơi; ngôn ngữ ngoài Anh và Việt.
+
+Phần cứng không dùng được giữ ở trạng thái tắt hoặc nghỉ (mục 5.13).
+
+## 4. Kiến trúc
+
+### 4.1 Ba lớp
+
+```
+app/     Màn hình và điều khiển: Thư viện, Đọc, Bảng nhanh, Cài đặt, Chuyển file
+core/    Bộ đọc: EPUB / TXT / XTC -> dàn trang -> ảnh trang
+board/   Phần cứng: panel, phím, cảm ứng, đèn, pin, thẻ nhớ, USB, Wi-Fi, nguồn
+```
+
+`core/` và `app/` không gọi trực tiếp ESP-IDF. Chúng chỉ nói chuyện với phần cứng qua một giao diện duy nhất (`platform.h`): vẽ một vùng với một chế độ làm mới, nhận sự kiện phím/chạm, đặt đèn, đọc pin và giờ, đọc/ghi file, ngủ/tắt, bật/tắt mạng. Giao diện này có hai bản cài đặt: `board/` cho máy thật và `sim/` cho Mac.
+
+### 4.2 Cấu trúc thư mục
+
+```
+firmware/
+  main/                 app_main, nối các lớp
+  components/
+    board/              phần cứng viết mới (C)
+    vendor_epd/         mã hãng giữ nguyên: EPDiy cho S31, TPS65185, waveform, s31_sleep (kèm giấy phép)
+    core/               bộ đọc (C++17)
+    app/                màn hình và bộ vẽ giao diện (C++17)
+    third_party/        thư viện bên ngoài (mục 4.5)
+  assets/               Roboto, chuỗi Anh/Việt, biểu tượng
+sim/                    bản chạy trên Mac: xuất PNG và cửa sổ
+tests/                  test trên máy tính, sách mẫu sinh bằng script
+docs/                   plan, dữ liệu phần cứng
+```
+
+### 4.3 Luồng việc
+
+| Luồng | Việc | Ghi chú |
+|---|---|---|
+| Nhập | Đọc phím và cảm ứng mỗi 10 ms, đưa sự kiện vào hàng đợi | Ưu tiên cao nhất; không bao giờ chờ màn hình |
+| Giao diện | Xử lý sự kiện, quyết định vẽ gì | |
+| Dựng trang | Dàn trang và vẽ sẵn các trang trước/sau vào bộ đệm | Chạy nền, huỷ được |
+| Panel | Nhận khung hình, chọn waveform, bật/tắt nguồn panel | Một luồng duy nhất được chạm vào panel |
+| Lưu trữ | Ghi vị trí đọc, chỉ mục, cài đặt | Ghi an toàn: file tạm rồi đổi tên |
+| Mạng | Wi-Fi và máy chủ web | Chỉ tồn tại khi mở màn Chuyển file |
+
+### 4.4 Thiết kế cho tốc độ
+
+- **Ảnh trang dựng sẵn trong PSRAM.** Một trang đen/trắng 684×1216 khoảng 104 KB. Giữ sẵn trang hiện tại, vài trang sau và vài trang trước. Lật trang chỉ còn chép bộ đệm rồi phát waveform.
+- **Chạm được xếp hàng** khi màn hình đang vẽ; nhiều lần chạm liên tiếp gộp lại, không mất và không dồn ứ.
+- **Chỉ mục dàn trang lưu trên thẻ**, khoá theo (sách, font, cỡ, giãn dòng, lề, căn đều). Mở lại sách và nhảy trang không phải dàn lại.
+- **Mở máy vào thẳng trang đang đọc:** khi tắt lưu ảnh trang cuối; khi bật vẽ lại ngay rồi mới nạp sách ở nền.
+- **Nguồn panel giữ vài giây** sau mỗi khung hình để lần lật kế tiếp không phải bật lại.
+- **CPU 320 MHz khi vẽ, 53 MHz khi rỗi** (theo hãng).
+- **Không dùng LVGL.** Giao diện vẽ thẳng vào bộ đệm, chỉ làm mới vùng thay đổi.
+- **Wi-Fi tắt hẳn** trừ khi mở màn Chuyển file.
+
+### 4.5 Thư viện bên ngoài
+
+| Việc | Thư viện | Giấy phép |
+|---|---|---|
+| Điều khiển panel | EPDiy bản hãng đã chỉnh cho S31 | LGPL-3.0 (gốc), phần của hãng MIT |
+| Giải nén ZIP | miniz | MIT |
+| Đọc XML/XHTML | expat | MIT |
+| Dựng chữ TTF/OTF | FreeType (cần hinting cho chữ đen/trắng) | FTL |
+| Giải mã JPEG/PNG | stb_image | Public domain / MIT |
+| Mã QR | qrcodegen | MIT |
+| USB ổ đĩa | esp_tinyusb | Apache-2.0 / MIT |
+| Font | Roboto | Giấy phép mở; ghi rõ bản và giấy phép khi nhúng |
+
+## 5. Hạng mục phần cứng (`board/`)
+
+Nguồn chuẩn cho mọi con số: `config.h` và tài liệu nguồn của hãng, đã chép vào mục `vendor_design` của file dữ liệu.
+
+| # | Hạng mục | Việc phải làm | Mốc |
+|---|---|---|---|
+| 5.1 | Khởi động và nguồn | Bus I2C (SDA0/SCL1, 100 kHz như hãng, có khoá); bộ mở rộng IO: ghi mức ra trước, đổi hướng sau; bật nguồn màn hình (P0.5) và nguồn chung (P1.4); chờ 80 ms; USB về chế độ nạp/log | M0 |
+| 5.2 | Phím | BOOT (GPIO61), Vol+, Vol−, POWER qua bộ mở rộng IO, có ngắt GPIO2; chống dội 30 ms; phân biệt bấm ngắn / giữ (BOOT 500 ms, POWER 3 s) | M0, M1 |
+| 5.3 | Cảm ứng | FT6336U: reset qua P1.2 (thấp 10 ms, chờ 300 ms); đọc 2 điểm; đổi toạ độ sang màn hình dọc; chạm, vuốt, giữ; 3 phím viền HOME/PREV/NEXT (y ≈ 1600, x = 100/200/300, sai số 30). Chỉ đọc và ghi log phiên bản firmware cảm ứng, không tự nâng cấp | M1 |
+| 5.4 | Panel | Đưa mã hãng vào: EPDiy, TPS65185, waveform. Bốn kiểu làm mới: nhanh (DU), nét (GL16 rút gọn), sạch (GC16 toàn màn hình), theo vùng cho giao diện. Ghi thời gian chép / bật nguồn / vẽ của mỗi khung hình | M1 |
+| 5.5 | VCOM | Đọc hiệu chỉnh của tấm panel từ chip Bluetooth audio (UART1 TX39/RX38, 115200, `AT+RDATA=470`, bản ghi `V1\|-mV\|panel`); hợp lệ trong 1000–3000 mV; không đọc được thì dùng 1200 mV | M1 |
+| 5.6 | Đèn nền | PWM 20 kHz 10-bit trên GPIO6 (lạnh) và GPIO7 (ấm); trần 10% duty mỗi kênh; đường cong độ sáng theo cảm nhận; trộn lạnh/ấm; tắt trước khi cắt nguồn, bật lại sau khi khung hình vẽ xong | M0, M4 |
+| 5.7 | Pin và sạc | BQ27220: điện áp, dòng; phần trăm tính theo đường cong xả của hãng; CX25601N: trạng thái sạc, có cắm USB hay không, dòng sạc 1000 mA như hãng; tự tắt khi pin cạn | M0, M6 |
+| 5.8 | Đồng hồ | PCF8563: đọc/ghi giờ. Đặt giờ tự động từ trình duyệt khi tải sách lên, không cần máy chủ giờ | M5 |
+| 5.9 | Thẻ nhớ | SDMMC 4-bit, 20 MHz như hãng (nhận thẻ ở 400 kHz, không được thì 100 kHz), FAT32, tên file dài UTF-8; unmount và kéo chân về 0 trước khi ngủ; không hỗ trợ rút nóng | M2 |
+| 5.10 | USB | Mặc định là cổng nạp/log. Chế độ ổ đĩa: GPIO36 xuống thấp, TinyUSB tốc độ cao, ứng dụng nhả thẻ trong lúc máy tính dùng | M5 |
+| 5.11 | Wi-Fi | Tự phát (AP) và vào mạng (STA); công suất phát tối đa 12 dBm; tắt hẳn khi rời màn Chuyển file | M5 |
+| 5.12 | Nguồn và ngủ | CPU 320/53 MHz, giữ mức cao 1,5 s sau thao tác cuối; ngủ light sleep theo lát ≤ 60 s bằng trình tự của hãng (chuyển clock PSRAM, kéo bus panel và thẻ về 0 rồi giữ, cắt P0.5, giữ P1.4); thức bằng POWER hoặc BOOT; tắt nguồn bằng 15 xung trên P1.3 | M6 |
+| 5.13 | Phần không dùng | Loa (P0.4) luôn tắt; cảm biến nghiêng đưa về nghỉ và nhả đường ngắt chung; modem 4G, camera, I2S không khởi tạo; chip Bluetooth audio chỉ dùng để đọc VCOM lúc khởi động | M1, M6 |
+| 5.14 | Rung | Mô-tơ P0.3, xung 35/50/70 ms; mặc định tắt | M4 |
+| 5.15 | Chẩn đoán | Phân vùng core dump; lưu lý do treo ra thẻ; log hiệu năng bật/tắt được khi build | M1, M7 |
+
+## 6. Hạng mục bộ đọc (`core/`)
+
+| # | Hạng mục | Việc phải làm |
+|---|---|---|
+| 6.1 | ZIP | Đọc mục lục file, giải nén theo dòng, không nạp cả file vào RAM |
+| 6.2 | EPUB: cấu trúc | `container.xml` → OPF (tên sách, tác giả, bìa, thứ tự chương) → mục lục (EPUB 3 nav, dự phòng NCX của EPUB 2) |
+| 6.3 | EPUB: nội dung | XHTML → đoạn, tiêu đề, đậm, nghiêng, danh sách, trích dẫn, xuống dòng, ký tự thực thể; bảng hiển thị thành các dòng chữ |
+| 6.4 | EPUB: kiểu dáng | Tập con CSS: đậm/nghiêng, căn lề, thụt đầu dòng, ngắt trang. Bỏ qua phần còn lại |
+| 6.5 | Ảnh | JPEG/PNG trong sách và ảnh bìa; thu nhỏ vừa trang; chuyển sang 16 mức xám hoặc đen/trắng có dither; giới hạn kích thước để không hết bộ nhớ |
+| 6.6 | TXT | UTF-8 (có hoặc không BOM), UTF-16; đọc theo dòng, không nạp cả file; nhận biết dòng tiêu đề chương đơn giản |
+| 6.7 | XTC | Đọc phần đầu và bảng trang; hiện trang ảnh 1-bit và 2-bit; canh giữa hoặc co giãn khi khác cỡ màn hình. Đặc tả lấy từ `lib/Xtc` của CrossPoint (MIT) |
+| 6.8 | Font | FreeType; Roboto 4 kiểu (thường, đậm, nghiêng, đậm nghiêng) nhúng sẵn; font TTF/OTF trong `/fonts` trên thẻ; bộ đệm nét chữ trong PSRAM; ô vuông cho ký tự thiếu |
+| 6.9 | Chữ tiếng Việt | Chuẩn hoá Unicode về dạng dựng sẵn (NFC) để dấu không lệch; kiểm đủ mọi chữ có dấu |
+| 6.10 | Ngắt dòng | Theo khoảng trắng và dấu câu; căn đều hai bên; thụt đầu dòng; khoảng cách đoạn; không để dòng lẻ đầu/cuối trang khi tránh được |
+| 6.11 | Dàn trang | Theo từng chương; đếm tổng số trang ở nền; lưu chỉ mục lên thẻ |
+| 6.12 | Vẽ trang | Ra ảnh 1-bit (Nhanh) hoặc 4-bit khử răng cưa (Nét); dòng trạng thái: chương hoặc tiến độ, pin, giờ |
+| 6.13 | Vị trí đọc | Mốc = (chương, vị trí ký tự), không phụ thuộc cỡ chữ; lưu sau mỗi lần lật trang, ghi an toàn |
+| 6.14 | Điều hướng | Mục lục, đánh dấu trang (thêm, xoá, danh sách), nhảy tới phần trăm, trang trước/sau qua ranh giới chương |
+| 6.15 | Thư viện | Quét thẻ (đệ quy, bỏ thư mục ẩn); đọc tên sách/tác giả khi cần; lưu chỉ mục; mã sách = băm của đường dẫn và kích thước |
+
+## 7. Hạng mục ứng dụng (`app/`)
+
+### 7.1 Màn hình
+
+| Màn hình | Nội dung |
+|---|---|
+| Khởi động | Vẽ ảnh trang cuối đã lưu rồi mở lại sách; chưa có sách thì vào Thư viện |
+| Thư viện | Danh sách: tên sách, tác giả, phần trăm đã đọc; thư mục; xếp theo mới đọc / tên; giữ một mục để xem thông tin hoặc xoá |
+| Đọc | Trang sách và dòng trạng thái |
+| Bảng nhanh | Mở khi chạm giữa trang: cỡ chữ −/+, độ sáng, độ ấm, mục lục, đánh dấu, nhảy tới %, làm sạch màn hình, về Thư viện, vào Cài đặt |
+| Cài đặt | Một trang, 5 nhóm (mục 7.3) |
+| Chuyển file | Chọn: tự phát Wi-Fi / vào mạng có sẵn / USB; hiện QR và địa chỉ; trạng thái file đang nhận |
+| Bàn phím | Chỉ để nhập mật khẩu Wi-Fi: chữ, số, ký hiệu |
+| Ngủ | Giữ nguyên trang đang đọc, thêm biểu tượng ngủ ở góc (không nháy cả màn hình) |
+| Tắt máy | Ảnh bìa sách đang đọc hoặc dòng chữ "Powered off" |
+| Thông báo | Pin yếu, thẻ lỗi, file hỏng, không vào được mạng |
+
+Trang web chuyển file (chạy trên điện thoại/máy tính): chọn nhiều file để tải lên, xem danh sách, xoá, tạo thư mục; tự gửi giờ hiện tại cho máy.
+
+### 7.2 Phím và chạm
+
+| Điều khiển | Khi đọc | Trong danh sách / menu | Khi ngủ |
+|---|---|---|---|
+| Nút AI, bấm ngắn | Bật/tắt đèn | Bật/tắt đèn | Thức |
+| Nút AI, giữ 0,5 s | Profile đèn kế tiếp | Profile đèn kế tiếp | — |
+| Vol+ | Trang trước | Lên | — |
+| Vol− | Trang sau | Xuống | — |
+| POWER, bấm ngắn | Ngủ | Ngủ | Thức |
+| POWER, giữ 3 s | Tắt máy | Tắt máy | Tắt máy |
+| PREV / NEXT (viền) | Trang trước / sau | Trang danh sách trước / sau | — |
+| HOME (viền), chạm | Về Thư viện | Quay lại | — |
+| HOME (viền), giữ | Làm sạch màn hình | Làm sạch màn hình | — |
+| Vuốt trái / phải | Trang sau / trước | Trang danh sách sau / trước | — |
+
+Vùng chạm khi đọc, chọn trong Nâng cao:
+
+- **Kiểu A (mặc định):** 1/3 trái = trang trước, 1/3 giữa = bảng nhanh, 1/3 phải = trang sau.
+- **Kiểu B (một tay):** cả màn hình = trang sau; dải hẹp bên trái = trang trước; dải trên cùng = bảng nhanh.
+
+### 7.3 Cài đặt
+
+Lưu trong flash của máy (NVS), không mất khi đổi thẻ.
+
+| Nhóm | Mục | Lựa chọn | Mặc định |
+|---|---|---|---|
+| Đọc | Font | Roboto, font trên thẻ | Roboto |
+| | Cỡ chữ | 24–64 px, bước 2 | 36 px |
+| | Giãn dòng | 1,0–2,0, bước 0,1 | 1,3 |
+| | Lề | Hẹp / Vừa / Rộng (16 / 32 / 48 px) | Vừa |
+| | Căn đều | Bật / Tắt | Bật |
+| Màn hình | Lật trang | Nhanh / Nét | Nhanh |
+| | Làm sạch sau | Tắt / 10 / 20 / 40 trang | 20 |
+| | Dòng trạng thái | Bật / Tắt | Bật |
+| Đèn | Profile Ngày | Sáng 0–100, ấm 0–100 | 60 / 20 |
+| | Profile Tối | như trên | 40 / 60 |
+| | Profile Đêm | như trên | 15 / 90 |
+| Máy | Ngôn ngữ | English / Tiếng Việt | English |
+| | Tự ngủ | 5 / 10 / 30 phút / Không | 5 phút |
+| | Tự tắt sau khi ngủ | 30 phút / 1 giờ / 3 giờ / 24 giờ | 30 phút |
+| | Chuyển file | (mở màn Chuyển file) | |
+| | Thông tin máy | Phiên bản, dung lượng thẻ, pin (mV), VCOM đang dùng | |
+| Nâng cao | Đảo Vol+ / Vol− | Bật / Tắt | Tắt |
+| | Nút AI | Đèn / Làm sạch màn hình / Không dùng | Đèn |
+| | Vùng chạm | Kiểu A / Kiểu B | A |
+| | Rung | Tắt / Bật | Tắt |
+| | Đặt lại cài đặt | | |
+
+Các con số mặc định ở trên là điểm khởi đầu, sẽ chỉnh lại sau khi nhìn trên máy thật.
+
+### 7.4 Cách làm mới màn hình
+
+| Tình huống | Kiểu làm mới |
+|---|---|
+| Lật trang, chế độ Nhanh | DU đen/trắng, chỉ điểm ảnh thay đổi |
+| Lật trang, chế độ Nét | GL16 rút gọn, chữ khử răng cưa |
+| Sau N trang; khi vào hoặc ra khỏi sách; khi làm sạch bằng tay | GC16 toàn màn hình |
+| Menu, bảng nhanh, bàn phím | DU theo vùng thay đổi |
+| Ảnh và bìa sách | GC16 |
+
+Số pha của DU (20 theo hãng; thử 14, 10, 8) chọn ở M3 theo số đo và mắt nhìn.
+
+### 7.5 Dữ liệu trên thẻ nhớ
+
+```
+/                 sách ở bất kỳ đâu trên thẻ đều được quét
+/books/           nơi lưu sách tải lên qua Wi-Fi
+/fonts/           font TTF/OTF thêm
+/.ro-m4p/         dữ liệu của ROM (tái tạo được, trừ vị trí đọc và đánh dấu)
+    library.idx       chỉ mục thư viện
+    books/<mã>/       vị trí đọc, đánh dấu, chỉ mục dàn trang
+    resume.bin        ảnh trang cuối để mở máy nhanh
+    crash/            lý do treo
+```
+
+### 7.6 Bố cục flash
+
+| Vùng | Địa chỉ | Kích thước |
+|---|---|---|
+| Bootloader | 0x2000 | |
+| Bảng phân vùng | 0x8000 | |
+| nvs (cài đặt) | 0x9000 | 24 KB |
+| phy_init | 0xF000 | 4 KB |
+| App | 0x10000 | 8 MB |
+| coredump | 0xFF0000 | 64 KB |
+
+Flash DIO 80 MHz như firmware hãng. Một app duy nhất, cập nhật bằng cách ghi qua USB.
+
+## 8. Các mốc và việc cụ thể
+
+Ký hiệu: **[SIM]** làm và thử trên Mac; **[MÁY]** cần chủ máy ghi máy và gửi log. Việc [SIM] không chờ máy thật. Việc [MÁY] của một mốc chỉ bắt đầu khi mốc phần cứng trước đó đã đạt.
+
+### M0 — Chẩn đoán phần cứng
+
+- [x] Cài ESP-IDF 6.1; khung dự án; build ra `.bin` cho esp32s31.
+- [x] Bản chẩn đoán: I2C, bộ mở rộng IO, phím, pin, đèn; không đụng panel.
+- [ ] **[MÁY]** Sao lưu flash 16 MB.
+- [ ] **[MÁY]** Ghi M0, gửi log.
+
+Đạt khi: `IO expander: ok`; tìm thấy 6/6 chip I2C; pin có số hợp lý; nút AI bật/tắt đèn; Vol± đổi độ sáng; giữ POWER 3 giây tắt máy.
+
+### M1 — Panel và cảm ứng [MÁY]
+
+- [ ] Đưa mã hãng vào `vendor_epd/`, giữ nguyên, kèm giấy phép; ghi rõ commit nguồn.
+- [ ] Bật PSRAM (octal, 200 MHz).
+- [ ] Khởi tạo panel theo trình tự của hãng; đọc VCOM (5.5).
+- [ ] Hình thử: xoá trắng, 16 dải xám, một trang chữ, viền 2 px.
+- [ ] Ghi log cho từng kiểu làm mới: số pha, thời gian bật nguồn, thời gian vẽ.
+- [ ] Driver cảm ứng và phím viền; in toạ độ ra log và vẽ dấu tại điểm chạm.
+- [ ] Sự kiện phím có bấm ngắn / giữ.
+- [ ] Phân vùng core dump hoạt động.
+
+Đạt khi: hình thử hiện đúng, không sọc, không lệch; chạm 4 góc và 3 phím viền cho toạ độ đúng; có số thời gian một pha waveform.
+
+### M2 — Bộ đọc
+
+- [ ] **[SIM]** Khung trình giả lập: `platform.h`, bản Mac xuất PNG; cửa sổ tương tác (cần cài SDL2).
+- [ ] **[SIM]** Vẽ chữ: FreeType, Roboto, bộ đệm nét chữ, tiếng Việt (6.8, 6.9).
+- [ ] **[SIM]** TXT (6.6).
+- [ ] **[SIM]** ZIP và EPUB (6.1–6.5).
+- [ ] **[SIM]** Ngắt dòng, dàn trang, vẽ trang (6.10–6.12).
+- [ ] **[SIM]** Vị trí đọc và điều hướng (6.13, 6.14).
+- [ ] **[SIM]** Test: sách mẫu sinh bằng script (tiếng Việt, chương dài, ảnh, EPUB lỗi); so ảnh trang với ảnh chuẩn.
+- [ ] **[MÁY]** Thẻ nhớ (5.9); mở một cuốn EPUB cố định; lật trang bằng phím và chạm.
+
+Đạt khi: test trên Mac qua hết; trên máy đọc được EPUB và TXT tiếng Việt, tắt/bật vẫn đúng trang.
+
+### M3 — Lật trang nhanh [MÁY]
+
+- [ ] Bộ đệm ảnh trang trước/sau trong PSRAM; luồng dựng trang nền.
+- [ ] Tách luồng nhập / giao diện / panel; xếp hàng và gộp thao tác.
+- [ ] Chọn waveform theo bảng 7.4; đếm trang để làm sạch định kỳ.
+- [ ] Giữ nguồn panel giữa các lần lật; chọn thời gian giữ theo số đo.
+- [ ] Chỉ mục dàn trang trên thẻ.
+- [ ] Bản build đo hiệu năng: mỗi lần lật ghi thời gian từ chạm đến bắt đầu vẽ và đến vẽ xong.
+- [ ] Thử DU 20 / 14 / 10 / 8 pha.
+
+Đạt khi: có số đo trên 100 trang (trung vị và xấu nhất) cho từng số pha; chủ máy chọn mức ngắn nhất mà chữ không bóng mờ sau 50 trang liên tục.
+
+### M4 — Giao diện
+
+- [ ] **[SIM]** Bộ vẽ giao diện: danh sách, nút, thanh trượt, công tắc, hộp thoại, thông báo.
+- [ ] **[SIM]** Thư viện (6.15, 7.1).
+- [ ] **[SIM]** Bảng nhanh, mục lục, đánh dấu, nhảy tới %.
+- [ ] **[SIM]** Cài đặt đủ 5 nhóm (7.3); lưu và nạp.
+- [ ] **[SIM]** Chuỗi Anh / Việt.
+- [ ] **[SIM]** Bảng phím và vùng chạm (7.2).
+- [ ] **[MÁY]** Lưu cài đặt vào NVS; profile đèn và đường cong độ sáng (5.6); rung (5.14).
+
+Đạt khi: mọi mục cài đặt đổi được và còn nguyên sau khi tắt/bật; nút AI bật/tắt đèn và đổi profile; tiếng Việt đủ dấu trên máy.
+
+### M5 — Chuyển file
+
+- [ ] **[SIM]** Trang web tải sách lên; máy chủ chạy thử trên Mac.
+- [ ] **[SIM]** Bàn phím nhập mật khẩu; màn Chuyển file; vẽ QR.
+- [ ] **[MÁY]** Wi-Fi tự phát: QR để vào mạng và QR địa chỉ trang web.
+- [ ] **[MÁY]** Wi-Fi vào mạng có sẵn: quét, chọn, nhập mật khẩu, nhớ mạng, QR địa chỉ.
+- [ ] **[MÁY]** USB ổ đĩa (5.10).
+- [ ] **[MÁY]** Đặt giờ từ trình duyệt (5.8).
+- [ ] Thư viện tự cập nhật sau khi nhận file.
+
+Đạt khi: gửi được sách từ điện thoại và máy tính qua cả hai kiểu Wi-Fi; máy hiện thành ổ đĩa trên Mac, chép sách vào rồi đọc được; rời màn Chuyển file thì Wi-Fi tắt.
+
+### M6 — Nguồn [MÁY]
+
+- [ ] Chính sách tần số CPU.
+- [ ] Ngủ và thức theo trình tự của hãng (5.12), dùng module `s31_sleep` của hãng.
+- [ ] Tự ngủ, tự tắt; tắt nguồn bằng phím.
+- [ ] Lưu và vẽ lại ảnh trang cuối khi mở máy.
+- [ ] Pin: phần trăm, biểu tượng sạc, cảnh báo và tự tắt khi pin yếu (5.7).
+- [ ] Đưa phần cứng không dùng về trạng thái nghỉ (5.13).
+
+Đạt khi: 50 lần ngủ/thức không lỗi hình, không treo; có số đo dòng khi đọc, khi ngủ, và thời gian từ bấm POWER đến trang sách; để ngủ qua đêm và ghi mức pin hao.
+
+### M7 — XTC, thử bền, phát hành
+
+- [ ] **[SIM]** Đọc XTC (6.7).
+- [ ] **[MÁY]** Thử bền: 1.200 lần lật trang liên tục; 50 lần ngủ/thức; 20 lần cắm/rút USB; gửi 50 file qua Wi-Fi; dùng tới khi pin cạn.
+- [ ] Lưu lý do treo ra thẻ (5.15).
+- [ ] Gói phát hành: một file ghi từ địa chỉ 0, mã SHA-256, hướng dẫn cài và quay về firmware cũ.
+- [ ] File giấy phép của các thành phần bên ngoài.
+
+Đạt khi: qua hết bài thử bền không treo, không tự khởi động lại; cài thành công từ firmware gốc và từ một ROM khác.
+
+## 9. Tiêu chí hoàn thành bản 1.0
+
+- Mọi mục ở 3.1 chạy được trên máy thật.
+- M0–M7 đều đạt.
+- Mục tiêu tốc độ (xác nhận lại sau M1 và M3):
+  - Từ chạm đến khi ứng dụng nhận: dưới 30 ms ở 95% số lần.
+  - Trang đã dựng sẵn: bắt đầu vẽ trong vòng 20 ms.
+  - Thời gian vẽ: bằng sàn của waveform đã chọn, không cộng thêm độ trễ phần mềm đáng kể.
+  - Mở lại sách đã có chỉ mục: dưới 1 giây.
+- Không có lỗi treo đã biết mà chưa xử lý.
+
+## 10. Thử nghiệm
+
+| Loại | Chạy ở đâu | Khi nào |
+|---|---|---|
+| Test từng khối của bộ đọc | Mac | Trước và sau mỗi thay đổi |
+| So ảnh trang với ảnh chuẩn | Mac | Khi đổi dàn trang hoặc vẽ chữ |
+| Thử tay trên cửa sổ giả lập | Mac | Khi đổi giao diện |
+| Danh sách kiểm của từng mốc | Máy thật | Cuối mỗi mốc |
+| Đo hiệu năng 100 trang | Máy thật | M3 và sau mỗi thay đổi về tốc độ |
+| Thử bền | Máy thật | M7 và trước mỗi bản phát hành |
+
+Giả lập không thay được: tốc độ và bóng mờ thật của e-ink, cảm ứng, nguồn, pin, ngủ/thức, Wi-Fi, USB. QEMU của ESP-IDF 6.1 không hỗ trợ ESP32-S31.
+
+## 11. Việc cần chủ máy
+
+| Khi nào | Việc |
+|---|---|
+| Ngay | Sao lưu flash, ghi M0, gửi toàn bộ log (theo `firmware/README.md`) |
+| Cuối mỗi mốc [MÁY] | Ghi bản mới, làm theo danh sách kiểm, gửi log và mô tả những gì thấy trên màn hình |
+| M3 | Nhìn và chọn mức waveform: chữ có bóng mờ không sau 50 trang |
+| M4 | Xem cỡ chữ, lề, độ sáng mặc định có hợp mắt không |
+| M6 | Để máy ngủ qua đêm, ghi mức pin trước và sau |
+| Bất kỳ lúc nào | Yêu cầu commit khi muốn lưu mã nguồn vào git |
+
+## 12. Điểm còn mở
+
+| Việc | Hướng mặc định | Chốt khi |
+|---|---|---|
+| Thẻ định dạng exFAT | ESP-IDF 6.1 không có sẵn tuỳ chọn; bản đầu chỉ hỗ trợ FAT32 | M2 |
+| Firmware chip cảm ứng khác bản 0x04 | Chỉ cảnh báo trong log, không tự nâng cấp | M1 |
+| Chip Bluetooth audio không trả VCOM | Dùng 1200 mV | M1 |
+| Khử răng cưa ở chế độ Nét có đáng thời gian vẽ thêm | Đo ở M3 | M3 |
+| Ảnh trong sách ở chế độ Nhanh | Dither đen/trắng; trang có ảnh lớn dùng GC16 | M3 |
+| Giấy phép bản Roboto nhúng | Ghi rõ bản và giấy phép khi đưa font vào | M2 |
+
+## 13. Giới hạn và rủi ro
+
+- **Không có máy để thử khi viết code.** Mỗi mốc [MÁY] cần chủ máy ghi máy và gửi log.
+- **Khối lượng lớn.** Đây là việc của nhiều phiên làm việc.
+- **E-ink có sàn vật lý.** Waveform vẫn mất vài trăm ms dù phần mềm tối ưu tới đâu; ước tính một pha khoảng 35 ms, chưa đo.
+- **Chế độ Nhanh chỉ có đen/trắng**, chữ kém mịn hơn chế độ Nét.
+- **Bảng waveform của hãng chỉ có một dải nhiệt 0–50 °C** và hãng ghi là "thử nghiệm cho tới khi có LUT của nhà máy".
+- **ESP32-S31 là target preview trong ESP-IDF 6.1.**
+- **Ngủ là phần dễ lỗi nhất** trên chip này; dùng nguyên trình tự và mã của hãng.
+- **Giấy phép:** phát hành bản build cho người khác phải kèm thông báo giấy phép của mã hãng (MIT), EPDiy (LGPL-3.0) và các thư viện ở 4.5.
+- **Sao lưu flash trước lần ghi đầu tiên.** Sau khi flash phải tắt/bật nguồn bằng tay.
+
+## 14. Môi trường
+
+- ESP-IDF 6.1 (tag `v6.1`, đúng bản hãng dùng), môi trường Python 3.12. Gỡ bằng cách xoá `~/esp/esp-idf-v6.1` và `~/.espressif`.
+- Kích hoạt: `export PATH=/opt/homebrew/opt/python@3.12/libexec/bin:$PATH && . ~/esp/esp-idf-v6.1/export.sh`
+- Build: `cd firmware && idf.py build`. Target đã đặt là `esp32s31` (lần đầu cần `idf.py --preview set-target esp32s31`).
+- Ghi máy: esptool 5.7.0 đi kèm, `--chip esp32s31`.
+- Trình giả lập sẽ cần thêm SDL2 (`brew install sdl2`), chưa cài.
+
+## 15. Các hướng đã loại
+
+- **CrossPoint / Kaft:** chủ máy đã thử CrossPoint, chậm và lag. Đọc mã cho thấy chế độ "nhanh" của nó vẫn là waveform 16 mức xám toàn màn hình (khoảng 36 pha mỗi lần lật), chạy trên Arduino với một vòng lặp chính, không có light sleep.
+- **Meta Page 1.6.0:** có đường vẽ nhanh DU 14 pha, nhưng mới 15 commit trong 6 ngày, gần như chưa có người dùng, giấy phép GPL-3.0. Chủ máy muốn dự án riêng.
+- **Viết lại cả phần điều khiển panel:** waveform là dữ liệu của tấm panel, không suy ra được từ tài liệu, viết sai có thể hại màn hình.
+
+## 16. Nguồn
+
+- Hãng: https://github.com/CloudZao/Metalio-E-INK4-Plus (commit `6ef40d7`, 2026-12-11). File chuẩn: `main/boards/metalio-e-ink4-plus/config.h`, `main/sysmgmt/power/policy/README.en.md`, `main/boards/common/display/epdiy/panel/epd_board_adapter.c`, `docs/ble_chip-audio-protocol.en.md`, `tools/vcom/README.md`.
+- ESP-IDF cho ESP32-S31: https://docs.espressif.com/projects/esp-idf/en/v6.1/esp32s31/get-started/index.html
+- FreeInk SDK, ghi chú đo trên máy thật: https://github.com/maxvoltar/freeink-sdk/blob/kaft/docs/metalio-eink4-plus-support.md
+- CrossPoint (đặc tả XTC): https://github.com/crosspoint-reader/crosspoint-reader
