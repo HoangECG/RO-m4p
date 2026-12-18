@@ -1,0 +1,25 @@
+I (358205) image: cover.jpeg: JPEG 1110x1500 -> 620x837, decoded in 1976 ms
+I (358415) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (358435) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (358435) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (358905) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (358915) m1: refresh page turn GC16-36: phases=36 full poweron=47 ms draw=489 ms (13 ms/phase) err=0x0
+I (358915) m1: page 1 shown, turn, clean in 9
+I (362535) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (362555) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (362555) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (363175) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (363185) m1: refresh home: phases=48 full poweron=47 ms draw=640 ms (13 ms/phase) err=0x0
+I (363185) m1: home: 5 recent books
+I (370265) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (370285) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (370475) epdiy: diff: 26ms, draw: 177ms, buffer update: 8ms, total: 211ms
+I (370485) m1: refresh DU-14 opening: phases=14 changed-only poweron=45 ms draw=211 ms (15 ms/phase) err=0x0
+I (370495) reader: opened /sd/books/HP 1 - Harry Potter và Hòn Đá Phù Thủy - J.K. Rowling.epub: 631880 bytes, page index loaded in 4 ms
+I (370575) m1: book: /sd/books/HP 1 - Harry Potter và Hòn Đá Phù Thủy - J.K. Rowling.epub, page 751, 1220 pages known (all), 18 contents entries
+I (370675) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (370695) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (370695) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (371315) epdiy: full diff: 27ms, draw: 605ms, buffer update: 9ms, total: 641ms
+I (371325) m1: refresh page clean GC16-48: phases=48 full poweron=44 ms draw=640 ms (13 ms/phase) err=0x0
+I (371325) m1: page 751 shown, clean, clean in 10

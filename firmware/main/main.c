@@ -37,6 +37,7 @@
 #include "gfx.h"
 #include "icons.h"
 #include "image.h"
+#include "lang.h"
 #include "my_waveform.h"
 #include "qrcode.h"
 #include "reader.h"
@@ -258,7 +259,8 @@ static void clean_every_cycle(void) {
 // ---------- Cài đặt (PLAN mục 7.3), lưu trong NVS ----------
 
 static int set_font = 36, set_line = 13, set_margin = 32, set_justify = 1, set_images = 1, set_status = 1, set_bright = 60,
-           set_warm = 50, set_swap_vol = 0, set_ui_size = 115, set_ui_font = 0, set_sleep_after = 10, set_sleep_img = 0, set_sleep_off = 30;
+           set_warm = 50, set_swap_vol = 0, set_ui_size = 115, set_ui_font = 0, set_sleep_after = 10, set_sleep_img = 0, set_sleep_off = 30,
+           set_sleep_fit = 0, set_sleep_order = 0, set_sleep_wake = 0, set_lang = LANG_VI;
 static const int sleep_off_choices[] = {0, 10, 30, 60, 180};  // phút ngủ rồi mới tắt nguồn hẳn; 0 = tắt ngay
 static const int sleep_after_choices[] = {0, 5, 10, 15, 30, 60};  // phút không thao tác; 0 = không tự ngủ
 static const int sleep_img_choices[] = {0, 1, 2};  // ảnh trong thư mục waiting_screen, bìa sách đang đọc, giữ trang đang đọc
@@ -284,8 +286,8 @@ enum { CAT_SYSTEM, CAT_READ, CAT_DISPLAY, CAT_SLEEP, CAT_COUNT };  // các nhóm
 enum {
     SET_FONT, SET_LINE, SET_MARGIN, SET_JUSTIFY, SET_IMAGES, SET_STATUS,
     SET_UI_SIZE, SET_UI_FONT, SET_CLEAN, SET_BRIGHT, SET_WARM,
-    SET_SLEEP_AFTER, SET_SLEEP_IMG, SET_SLEEP_OFF,
-    SET_SWAP_VOL, SET_INFO, SET_COUNT
+    SET_SLEEP_AFTER, SET_SLEEP_OFF, SET_SLEEP_WAKE, SET_SLEEP_IMG, SET_SLEEP_FIT, SET_SLEEP_ORDER,
+    SET_LANG, SET_SWAP_VOL, SET_INFO, SET_COUNT
 };
 static struct {
     int cat;
@@ -307,8 +309,12 @@ static struct {
     {CAT_DISPLAY, "Độ sáng đèn", "bright", ROW_CHOICE, &set_bright, bright_choices, 10},
     {CAT_DISPLAY, "Độ ấm đèn", "warm", ROW_CHOICE, &set_warm, warm_choices, 5},
     {CAT_SLEEP, "Tự ngủ sau", "sleep_after", ROW_CHOICE, &set_sleep_after, sleep_after_choices, 6},
-    {CAT_SLEEP, "Hình khi ngủ", "sleep_img", ROW_CHOICE, &set_sleep_img, sleep_img_choices, 3},
     {CAT_SLEEP, "Tắt nguồn sau khi ngủ", "sleep_off", ROW_CHOICE, &set_sleep_off, sleep_off_choices, 5},
+    {CAT_SLEEP, "Thức dậy bằng", "sleep_wake", ROW_CHOICE, &set_sleep_wake, onoff_choices, 2},
+    {CAT_SLEEP, "Hình khi ngủ", "sleep_img", ROW_CHOICE, &set_sleep_img, sleep_img_choices, 3},
+    {CAT_SLEEP, "Cách hiện ảnh", "sleep_fit", ROW_CHOICE, &set_sleep_fit, onoff_choices, 2},
+    {CAT_SLEEP, "Thứ tự ảnh", "sleep_order", ROW_CHOICE, &set_sleep_order, onoff_choices, 2},
+    {CAT_SYSTEM, "Ngôn ngữ (Language)", "lang", ROW_CHOICE, &set_lang, onoff_choices, 2},
     {CAT_SYSTEM, "Đảo Vol+ / Vol−", "swap_vol", ROW_TOGGLE, &set_swap_vol, onoff_choices, 2},
     {CAT_SYSTEM, "Thông tin máy", NULL, ROW_INFO, NULL, NULL, 0},
 };
@@ -328,18 +334,22 @@ static void setting_text(int i, int v, char *out, size_t size) {
                 snprintf(out, size, "%.*s", (int)(strrchr(ui_fonts[v - 1], '.') - ui_fonts[v - 1]), ui_fonts[v - 1]);
             }
             break;
-        case SET_SLEEP_AFTER: v ? snprintf(out, size, "%d phút", v) : snprintf(out, size, "Không"); break;
+        case SET_SLEEP_AFTER: v ? snprintf(out, size, T("%d phút"), v) : snprintf(out, size, "Không bao giờ"); break;
         case SET_SLEEP_OFF:
             if (v == 0) {
                 snprintf(out, size, "Ngay");
             } else if (v < 60) {
-                snprintf(out, size, "%d phút", v);
+                snprintf(out, size, T("%d phút"), v);
             } else {
-                snprintf(out, size, "%d giờ", v / 60);
+                snprintf(out, size, T("%d giờ"), v / 60);
             }
             break;
         case SET_SLEEP_IMG: snprintf(out, size, "%s", v == 0 ? "Ảnh trong thẻ nhớ" : v == 1 ? "Bìa sách đang đọc" : "Giữ trang đang đọc"); break;
-        case SET_CLEAN: v ? snprintf(out, size, "%d trang", v) : snprintf(out, size, "Tắt"); break;
+        case SET_SLEEP_FIT: snprintf(out, size, "%s", v ? "Hiện cả ảnh" : "Cắt kín màn hình"); break;
+        case SET_SLEEP_ORDER: snprintf(out, size, "%s", v ? "Lần lượt" : "Ngẫu nhiên"); break;
+        case SET_SLEEP_WAKE: snprintf(out, size, "%s", v ? "Phím bất kỳ" : "Phím nguồn"); break;
+        case SET_LANG: snprintf(out, size, "%s", v == LANG_EN ? "English" : "Tiếng Việt"); break;
+        case SET_CLEAN: v ? snprintf(out, size, T("%d trang"), v) : snprintf(out, size, "Tắt"); break;
         default: snprintf(out, size, "%d%%", v); break;
     }
 }
@@ -667,7 +677,7 @@ static void list_frame(const char *title, int page, int count, int rows) {
     epd_hl_set_all_white(hl);
     gfx_text(hl->front_fb, 32, S(22), 30, title, W - 64);
     fill(32, S(70), W - 64, 2, BLACK);
-    snprintf(s, sizeof(s), "Trang %d / %d", page + 1, pages);
+    snprintf(s, sizeof(s), T("Trang %d / %d"), page + 1, pages);
     gfx_text(hl->front_fb, 32, H - S(44), 22, s, W - 64);
 }
 
@@ -685,9 +695,9 @@ static void show_library(void) {
         gfx_text(hl->front_fb, 32, y + S(12), 30, title, W - 64);
         const int percent = book_percent(path);
         if (strcmp(path, book_path) == 0) {
-            snprintf(state, sizeof(state), "Đang đọc  ·  %d%%", percent < 0 ? 0 : percent);
+            snprintf(state, sizeof(state), T("Đang đọc  ·  %d%%"), percent < 0 ? 0 : percent);
         } else if (percent >= 0) {
-            snprintf(state, sizeof(state), "Đã đọc %d%%", percent);
+            snprintf(state, sizeof(state), T("Đã đọc %d%%"), percent);
         } else {
             snprintf(state, sizeof(state), "Chưa đọc");
         }
@@ -743,6 +753,7 @@ static void text_center(int cx, int y, int px, const char *s, int max_w) {
 // Vẽ chữ xuống dòng theo từ, tối đa max_lines dòng (dòng cuối bị cắt có dấu ba chấm). Trả về y dưới dòng cuối.
 static int text_wrap(int x, int y, int px, const char *s, int max_w, int max_lines) {
     char line[300] = "", trial[620];
+    s = T(s);
     for (int lines = 1; *s;) {
         const char *end = s;
         while (*end && *end != ' ') ++end;
@@ -965,7 +976,7 @@ static void show_home(void) {
             const int tx = bx + bw + 24, tw = W - 32 - tx;
             const int y = text_wrap(tx, by, 34, title, tw, 4);
             gfx_text(hl->front_fb, tx, y + 6, 24, author, tw);
-            snprintf(s, sizeof(s), "Đã đọc %d%%", percent);
+            snprintf(s, sizeof(s), T("Đã đọc %d%%"), percent);
             gfx_text(hl->front_fb, tx, by + bh - 30 - S(36), 26, s, tw);
             progress_bar(tx, by + bh - 20, tw, 18, percent);
         } else {
@@ -999,16 +1010,28 @@ static void show_sleep(void) {
     uint8_t *px = NULL;
     int w = 0, h = 0;
     if (set_sleep_img == 0) {
-        // Chọn ngẫu nhiên một ảnh PNG hoặc JPEG trong thư mục waiting_screen.
+        // Chọn một ảnh PNG hoặc JPEG trong thư mục waiting_screen: ngẫu nhiên, hoặc lần lượt (ảnh thứ turn,
+        // số này lưu trong NVS để lần ngủ sau lấy ảnh kế tiếp).
         char pick[300] = "";
         int seen = 0;
+        int32_t turn = 0;
+        nvs_handle_t nvs;
+        const bool in_turn = set_sleep_order && nvs_open("ro", NVS_READWRITE, &nvs) == ESP_OK;
+        if (in_turn) nvs_get_i32(nvs, "sleep_idx", &turn);
         DIR *d = opendir(SLEEP_DIR);
         for (struct dirent *e; d != NULL && (e = readdir(d)) != NULL;) {
             if (e->d_type == DT_DIR || e->d_name[0] == '.') continue;
             if (!has_ext(e->d_name, ".png") && !has_ext(e->d_name, ".jpg") && !has_ext(e->d_name, ".jpeg")) continue;
-            if (esp_random() % (uint32_t)++seen == 0) snprintf(pick, sizeof(pick), SLEEP_DIR "/%s", e->d_name);
+            ++seen;
+            if (in_turn ? seen == 1 || seen - 1 == turn : esp_random() % (uint32_t)seen == 0) snprintf(pick, sizeof(pick), SLEEP_DIR "/%s", e->d_name);
         }
         if (d != NULL) closedir(d);
+        if (in_turn) {
+            const int shown = turn < seen ? turn : 0;
+            nvs_set_i32(nvs, "sleep_idx", shown + 1 < seen ? shown + 1 : 0);
+            nvs_commit(nvs);
+            nvs_close(nvs);
+        }
         ESP_LOGI(TAG, "sleep: %d images in the waiting_screen folder", seen);
         if (pick[0]) px = image_file_thumbnail(pick, 2 * W, 2 * H, &w, &h);
     }
@@ -1017,8 +1040,8 @@ static void show_sleep(void) {
         char image[400];
         if (first_image(book_dir, image, sizeof(image)) && image[0]) px = image_thumbnail(image, 2 * W, 2 * H, &w, &h);
     }
-    // Ảnh phủ kín màn hình: phóng to hoặc thu nhỏ cho vừa, phần thừa cắt đều hai phía.
-    uint8_t *full = px != NULL ? image_cover(px, w, h, W, H) : NULL;
+    // Ảnh phóng to hoặc thu nhỏ cho vừa màn hình: cắt đều hai phía cho kín, hoặc hiện cả ảnh trên nền trắng.
+    uint8_t *full = px != NULL ? image_cover(px, w, h, W, H, set_sleep_fit) : NULL;
     free(px);
     if (full != NULL) {
         epd_hl_set_all_white(hl);
@@ -1147,8 +1170,8 @@ static int settings_row_y(int i) {
 
 static void show_settings(void) {
     static const char *const names[CAT_COUNT] = {"Hệ thống", "Đọc sách", "Hiển thị", "Màn hình ngủ"};
-    static const char *const notes[CAT_COUNT] = {"Phím bấm, thông tin máy", "Cỡ chữ, giãn dòng, lề, ảnh trong sách",
-                                                 "Chữ giao diện, làm sạch màn hình, đèn", "Tự ngủ, hình hiện khi ngủ"};
+    static const char *const notes[CAT_COUNT] = {"Ngôn ngữ, phím bấm, thông tin máy", "Cỡ chữ, giãn dòng, lề, ảnh trong sách",
+                                                 "Chữ giao diện, làm sạch màn hình, đèn", "Tự ngủ, tắt nguồn, hình hiện khi ngủ"};
     char title[64];
     screen = SCR_SETTINGS;
     if (settings_cat < 0) {
@@ -1164,7 +1187,7 @@ static void show_settings(void) {
         ESP_LOGI(TAG, "settings shown: categories");
         return;
     }
-    snprintf(title, sizeof(title), "Cài đặt  ›  %s", names[settings_cat]);
+    snprintf(title, sizeof(title), T("Cài đặt  ›  %s"), T(names[settings_cat]));
     plain_frame(title, "Chạm một dòng để đổi  ·  HOME để quay lại");
     for (int i = 0; i < SET_COUNT; ++i) {
         if (settings[i].cat != settings_cat) continue;
@@ -1215,11 +1238,11 @@ static void show_popup(int i) {
         uint64_t total = 0, unused = 0;
         esp_vfs_fat_info(SD_MOUNT_POINT, &total, &unused);
         switch (k) {
-            case 0: snprintf(s, sizeof(s), "Bản dựng: %s", __DATE__); break;
-            case 1: snprintf(s, sizeof(s), "Thẻ nhớ: còn %u / %u MB", (unsigned)(unused >> 20), (unsigned)(total >> 20)); break;
-            case 2: snprintf(s, sizeof(s), "Sách trong thư mục books: %d", lib_count); break;
+            case 0: snprintf(s, sizeof(s), T("Bản dựng: %s"), __DATE__); break;
+            case 1: snprintf(s, sizeof(s), T("Thẻ nhớ: còn %u / %u MB"), (unsigned)(unused >> 20), (unsigned)(total >> 20)); break;
+            case 2: snprintf(s, sizeof(s), T("Sách trong thư mục books: %d"), lib_count); break;
             case 3: snprintf(s, sizeof(s), "VCOM: %d mV", base_vcom_mv); break;
-            default: snprintf(s, sizeof(s), "Bộ nhớ trống: %u KB", (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024)); break;
+            default: snprintf(s, sizeof(s), T("Bộ nhớ trống: %u KB"), (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024)); break;
         }
         gfx_text(hl->front_fb, x + 28, y + S(16), 26, s, POP_W - 56);
     }
@@ -1734,7 +1757,7 @@ static void signal_bars(int x, int y, int rssi) {
 static void show_wifi_list(int page) {
     char line[80], mac[20];
     const int total = wifi_count + 2;  // thêm hai dòng "Quét lại" và "Thêm mạng ẩn…"
-    snprintf(line, sizeof(line), "Mạng Wi-Fi  (%d/%d)", page + 1, (total + WIFI_ROWS - 1) / WIFI_ROWS);
+    snprintf(line, sizeof(line), T("Mạng Wi-Fi  (%d/%d)"), page + 1, (total + WIFI_ROWS - 1) / WIFI_ROWS);
     plain_frame(line, "+ đã lưu  ·  * có mật khẩu  ·  HOME để quay lại");
     for (int r = 0; r < WIFI_ROWS && page * WIFI_ROWS + r < total; ++r) {
         const int i = page * WIFI_ROWS + r, y = LIST_TOP + r * WIFI_ROW_H;
@@ -1749,7 +1772,7 @@ static void show_wifi_list(int page) {
         fill(32, y + WIFI_ROW_H - 1, W - 64, 1, BLACK);
     }
     net_mac(mac, sizeof(mac));
-    snprintf(line, sizeof(line), "Địa chỉ MAC của máy: %s", mac);
+    snprintf(line, sizeof(line), T("Địa chỉ MAC của máy: %s"), mac);
     gfx_text(hl->front_fb, 32, H - S(84), 22, line, W - 64);
     refresh("wifi list", page_waveform(), MODE_GC16, true);
     ESP_LOGI(TAG, "transfer: wifi list page %d, %d networks", page + 1, wifi_count);
@@ -1812,7 +1835,7 @@ static bool transfer_wifi(char *ssid) {
             char title[80];
             strcpy(ssid, wifi_list[item].ssid);
             saved = net_saved_get(ssid, password, sizeof(password));
-            snprintf(title, sizeof(title), "Mật khẩu của %s", ssid);
+            snprintf(title, sizeof(title), T("Mật khẩu của %s"), ssid);
             if (!saved && wifi_list[item].secure && !keyboard(title, password, NET_PASSWORD_MAX)) continue;
         }
         if (transfer_join(ssid, password, 15000, false)) {
@@ -1879,7 +1902,7 @@ static void transfer_server(const char *ssid) {
         center_line(&y, 24, "Quét mã trên để vào mạng, mã dưới để mở trang.");
     } else {
         const int qr = large ? 360 : 420;
-        snprintf(line, sizeof(line), "Đã vào mạng: %s", ssid);
+        snprintf(line, sizeof(line), T("Đã vào mạng: %s"), ssid);
         center_line(&y, 28, line);
         y = text_wrap(32, y + 12, 26, "Trên điện thoại hoặc máy tính đang dùng cùng mạng Wi-Fi này, mở trình duyệt và vào địa chỉ:", W - 64, 3);
         y += 12;
@@ -2007,6 +2030,7 @@ void app_main(void) {
     }
     clean_every_load();
     settings_load();
+    lang_set(set_lang);
     gfx_ui(set_ui_size, FONT_UI);
     for (int i = 0; i < SET_COUNT; ++i) {
         if (settings[i].key) ESP_LOGI(TAG, "setting %s = %d", settings[i].key, *settings[i].value);
@@ -2160,7 +2184,8 @@ void app_main(void) {
         if (ch > 0 || ai != KEY_NONE || up || down || !(in[1] & P1_POWER) || touch) last_input_us = esp_timer_get_time();
         if (set_sleep_after > 0 && esp_timer_get_time() - last_input_us > (int64_t)set_sleep_after * 60 * 1000000) sleep_now = true;
         if (sleep_now && panel_ok) {
-            // Ngủ: hiện màn hình ngủ, tắt đèn, chỉ còn chờ phím nguồn (cảm ứng và các phím khác không đánh thức).
+            // Ngủ: hiện màn hình ngủ, tắt đèn, chỉ còn chờ phím nguồn (cảm ứng không đánh thức; Vol và AI chỉ đánh
+            // thức khi Cài đặt chọn "Phím bất kỳ").
             // Bấm phím nguồn lần nữa là hiện lại ngay. Ngủ quá set_sleep_off phút thì tắt nguồn hẳn để giữ pin;
             // khi đó bấm phím nguồn là máy khởi động lại và mở đúng trang đang đọc.
             ESP_LOGI(TAG, "sleep: %s", power != KEY_NONE ? "POWER pressed" : ch == 'z' ? "test command" : "idle");
@@ -2177,6 +2202,15 @@ void app_main(void) {
                 if (!pressed && down_seen) wake = true;  // thức lúc nhả phím, để lần bấm này không bị tính là lệnh ngủ
                 if (!pressed) released = true;
                 if (pressed && released) down_seen = true;
+                if (set_sleep_wake && (!(keys[1] & P1_VOL_UP) || !(keys[1] & P1_VOL_DOWN) || gpio_get_level(BOOT_BUTTON_GPIO) == 0)) {
+                    // Chờ nhả phím rồi mới thức, để lần bấm này không lật trang hay bật tắt đèn.
+                    do {
+                        vTaskDelay(pdMS_TO_TICKS(50));
+                        keys[1] = 0xFF;
+                        epd_board_adapter_ioexp_read_inputs(keys);
+                    } while (!(keys[1] & P1_VOL_UP) || !(keys[1] & P1_VOL_DOWN) || gpio_get_level(BOOT_BUTTON_GPIO) == 0);
+                    wake = true;
+                }
                 if (fgetc(stdin) == 'z') wake = true;  // z từ cổng log = thức (để thử)
             }
             k_power.held_ms = 0;
@@ -2412,6 +2446,7 @@ void app_main(void) {
                     setting_set(popup_setting, settings[popup_setting].choices[k]);
                     if (popup_setting == SET_CLEAN) pages_until_clean = clean_every;
                     if (popup_setting == SET_UI_SIZE) gfx_ui(set_ui_size, FONT_UI);
+                    if (popup_setting == SET_LANG) lang_set(set_lang);
                     if (popup_setting == SET_UI_FONT) ui_font_apply();
                     if (light_on) light_set(true);
                 }

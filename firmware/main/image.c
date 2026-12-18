@@ -413,18 +413,27 @@ uint8_t *image_file_thumbnail(const char *file, int max_w, int max_h, int *w, in
     return scaler_take(&s, ok, w, h);
 }
 
-uint8_t *image_cover(const uint8_t *gray, int w, int h, int out_w, int out_h) {
+uint8_t *image_cover(const uint8_t *gray, int w, int h, int out_w, int out_h, bool whole) {
     uint8_t *out = malloc((size_t)out_w * out_h);
     if (out == NULL) return NULL;
-    // Bước đi trên ảnh gốc cho mỗi điểm ảnh đích (16.16), lấy theo chiều cần phóng nhiều hơn để phủ kín.
-    const int64_t sx = ((int64_t)w << 16) / out_w, sy = ((int64_t)h << 16) / out_h, step = sx < sy ? sx : sy;
+    // Bước đi trên ảnh gốc cho mỗi điểm ảnh đích (16.16): lấy theo chiều cần phóng nhiều hơn để phủ kín,
+    // hoặc chiều cần phóng ít hơn để hiện cả ảnh (khi đó toạ độ ra ngoài ảnh gốc, để trắng).
+    const int64_t sx = ((int64_t)w << 16) / out_w, sy = ((int64_t)h << 16) / out_h, step = (sx < sy) != whole ? sx : sy;
     const int64_t x0 = (((int64_t)w << 16) - step * out_w) / 2, y0 = (((int64_t)h << 16) - step * out_h) / 2;
     for (int y = 0; y < out_h; ++y) {
         const int64_t py = y0 + y * step;
+        if (py < 0 || (py >> 16) >= h) {
+            memset(out + (size_t)y * out_w, 255, (size_t)out_w);
+            continue;
+        }
         const int iy = (int)(py >> 16), fy = (int)((py >> 8) & 255), iy1 = iy + 1 < h ? iy + 1 : h - 1;
         const uint8_t *r0 = gray + (size_t)iy * w, *r1 = gray + (size_t)iy1 * w;
         for (int x = 0; x < out_w; ++x) {
             const int64_t px = x0 + x * step;
+            if (px < 0 || (px >> 16) >= w) {
+                out[(size_t)y * out_w + x] = 255;
+                continue;
+            }
             const int ix = (int)(px >> 16), fx = (int)((px >> 8) & 255), ix1 = ix + 1 < w ? ix + 1 : w - 1;
             const int top = r0[ix] * (256 - fx) + r0[ix1] * fx, bottom = r1[ix] * (256 - fx) + r1[ix1] * fx;
             out[(size_t)y * out_w + x] = (uint8_t)((top * (256 - fy) + bottom * fy) >> 16);

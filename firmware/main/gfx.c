@@ -3,6 +3,7 @@
 #include <stddef.h>
 
 #include "font.h"
+#include "lang.h"
 
 // Dọc (x, y) -> ngang gốc: cột = y, hàng = W-1-x. Điểm ảnh cột chẵn nằm ở nửa thấp của byte.
 // Chỉ làm tối đi, để hai nét chữ chồng mép không xoá nhau.
@@ -56,12 +57,14 @@ void gfx_ui(int percent, int style) {
 
 int gfx_width(int px, const char *utf8) {
     int w = 0;
+    utf8 = tr(utf8);
     px = px * ui_percent / 100;
     for (uint32_t cp; (cp = next_cp(&utf8)) != 0;) w += gfx_advance(px, ui_style, cp);
     return w;
 }
 
 int gfx_text(uint8_t *fb, int x, int y, int px, const char *utf8, int max_w) {
+    utf8 = tr(utf8);
     px = px * ui_percent / 100;
     const int style = ui_style;
     const int baseline = y + font_ascent(px, style);
