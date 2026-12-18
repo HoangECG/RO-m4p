@@ -47,6 +47,12 @@ static uint32_t next_cp(const char **s) {
     return more ? 0xFFFD : cp;
 }
 
+int gfx_width(int px, const char *utf8) {
+    int w = 0;
+    for (uint32_t cp; (cp = next_cp(&utf8)) != 0;) w += gfx_advance(px, 0, cp);
+    return w;
+}
+
 int gfx_text(uint8_t *fb, int x, int y, int px, const char *utf8, int max_w) {
     const int baseline = y + font_ascent(px);
     const int dots = gfx_advance(px, 0, 0x2026);

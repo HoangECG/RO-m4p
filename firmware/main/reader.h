@@ -24,8 +24,8 @@
 // reader_paginate lúc rảnh cho tới khi reader_complete() (lúc đó bảng trang được lưu).
 bool reader_open(FILE *f, const char *path, const char *index_path);
 
-// Cỡ chữ (px), giãn dòng (phần mười: 13 = 1,3), lề trái phải (px), căn đều. Gọi trước reader_open.
-void reader_set_layout(int font_px, int line_tenths, int margin, bool justify);
+// Cỡ chữ (px), giãn dòng (phần mười: 13 = 1,3), lề trái phải (px), căn đều, có hiện ảnh không. Gọi trước reader_open.
+void reader_set_layout(int font_px, int line_tenths, int margin, bool justify, bool images);
 
 void reader_paginate(int ms);     // dàn thêm trong khoảng ms mili giây
 bool reader_complete(void);       // đã biết hết các trang

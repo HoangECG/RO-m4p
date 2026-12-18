@@ -13,10 +13,11 @@
 // Màn hình dọc; các số mặc định của PLAN mục 7.3: cỡ chữ 36 px, lề 32 px, giãn dòng 1,3, căn đều hai bên.
 static struct {
     int px, line, margin;
-    bool justify;
-} layout = {36, 13, 32, true};
+    bool justify, images;
+} layout = {36, 13, 32, true, true};
 
-void reader_set_layout(int font_px, int line_tenths, int margin, bool justify) {
+void reader_set_layout(int font_px, int line_tenths, int margin, bool justify, bool images) {
+    layout.images = images;
     layout.px = font_px;
     layout.line = line_tenths;
     layout.margin = margin;
@@ -185,7 +186,7 @@ static long layout_page(long start, uint8_t style, uint8_t *fb) {
                     if (n < (int)sizeof(spec) - 1) spec[n++] = (char)b;
                 }
                 spec[n] = 0;
-                if (sscanf(spec, "%d %d %n", &iw, &ih, &at) < 2 || iw <= 0 || ih <= 0) continue;
+                if (sscanf(spec, "%d %d %n", &iw, &ih, &at) < 2 || iw <= 0 || ih <= 0 || !layout.images) continue;
                 if (n_words > 0) {
                     flush_line(fb, y, false);
                     y += line_h_of(line_head) + PARA_GAP;
@@ -280,6 +281,7 @@ static long layout_page(long start, uint8_t style, uint8_t *fb) {
 static long *pages;          // vị trí byte đầu mỗi trang
 static uint8_t *page_style;  // kiểu chữ đang áp dụng ở đầu mỗi trang
 static int n_pages, capacity;
+static int64_t busy_us;      // thời gian đã dùng để dàn trang cuốn đang mở
 static bool complete;        // đã dàn tới hết file
 static uint32_t text_size;
 static char index_file[96];  // nơi lưu bảng trang khi dàn xong; rỗng = không lưu
@@ -289,7 +291,7 @@ typedef struct {
     uint32_t magic, layout, text_size, pages;
 } index_header_t;
 #define INDEX_MAGIC 0x58444952u  // "RIDX"
-#define INDEX_LAYOUT ((5u << 24) | ((uint32_t)READER_FONT_PX << 16) | ((uint32_t)MARGIN << 8) | (uint32_t)layout.line)
+#define INDEX_LAYOUT ((5u << 24) | ((uint32_t)READER_FONT_PX << 16) | ((uint32_t)MARGIN << 8) | (layout.images ? 0x80u : 0) | (uint32_t)layout.line)
 
 static void pages_free(void) {
     free(pages);
@@ -368,6 +370,7 @@ bool reader_open(FILE *f, const char *path, const char *index_path) {
     fseek(file, 0, SEEK_SET);
     snprintf(index_file, sizeof(index_file), "%s", index_path ? index_path : "");
     complete = index_path != NULL && index_load(index_path);
+    busy_us = 0;
     if (!complete && !page_add(0, 0)) return false;
     ESP_LOGI(TAG, "opened %s: %u bytes, %s in %d ms", path, (unsigned)text_size,
              complete ? "page index loaded" : "pages will be laid out as needed", (int)((esp_timer_get_time() - t0) / 1000));
@@ -376,7 +379,6 @@ bool reader_open(FILE *f, const char *path, const char *index_path) {
 
 // Dàn trang cuối cùng đã biết để tìm chỗ bắt đầu của trang kế tiếp.
 static void paginate_step(void) {
-    static int64_t busy_us;
     const int64_t t0 = esp_timer_get_time();
     const long off = layout_page(pages[n_pages - 1], page_style[n_pages - 1], NULL);
     if (off >= 0 && page_add(off, next_style)) {
@@ -385,7 +387,6 @@ static void paginate_step(void) {
     }
     complete = true;
     ESP_LOGI(TAG, "pagination complete: %d pages, %d ms of layout", n_pages, (int)((busy_us + esp_timer_get_time() - t0) / 1000));
-    busy_us = 0;
     if (off < 0 && index_file[0]) index_save(index_file);
 }
 

@@ -322,20 +322,71 @@ static void blit(const scaler_t *s, uint8_t *fb, int x0, int y0) {
     free(error);
 }
 
-void image_draw(const char *path, uint8_t *fb, int x, int y, int w, int h) {
+// Giải mã ảnh ở path vào s->out, thu nhỏ còn s->tw x s->th.
+static bool decode(const char *path, scaler_t *s) {
     const int64_t t0 = esp_timer_get_time();
     zip_entry_t e;
-    if (w <= 0 || h <= 0 || !zip_find(path, &e)) {
+    if (s->tw <= 0 || s->th <= 0 || !zip_find(path, &e)) {
         ESP_LOGW(TAG, "%s: not found", path);
-        return;
+        return false;
     }
     uint8_t *data = (uint8_t *)zip_read_all(path, MAX_FILE);
-    scaler_t s = {.tw = w, .th = h};
     const bool png = data != NULL && e.size >= 8 && memcmp(data, PNG_SIG, 8) == 0;
-    const bool ok = data != NULL && (png ? png_decode(data, e.size, &s) : jpeg_decode(data, e.size, &s));
-    if (ok) blit(&s, fb, x, y);
-    ESP_LOGI(TAG, "%s: %s %dx%d -> %dx%d, %s in %d ms", path, png ? "PNG" : "JPEG", s.w, s.h, s.tw, s.th,
-             ok ? "drawn" : "FAILED", (int)((esp_timer_get_time() - t0) / 1000));
-    scaler_free(&s);
+    const bool ok = data != NULL && (png ? png_decode(data, e.size, s) : jpeg_decode(data, e.size, s));
+    ESP_LOGI(TAG, "%s: %s %dx%d -> %dx%d, %s in %d ms", path, png ? "PNG" : "JPEG", s->w, s->h, s->tw, s->th,
+             ok ? "decoded" : "FAILED", (int)((esp_timer_get_time() - t0) / 1000));
     free(data);
+    return ok;
+}
+
+void image_draw(const char *path, uint8_t *fb, int x, int y, int w, int h) {
+    scaler_t s = {.tw = w, .th = h};
+    if (decode(path, &s)) blit(&s, fb, x, y);
+    scaler_free(&s);
+}
+
+static void fit(int w, int h, int max_w, int max_h, int *out_w, int *out_h) {
+    *out_w = w;
+    *out_h = h;
+    if (*out_w > max_w) {
+        *out_h = (int)((int64_t)*out_h * max_w / *out_w);
+        *out_w = max_w;
+    }
+    if (*out_h > max_h) {
+        *out_w = (int)((int64_t)*out_w * max_h / *out_h);
+        *out_h = max_h;
+    }
+    if (*out_w < 1) *out_w = 1;
+    if (*out_h < 1) *out_h = 1;
+}
+
+// Lấy ảnh đích ra khỏi scaler (người gọi free), giải phóng phần còn lại.
+static uint8_t *scaler_take(scaler_t *s, bool ok, int *w, int *h) {
+    uint8_t *out = ok ? s->out : NULL;
+    if (ok) s->out = NULL;
+    *w = s->tw;
+    *h = s->th;
+    scaler_free(s);
+    return out;
+}
+
+uint8_t *image_thumbnail(const char *path, int max_w, int max_h, int *w, int *h) {
+    int iw, ih;
+    if (!image_size(path, &iw, &ih)) return NULL;
+    scaler_t s = {0};
+    fit(iw, ih, max_w, max_h, &s.tw, &s.th);
+    return scaler_take(&s, decode(path, &s), w, h);
+}
+
+uint8_t *image_shrink(const uint8_t *gray, int w, int h, int max_w, int max_h, int *out_w, int *out_h) {
+    scaler_t s = {0};
+    fit(w, h, max_w, max_h, &s.tw, &s.th);
+    const bool ok = scaler_init(&s, w, h);
+    for (int y = 0; ok && y < h; ++y) scaler_row(&s, gray + (size_t)y * w);
+    return scaler_take(&s, ok, out_w, out_h);
+}
+
+void image_blit(const uint8_t *gray, int w, int h, uint8_t *fb, int x, int y) {
+    const scaler_t s = {.out = (uint8_t *)gray, .tw = w, .th = h};
+    blit(&s, fb, x, y);
 }

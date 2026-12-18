@@ -10,6 +10,9 @@ int gfx_char(uint8_t *fb, int x, int baseline, int px, int style, uint32_t codep
 
 int gfx_advance(int px, int style, uint32_t codepoint);
 
+// Bề rộng của một chuỗi UTF-8 kiểu chữ thường.
+int gfx_width(int px, const char *utf8);
+
 // Một điểm ảnh, mức xám 0 (đen) .. 15 (trắng); chỉ làm tối đi.
 void gfx_pixel(uint8_t *fb, int x, int y, uint8_t gray);
 

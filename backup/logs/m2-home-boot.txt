@@ -1,0 +1,245 @@
+I (417) esp_image: segment 1: paddr=0024b8fc vaddr=2e000000 size=00024h (    36) load
+I (419) esp_image: segment 2: paddr=0024b928 vaddr=2f000000 size=046f0h ( 18160) load
+I (424) esp_image: segment 3: paddr=00250020 vaddr=40000020 size=86b7ch (551804) map
+I (516) esp_image: segment 4: paddr=002d6ba4 vaddr=2f0046f0 size=0c358h ( 50008) load
+I (527) esp_image: segment 5: paddr=002e2f04 vaddr=2f010a80 size=03bbch ( 15292) load
+I (535) boot: Loaded app from partition at offset 0x10000
+I (536) boot: Disabling RNG early entropy source...
+I (540) oct_psram: vendor id    : 0x0d (AP)
+I (540) oct_psram: Latency      : 0x01 (Fixed)
+I (541) oct_psram: DriveStr.    : 0x00 (25 Ohm)
+I (541) oct_psram: dev id       : 0x03 (generation 4)
+I (541) oct_psram: density      : 0x05 (128 Mbit)
+I (542) oct_psram: good-die     : 0x06 (Pass)
+I (542) oct_psram: SRF          : 0x02 (Slow Refresh)
+I (542) oct_psram: BurstType    : 0x00 ( Wrap)
+I (543) oct_psram: BurstLen     : 0x03 (2048 Byte)
+I (543) oct_psram: BitMode      : 0x00 (X8 Mode)
+I (543) oct_psram: Readlatency  : 0x04 (14 cycles@Fixed)
+I (544) oct_psram: DriveStrength: 0x00 (1/1)
+I (544) MSPI Timing: Enter psram timing tuning
+I (691) esp_psram: Found 16MB PSRAM device
+I (691) esp_psram: Speed: 200MHz
+I (692) oct_psram: psram CS IO is dedicated
+I (692) cpu_start: Multicore app
+I (1022) esp_psram: SPI SRAM memory test OK
+I (1031) cpu_start: Pro cpu start user code
+I (1031) cpu_start: cpu freq: 320000000 Hz
+I (1031) app_init: Application information:
+I (1031) app_init: Project name:     ro_m4p
+I (1032) app_init: App version:      1
+I (1032) app_init: Compile time:     Dec 18 2026 12:06:29
+I (1032) app_init: ELF file SHA256:  cd5fb8219...
+I (1032) app_init: ESP-IDF:          v6.1.0
+I (1032) efuse_init: Min chip rev:     v0.0
+I (1033) efuse_init: Max chip rev:     v0.99 
+I (1033) efuse_init: Chip rev:         v0.0
+I (1033) heap_init: Initializing. RAM available for dynamic allocation:
+I (1033) heap_init: At 2F04D3D0 len 0002DBE0 (182 KiB): RAM
+I (1033) heap_init: At 2F07AFB0 len 000041C0 (16 KiB): RAM
+I (1034) heap_init: At 2E000024 len 00007FC4 (31 KiB): RTCRAM
+I (1034) esp_psram: Adding pool of 16384K of PSRAM memory to heap allocator
+I (1035) spi_flash: detected chip: generic
+I (1035) spi_flash: flash io: dio
+I (1036) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1036) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1037) oct_psram: psram CS IO is dedicated
+I (1037) esp_core_dump_flash: Init core dump to flash
+I (1037) esp_core_dump_flash: Found partition 'coredump' @ ff0000 65536 bytes
+I (1039) main_task: Started on CPU0
+I (1039) esp_psram: Reserving pool of 64K of internal memory for DMA/internal allocations
+I (1039) main_task: Calling app_main()
+I (1039) m1: RO-m4p M1 panel + touch test, reset reason 11
+I (1039) m1: PSRAM free 16381 KB, internal free 181 KB
+I (1039) m1: core dump: none stored
+I (1039) EpdPanel: EPDiy init E0470A14-AF 34Pin VCOM=1200 mV
+I (1039) epd_eink4p: boot: released EPD/SD/I2C/FL gpio holds
+W (1039) i2c.common: GPIO 0 is not usable, maybe conflict with others
+W (1039) i2c.common: GPIO 1 is not usable, maybe conflict with others
+I (1039) I2cBus: new master I2C1 ready SDA=0 SCL=1 100kHz synchronous
+I (1039) epd_eink4p: TCA/PCA9555 ACK at 0x20
+I (1049) epd_eink4p: TPS↔TCA: VCOM=P0 PWRUP=P1 WAKE=P2 PG=P7 | P5/P12/P14 out P16=RTC_IN | P0=0x7F
+I (1129) epd_eink4p: I2C scan SDA=0 SCL=1 (probe only):
+I (1129) epd_eink4p:   found 0x19
+I (1129) epd_eink4p:   found 0x20
+I (1129) epd_eink4p:   found 0x38
+I (1139) epd_eink4p:   found 0x51
+I (1139) epd_eink4p:   found 0x55
+I (1139) epd_eink4p:   found 0x6B
+I (1139) epdiy: using resolution 304x684 (LCD clocks x lines; panel FB is 1216x684, line_bytes=304)
+W (1139) epd_dram: LCD bounce×2=4864 B (2432×2) + dma_desc=32 B (align=64) INTERNAL|DMA
+I (1139) epdiy: S31 data D0..D7 via IOMUX LCD_DATA0..7 (GPIO8..15)
+I (1139) epdiy: CKV RMT src=80000000Hz div=8 → 10000000Hz
+I (1139) epdiy: PCLK gate clk_en=1 sel=2 clkm_div=1 clkcnt_n=1 equ=0 hp_en=1 hp_div=3
+I (1139) epdiy: pclk freq: 20000000 Hz (requested 20000000)
+I (1139) epdiy: line width: 16.9us, 338 cycles
+I (1149) epdiy: PROBE bounce=8 always_on=1 d0_toggle=0 | expect EOF≈135us | scope: D0=GPIO8 XCL=GPIO16 XLE=GPIO17 CKV=GPIO40
+I (1149) epdiy: LCD init done.
+I (1149) epd_eink4p: init ok 1216x684 bus=8 pclk=20MHz I2C SDA=0 SCL=1 ioexp=ok addr=0x20
+I (1149) epd: Space used for waveform LUT: 1K
+I (1149) EpdStack: epd_prep x2 stack=4096B in SPIRAM
+I (1149) EpdStack: epd_prep core=0 min_free=3768/4096B (91%) used_peak=328B reserve=820B OK
+I (1149) EpdStack: epd_prep core=1 min_free=3760/4096B (91%) used_peak=336B reserve=820B OK
+W (1149) epd_dram: hl FB in PSRAM: front+back+diff=1624 KB; dirty_cols INTERNAL=608 B
+I (1159) EpdPanel: EPDiy DRAM base: INTERNAL used=29352 B (28 KB) DMA-cap used=29352 B (28 KB) | free INTERNAL 181→152 KB
+I (1159) EpdPanel: path: rotation=LANDSCAPE waveform=MY_WAVEFORM modes=3 hl.front=0x5006b5c0 VE_pack=REV
+I (1209) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (1219) EpdPanel: ready native=1216x684 (UI logical 684x1216)
+I (3039) m1: vcom attempt 1: 10 bytes: AT ERROR  
+I (4159) m1: vcom: chip version reply: 15 bytes: AT+GVER=V1.00  
+I (4159) m1: vcom: 1600 mV (medium level, record not read)
+I (4159) m1: nvs: ESP_OK, clean every 30 pages (0 = off), page waveform: 36 phases
+I (4469) epd_eink4p: TP RST pulse on TCA P12 (io=10)
+I (4469) m1: touch: ok chip=0x64 fw=0x04
+I (4469) SD_HOST: src_freq_hz: 400000000
+I (4499) sd: mounted: asdfg, 20000 kHz, 14995 MB total, 14533 MB free
+I (4499) sd:   [dir] System Volume Information (0 bytes)
+I (4499) sd:   [dir] .Spotlight-V100 (0 bytes)
+I (4499) sd:   [dir] .crosspoint (0 bytes)
+I (4499) sd:   [dir] .ro-m4p (0 bytes)
+I (4499) sd:   [dir] .fonts (0 bytes)
+I (4499) sd:   [dir] .dpreader (0 bytes)
+I (4509) sd:   [dir] sleep (0 bytes)
+I (4509) sd:   [dir] bookshelf (0 bytes)
+I (4509) sd:   [dir] .Trashes (0 bytes)
+I (4509) sd:   [dir] voices (0 bytes)
+I (4509) sd:   [dir] fonts (0 bytes)
+I (4509) sd:   [dir] books (0 bytes)
+I (4509) sd: /sd: 12 entries
+I (4549) reader: opened /sd/books/Full 7 books - Harry Potter - J. K. Rowling.epub: 8984026 bytes, pages will be laid out as needed in 4 ms
+I (4669) m1: book: /sd/books/Full 7 books - Harry Potter - J. K. Rowling.epub, page 2, 3 pages known, 205 contents entries
+I (4669) m1: keys: Vol+/PREV = previous page, Vol-/NEXT = next page, HOME = library / back, tap left / middle / right third = previous / contents / next, AI short = light, AI hold = change clean interval, hold POWER 3 s = off, hold Vol+ and Vol- 3 s = crash test
+I (4759) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (4779) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (4779) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (4789) epdiy: suspect clk val=c0000201 cnt_n=1 equ=0 idle=0 edge=0 div=1 a=0 b=0 sel=2 en=1
+I (4789) epdiy: suspect hp src=1 en=1 div=3 num=0 den=2
+I (4789) epdiy: suspect user val=01002000 cmd=0 cmd2=0 dummy=0 dmy=0 dout_en=1 dout_len=0 always=1 byte=0 bit=0
+I (4789) epdiy: suspect misc val=04000008 rgb=1 wire=0 bk=1 vfk=0 vbk=0 next=0 conv=0 conv8=0 rgb888=0
+I (4789) epdiy: suspect rgb hsw=9 hb=12 ha=304 ht=338 va=683 vt=685
+I (4789) epdiy: suspect dma bb=2432 desc_size=2432 desc_len=2432 line_bytes=304 dummy_bytes=0 bounce=8
+I (5389) EpdStack: epd_prep core=0 min_free=3560/4096B (86%) used_peak=536B reserve=820B OK
+I (5389) EpdStack: epd_prep core=1 min_free=3536/4096B (86%) used_peak=560B reserve=820B OK
+I (5399) epdiy: full diff: 27ms, draw: 607ms, buffer update: 9ms, total: 643ms
+I (5409) m1: refresh page clean GC16-48: phases=48 full resync poweron=44 ms draw=642 ms (13 ms/phase) err=0x0
+I (5409) m1: page 2 shown, clean, clean in 30
+I (12699) m1: cover: /sd/books/Full 7 books - Harry Potter - J. K. Rowling.epub: none
+I (12819) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (12839) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (12839) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (13459) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (13469) m1: refresh home: phases=48 full poweron=48 ms draw=640 ms (13 ms/phase) err=0x0
+I (13469) m1: home: 1 recent books
+I (18709) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (18729) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (18729) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (19199) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (19209) m1: refresh library: phases=36 full poweron=48 ms draw=489 ms (13 ms/phase) err=0x0
+I (19209) m1: library: page 1, 58 books
+I (22369) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (22389) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (22579) epdiy: diff: 26ms, draw: 177ms, buffer update: 8ms, total: 211ms
+I (22589) m1: refresh DU-14 opening: phases=14 changed-only poweron=45 ms draw=211 ms (15 ms/phase) err=0x0
+I (22599) reader: opened /sd/books/21 Bài học cho thế kỷ 21 - Yuval Noah Harari.epub: 891073 bytes, pages will be laid out as needed in 3 ms
+I (22719) m1: book: /sd/books/21 Bài học cho thế kỷ 21 - Yuval Noah Harari.epub, page 41, 42 pages known, 28 contents entries
+I (22829) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (22849) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (22849) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (23469) epdiy: full diff: 27ms, draw: 605ms, buffer update: 9ms, total: 641ms
+I (23479) m1: refresh page clean GC16-48: phases=48 full poweron=47 ms draw=640 ms (13 ms/phase) err=0x0
+I (23479) m1: page 41 shown, clean, clean in 30
+I (25019) reader: pagination complete: 1478 pages, 5260 ms of layout
+I (31599) image: cover.jpg: JPEG 240x400 -> 219x366, decoded in 200 ms
+I (31689) m1: cover: /sd/books/21 Bài học cho thế kỷ 21 - Yuval Noah Harari.epub: cover.jpg
+I (31859) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (31879) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (31879) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (32499) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (32509) m1: refresh home: phases=48 full poweron=47 ms draw=640 ms (13 ms/phase) err=0x0
+I (32509) m1: home: 2 recent books
+I (39649) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (39669) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (39669) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (40139) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (40149) m1: refresh library: phases=36 full poweron=44 ms draw=489 ms (13 ms/phase) err=0x0
+I (40149) m1: library: page 1, 58 books
+I (43409) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (43429) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (43619) epdiy: diff: 27ms, draw: 177ms, buffer update: 7ms, total: 211ms
+I (43629) m1: refresh DU-14 opening: phases=14 changed-only poweron=48 ms draw=211 ms (15 ms/phase) err=0x0
+I (43639) reader: opened /sd/books/7 thoi quen de thanh dat - Stephen R. Covey.epub: 827838 bytes, pages will be laid out as needed in 3 ms
+I (43709) m1: book: /sd/books/7 thoi quen de thanh dat - Stephen R. Covey.epub, page 1, 2 pages known, 29 contents entries
+I (44189) image: cover.jpeg: JPEG 480x800 -> 480x800, decoded in 472 ms
+I (44359) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (44379) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (44379) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (44999) epdiy: full diff: 27ms, draw: 605ms, buffer update: 9ms, total: 641ms
+I (45009) m1: refresh page clean GC16-48: phases=48 full poweron=48 ms draw=640 ms (13 ms/phase) err=0x0
+I (45009) m1: page 1 shown, clean, clean in 30
+I (46749) reader: pagination complete: 1442 pages, 1090 ms of layout
+I (52819) image: cover.jpeg: JPEG 240x400 -> 219x366, decoded in 332 ms
+I (52909) m1: cover: /sd/books/7 thoi quen de thanh dat - Stephen R. Covey.epub: cover.jpeg
+I (53109) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (53129) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (53129) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (53749) epdiy: full diff: 27ms, draw: 605ms, buffer update: 9ms, total: 641ms
+I (53759) m1: refresh home: phases=48 full poweron=42 ms draw=640 ms (13 ms/phase) err=0x0
+I (53759) m1: home: 3 recent books
+I (60679) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (60699) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (60699) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (61159) EpdStack: epd_prep core=0 min_free=3560/4096B (86%) used_peak=536B reserve=820B OK
+I (61159) EpdStack: epd_prep core=1 min_free=3536/4096B (86%) used_peak=560B reserve=820B OK
+I (61169) epdiy: full diff: 27ms, draw: 455ms, buffer update: 8ms, total: 490ms
+I (61179) m1: refresh library: phases=36 full poweron=44 ms draw=490 ms (13 ms/phase) err=0x0
+I (61179) m1: library: page 1, 58 books
+I (64459) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (64479) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (64669) epdiy: diff: 27ms, draw: 177ms, buffer update: 7ms, total: 211ms
+I (64679) m1: refresh DU-14 opening: phases=14 changed-only poweron=48 ms draw=211 ms (15 ms/phase) err=0x0
+I (64689) reader: opened /sd/books/Ba người thầy vĩ đại - Robin Sharma.epub: 525111 bytes, pages will be laid out as needed in 3 ms
+I (64759) m1: book: /sd/books/Ba người thầy vĩ đại - Robin Sharma.epub, page 1, 2 pages known, 15 contents entries
+I (66639) image: cover.jpeg: JPEG 1110x1500 -> 620x837, decoded in 1866 ms
+I (66849) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (66869) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (66869) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (67489) epdiy: full diff: 27ms, draw: 605ms, buffer update: 9ms, total: 641ms
+I (67499) m1: refresh page clean GC16-48: phases=48 full poweron=49 ms draw=640 ms (13 ms/phase) err=0x0
+I (67499) m1: page 1 shown, clean, clean in 30
+I (68379) reader: pagination complete: 898 pages, 535 ms of layout
+I (74739) image: cover.jpeg: JPEG 277x375 -> 250x337, decoded in 1201 ms
+I (74839) m1: cover: /sd/books/Ba người thầy vĩ đại - Robin Sharma.epub: cover.jpeg
+I (75079) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (75099) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (75099) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (75719) epdiy: full diff: 27ms, draw: 605ms, buffer update: 9ms, total: 641ms
+I (75729) m1: refresh home: phases=48 full poweron=41 ms draw=640 ms (13 ms/phase) err=0x0
+I (75729) m1: home: 4 recent books
+I (81729) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (81749) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (81749) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (82219) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (82229) m1: refresh library: phases=36 full poweron=45 ms draw=489 ms (13 ms/phase) err=0x0
+I (82229) m1: library: page 1, 58 books
+I (85509) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (85529) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (85719) epdiy: diff: 27ms, draw: 177ms, buffer update: 7ms, total: 211ms
+I (85729) m1: refresh DU-14 opening: phases=14 changed-only poweron=48 ms draw=211 ms (15 ms/phase) err=0x0
+I (85739) reader: opened /sd/books/Bạn Không Thông Minh Lắm Đâu - David McRaney.epub: 715935 bytes, pages will be laid out as needed in 3 ms
+I (85819) m1: book: /sd/books/Bạn Không Thông Minh Lắm Đâu - David McRaney.epub, page 1, 2 pages known, 50 contents entries
+I (88199) image: cover.jpeg: JPEG 1110x1500 -> 620x837, decoded in 2365 ms
+I (88409) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (88429) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (88429) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (89049) epdiy: full diff: 27ms, draw: 605ms, buffer update: 9ms, total: 641ms
+I (89059) m1: refresh page clean GC16-48: phases=48 full poweron=45 ms draw=640 ms (13 ms/phase) err=0x0
+I (89059) m1: page 1 shown, clean, clean in 30
+I (90239) reader: pagination complete: 1201 pages, 717 ms of layout
+I (96319) image: cover.jpeg: JPEG 277x375 -> 250x337, decoded in 1700 ms
+I (96419) m1: cover: /sd/books/Bạn Không Thông Minh Lắm Đâu - David McRaney.epub: cover.jpeg
+I (96719) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (96739) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (96739) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (97359) epdiy: full diff: 27ms, draw: 605ms, buffer update: 9ms, total: 641ms
+I (97369) m1: refresh home: phases=48 full poweron=50 ms draw=640 ms (13 ms/phase) err=0x0
+I (97369) m1: home: 5 recent books
