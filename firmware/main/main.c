@@ -700,6 +700,67 @@ static void mark_toggle(int page) {
     ESP_LOGI(TAG, "bookmarks: %d", mark_count);
 }
 
+// ---------- Đoạn đã bôi đen của cuốn đang mở, và vùng chữ đang chọn (giữ tay trên một từ) ----------
+// Mỗi đoạn là vị trí byte của từ đầu và từ cuối. Lưu trong thư mục dữ liệu của sách.
+
+#define HL_MAX 200
+static struct {
+    long from, to;
+} hls[HL_MAX];
+static int hl_count;
+static bool sel_on;  // đang chọn chữ: trang vẽ kèm vùng chọn và thanh lựa chọn
+static long sel_from, sel_to;
+static int sel_hl;   // vùng chọn chính là đoạn đã bôi đen này (chọn để bỏ); -1 = không
+
+static void hl_load(void) {
+    char path[96];
+    hl_count = 0;
+    snprintf(path, sizeof(path), "%s/highlights", book_dir);
+    FILE *f = book_dir[0] ? fopen(path, "r") : NULL;
+    if (f == NULL) return;
+    while (hl_count < HL_MAX && fscanf(f, "%ld %ld", &hls[hl_count].from, &hls[hl_count].to) == 2) ++hl_count;
+    fclose(f);
+}
+
+static void hl_save(void) {
+    char path[96];
+    snprintf(path, sizeof(path), "%s/highlights", book_dir);
+    FILE *f = book_dir[0] ? fopen(path, "w") : NULL;
+    if (f == NULL) return;
+    for (int i = 0; i < hl_count; ++i) fprintf(f, "%ld %ld\n", hls[i].from, hls[i].to);
+    fclose(f);
+    ESP_LOGI(TAG, "highlights: %d", hl_count);
+}
+
+static int hl_at(long word) {
+    for (int i = 0; i < hl_count; ++i) {
+        if (word >= hls[i].from && word <= hls[i].to) return i;
+    }
+    return -1;
+}
+
+static void hl_remove(int i) {
+    for (--hl_count; i < hl_count; ++i) hls[i] = hls[i + 1];
+}
+
+// Bôi đen vùng [from, to]: các đoạn cũ chồng lên vùng này được thay bằng nó; danh sách giữ theo thứ tự trong sách.
+static void hl_add(long from, long to) {
+    for (int i = hl_count - 1; i >= 0; --i) {
+        if (hls[i].from <= to && hls[i].to >= from) hl_remove(i);
+    }
+    if (hl_count == HL_MAX) return;
+    int i = hl_count++;
+    for (; i > 0 && hls[i - 1].from > from; --i) hls[i] = hls[i - 1];
+    hls[i].from = from;
+    hls[i].to = to;
+}
+
+// Nền của một từ trên trang sách: vùng đang chọn xám đậm, đoạn đã bôi đen xám nhạt.
+static int word_shade(long word) {
+    if (sel_on && word >= sel_from && word <= sel_to) return 8;
+    return hl_at(word) >= 0 ? 12 : 0;
+}
+
 // ---------- Bộ đệm của sách: những file máy tự tạo lại được. Vị trí đọc và dấu trang không bị xoá. ----------
 
 static void cache_clear_dir(const char *dir) {
@@ -751,6 +812,8 @@ static int open_book(const char *path) {
     if (book_dir[0]) recent_add(book_path);
     toc_load();
     marks_load();
+    hl_load();
+    reader_set_shade(word_shade);
     char author[8];
     book_meta(path, book_title, author, sizeof(author));
     if (book_title[0] == 0) {
@@ -815,6 +878,20 @@ static void status_line(int page, int pw, int ph) {
 
 static int shown_page;  // trang sách vẽ gần nhất, cho menu khi đọc
 
+// Thanh lựa chọn ở đáy trang khi đang chọn chữ: bốn ô bằng nhau.
+#define SEL_BAR_H S(84)
+
+static void selection_bar(int page, int pw, int ph) {
+    const char *const labels[4] = {"Dịch", sel_hl >= 0 ? "Bỏ bôi đen" : "Bôi đen", mark_on_page(page) >= 0 ? "Bỏ dấu trang" : "Đánh dấu", "Đóng"};
+    gfx_fill(hl->front_fb, 0, ph - SEL_BAR_H, pw, SEL_BAR_H, 15);
+    gfx_fill(hl->front_fb, 0, ph - SEL_BAR_H - 3, pw, 3, 0);
+    for (int i = 0; i < 4; ++i) {
+        const int x = i * pw / 4, w = gfx_width(26, labels[i]);
+        if (i > 0) gfx_fill(hl->front_fb, x, ph - SEL_BAR_H, 2, SEL_BAR_H, 0);
+        gfx_text(hl->front_fb, x + (pw / 4 - (w < pw / 4 - 8 ? w : pw / 4 - 8)) / 2, ph - SEL_BAR_H + (SEL_BAR_H - S(34)) / 2, 26, labels[i], pw / 4 - 8);
+    }
+}
+
 // Lật trang như CrossPoint: sóng lật trang không chớp, cứ clean_every trang thì một lần GC16 đầy đủ.
 // Trang đếm từ 1.
 static void show_page(int page, bool force_clean) {
@@ -829,6 +906,7 @@ static void show_page(int page, bool force_clean) {
         if (set_status) status_line(page, pw, ph);
         // Trang có dấu: một dải đen ở góc trên bên phải.
         if (mark_on_page(page) >= 0) page_rect(pw - 60, 0, 18, 30);
+        if (sel_on) selection_bar(page, pw, ph);
         shown_page = page;
         gfx_rotate(GFX_PORTRAIT);
         position_save(reader_page_offset(page - 1));
@@ -1373,10 +1451,10 @@ static void show_files(void) {
 
 // ---------- Menu khi đọc (chạm giữa trang), theo menu trong sách của CrossPoint ----------
 
-enum { MENU_TOC, MENU_MARKS, MENU_MARK, MENU_GOTO, MENU_LIGHT, MENU_CLEAN, MENU_SETTINGS, MENU_CACHE, MENU_HOME, MENU_COUNT };
+enum { MENU_TOC, MENU_MARKS, MENU_HLS, MENU_MARK, MENU_GOTO, MENU_LIGHT, MENU_CLEAN, MENU_SETTINGS, MENU_CACHE, MENU_HOME, MENU_COUNT };
 
 static void show_menu(void) {
-    const char *const labels[MENU_COUNT] = {"Mục lục", "Dấu trang", mark_on_page(shown_page) >= 0 ? "Bỏ dấu trang này" : "Đánh dấu trang này",
+    const char *const labels[MENU_COUNT] = {"Mục lục", "Dấu trang", "Đoạn đã bôi đen", mark_on_page(shown_page) >= 0 ? "Bỏ dấu trang này" : "Đánh dấu trang này",
                                             "Đi tới…", "Đèn", "Làm sạch màn hình", "Cài đặt", "Xoá bộ đệm cuốn này", "Màn hình chính"};
     screen = SCR_MENU;
     plain_frame("Menu", "Chạm một dòng để chọn  ·  ‹ để quay lại trang sách");
@@ -1695,6 +1773,7 @@ static void touch_init(void) {
 // (tay đi từ SWIPE_MIN điểm ảnh trở lên). Ngược lại 0.
 #define SWIPE_MIN 70
 #define LONG_PRESS_MS 600
+#define DOUBLE_TAP_MS 400
 static int tap_x, tap_y;
 
 static char touch_poll(void) {
@@ -1817,6 +1896,7 @@ enum { IN_TAP = 256, IN_HOME, IN_BACK, IN_NEXT, IN_PREV };
 
 // Phím HOME đã được bấm trong một màn hình có vòng chờ riêng: các màn hình đó lùi ra hết, về màn hình chính.
 static bool go_home;
+static bool no_back_zone;  // đang chọn chữ trên trang sách: chạm góc trên trái là chạm vào chữ, không phải nút quay lại
 
 // Chờ một thao tác: ký tự từ cổng log (1..255), hoặc IN_TAP (toạ độ trong tap_x, tap_y), IN_HOME, IN_NEXT, IN_PREV,
 // IN_BACK (vuốt sang phải như iOS, hoặc chạm nút quay lại ở góc trên bên trái) = lùi một cấp.
@@ -1826,7 +1906,7 @@ static int modal_input(void) {
         const int ch = fgetc(stdin);
         if (ch > 0 && ch < 256) return ch;
         const char touch = touch_poll();
-        if (touch == 'T') return BACK_ZONE(tap_x, tap_y) ? IN_BACK : IN_TAP;
+        if (touch == 'T') return !no_back_zone && BACK_ZONE(tap_x, tap_y) ? IN_BACK : IN_TAP;
         if (touch == 'H') {
             go_home = true;
             return IN_HOME;
@@ -1867,15 +1947,16 @@ static void transfer_notice(const char *title, const char *big, const char *smal
 
 // ---------- Dấu trang và "Đi tới" của menu khi đọc: màn hình riêng, có vòng chờ thao tác riêng ----------
 
-// Danh sách dấu trang. Chọn một dấu thì đặt *page (đếm từ 1) và trả về true; HOME thì trả về false.
-static bool bookmarks_modal(int *page) {
+// Danh sách các chỗ trong sách (dấu trang, hoặc đoạn đã bôi đen): marks là count vị trí byte, to (có thể NULL) là
+// từ cuối của từng đoạn. Chọn một dòng thì đặt *page (đếm từ 1) và trả về true; HOME thì trả về false.
+static bool places_modal(const char *title, const char *empty, const long *marks, const long *to, int mark_count, int *page) {
     for (int first = 0;;) {
-        list_frame("Dấu trang", first / TOC_ROWS, mark_count, TOC_ROWS);
-        if (mark_count == 0) text_wrap(32, LIST_TOP + 20, 26, "Chưa có dấu trang. Mở menu khi đọc rồi chọn Đánh dấu trang này.", W - 64, 3);
+        list_frame(title, first / TOC_ROWS, mark_count, TOC_ROWS);
+        if (mark_count == 0) text_wrap(32, LIST_TOP + 20, 26, empty, W - 64, 3);
         for (int row = 0; row < TOC_ROWS && first + row < mark_count; ++row) {
             char line[160];
             const int n = snprintf(line, sizeof(line), "%d  ·  ", reader_page_of_offset(marks[first + row]) + 1);
-            reader_snippet(marks[first + row], line + n, (int)sizeof(line) - n);
+            reader_snippet(marks[first + row], to ? to[first + row] : -1, line + n, (int)sizeof(line) - n);
             gfx_text(hl->front_fb, 32, LIST_TOP + row * TOC_ROW_H + S(14), 28, line, W - 64);
         }
         refresh("bookmarks", page_waveform(), MODE_GC16, true);
@@ -2008,6 +2089,56 @@ static void dict_modal(const char *word) {
     }
     free(lines);
     free(text);
+}
+
+// ---------- Chọn chữ trên trang sách (như CrossPoint): giữ tay trên một từ ----------
+// Từ được chọn có nền xám đậm, đáy trang hiện thanh lựa chọn. Chạm một từ khác để kéo vùng chọn tới đó (thành một
+// đoạn). Dịch = tra từ điển; Bôi đen = lưu đoạn (hoặc bỏ, nếu vùng chọn là một đoạn đã bôi đen); Đánh dấu = dấu trang.
+// Từ cổng log: 0..3 = bốn ô của thanh.
+static void selection_modal(int page, long first) {
+    const int pw = set_orient != GFX_PORTRAIT ? H : W, ph = set_orient != GFX_PORTRAIT ? W : H;
+    sel_hl = hl_at(first);
+    sel_from = sel_hl >= 0 ? hls[sel_hl].from : first;
+    sel_to = sel_hl >= 0 ? hls[sel_hl].to : first;
+    sel_on = no_back_zone = true;
+    for (int action = -1, drawn = 0; action < 0;) {
+        if (!drawn) show_page(page, false);
+        drawn = 1;
+        const int in = modal_input();
+        if (in == 'h') go_home = true;
+        if (in == IN_HOME || in == IN_BACK || in == 'h' || in == 'B') break;
+        if (in >= '0' && in <= '3') action = in - '0';
+        if (in == IN_TAP) {
+            const int x = set_orient == GFX_LANDSCAPE ? tap_y : set_orient == GFX_LANDSCAPE_FLIP ? H - 1 - tap_y : tap_x;
+            const int y = set_orient == GFX_LANDSCAPE ? W - 1 - tap_x : set_orient == GFX_LANDSCAPE_FLIP ? tap_x : tap_y;
+            char word[96];
+            long at;
+            if (y >= ph - SEL_BAR_H) {
+                action = x * 4 / pw;
+            } else if (reader_word_at(page - 1, x, y, word, sizeof(word), &at)) {
+                sel_from = at < first ? at : first;
+                sel_to = at < first ? first : at;
+                sel_hl = -1;
+                drawn = 0;
+            }
+        }
+        sel_on = no_back_zone = action < 0;
+        if (action == 0) {
+            char text[200];
+            reader_snippet(sel_from, sel_to, text, sizeof(text));
+            dict_modal(text);
+        } else if (action == 1) {
+            if (sel_hl >= 0) {
+                hl_remove(sel_hl);
+            } else {
+                hl_add(sel_from, sel_to);
+            }
+            hl_save();
+        } else if (action == 2) {
+            mark_toggle(page);
+        }
+    }
+    sel_on = no_back_zone = false;
 }
 
 #define UPDATE_FILE SD_MOUNT_POINT "/firmware.bin"
@@ -2711,7 +2842,7 @@ void app_main(void) {
         if (home && screen == SCR_POPUP) screen = SCR_SETTINGS;
         if (!panel_ok) continue;
 
-        // Giữ tay trên một từ của trang sách (k từ cổng log = giữ ở khoảng giữa trang): tra từ điển.
+        // Giữ tay trên một từ của trang sách (k từ cổng log = giữ ở khoảng giữa trang): chọn từ đó.
         if ((touch == 'K' || ch == 'k') && screen == SCR_READ && book_path[0]) {
             char word[96];
             if (ch == 'k') {
@@ -2720,9 +2851,10 @@ void app_main(void) {
             }
             const int x = orient == GFX_LANDSCAPE ? tap_y : orient == GFX_LANDSCAPE_FLIP ? H - 1 - tap_y : tap_x;
             const int y = orient == GFX_LANDSCAPE ? W - 1 - tap_x : orient == GFX_LANDSCAPE_FLIP ? tap_x : tap_y;
-            if (reader_word_at(page - 1, x, y, word, sizeof(word))) {
-                ESP_LOGI(TAG, "lookup: \"%s\" at page x=%d y=%d", word, x, y);
-                dict_modal(word);
+            long at;
+            if (reader_word_at(page - 1, x, y, word, sizeof(word), &at)) {
+                ESP_LOGI(TAG, "select: \"%s\" at page x=%d y=%d", word, x, y);
+                selection_modal(page, at);
                 last_input_us = esp_timer_get_time();
                 if (go_home) {
                     show_home();
@@ -2739,20 +2871,26 @@ void app_main(void) {
             continue;
         }
 
-        // Khi đọc: chạm 1/3 trái = trang trước, 1/3 phải = trang sau, giữa = menu.
+        // Khi đọc: chạm một lần = trang sau; chạm hai (hoặc ba) lần liền nhau = menu. Lần chạm đầu phải chờ
+        // DOUBLE_TAP_MS xem có lần thứ hai không rồi mới lật trang. m từ cổng log = mở menu.
+        static int64_t tap_at, menu_at;  // tap_at: lúc có lần chạm đang chờ, 0 = không chờ
+        const int64_t now = esp_timer_get_time();
+        if (screen != SCR_READ) tap_at = 0;
+        if (screen == SCR_READ && book_path[0] && ((tap && tap_at) || ch == 'm')) {
+            tap_at = 0;
+            menu_at = now;
+            show_menu();
+            continue;
+        }
         if (tap && screen == SCR_READ) {
             tap = false;
-            // Vị trí chạm dọc theo bề ngang của trang, theo phần nghìn.
-            const int at = orient == GFX_LANDSCAPE ? tap_y * 1000 / H : orient == GFX_LANDSCAPE_FLIP ? 1000 - tap_y * 1000 / H : tap_x * 1000 / W;
-            if (at < 333) {
-                turn = -1;
-            } else if (at >= 667) {
-                turn = 1;
-            } else if (book_path[0]) {
-                show_menu();
-                continue;
-            }
+            tap_at = now;
+        } else if (tap_at && now - tap_at >= DOUBLE_TAP_MS * 1000) {
+            tap_at = 0;
+            turn = 1;
         }
+        // Lần chạm thứ ba của một lần chạm ba rơi vào lúc menu vừa hiện: bỏ qua.
+        if (tap && screen == SCR_MENU && esp_timer_get_time() - menu_at < 700000) tap = false;
 
         char open_path[600] = "";  // sách cần mở, do màn hình chính hoặc Quản lý file chọn
         screen_t back = SCR_HOME;
@@ -2872,9 +3010,13 @@ void app_main(void) {
             if (row == MENU_TOC && toc_count > 0) {
                 toc_page = -1;  // mở ở trang mục lục chứa chương đang đọc
                 show_toc(page);
-            } else if (row == MENU_MARKS || row == MENU_GOTO) {
+            } else if (row == MENU_MARKS || row == MENU_HLS || row == MENU_GOTO) {
                 if (row == MENU_MARKS) {
-                    bookmarks_modal(&page);
+                    places_modal("Dấu trang", "Chưa có dấu trang. Mở menu khi đọc rồi chọn Đánh dấu trang này.", marks, NULL, mark_count, &page);
+                } else if (row == MENU_HLS) {
+                    static long from[HL_MAX], to[HL_MAX];
+                    for (int i = 0; i < hl_count; ++i) from[i] = hls[i].from, to[i] = hls[i].to;
+                    places_modal("Đoạn đã bôi đen", "Chưa bôi đen đoạn nào. Giữ tay trên một từ của trang sách rồi chọn Bôi đen.", from, to, hl_count, &page);
                 } else {
                     goto_modal(&page);
                 }

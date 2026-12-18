@@ -26,6 +26,19 @@ static void put(uint8_t *fb, int x, int y, uint8_t gray) {
 
 void gfx_pixel(uint8_t *fb, int x, int y, uint8_t gray) { put(fb, x, y, gray); }
 
+void gfx_fill(uint8_t *fb, int x, int y, int w, int h, uint8_t gray) {
+    for (int j = y; j < y + h; ++j) {
+        for (int i = x; i < x + w; ++i) {
+            int col = j, row = GFX_W - 1 - i;
+            if (rotation == GFX_LANDSCAPE) col = i, row = j;
+            if (rotation == GFX_LANDSCAPE_FLIP) col = GFX_H - 1 - i, row = GFX_W - 1 - j;
+            if (col < 0 || col >= GFX_H || row < 0 || row >= GFX_W) continue;
+            uint8_t *b = fb + row * (GFX_H / 2) + col / 2;
+            *b = col & 1 ? (uint8_t)((*b & 0x0F) | (gray << 4)) : (uint8_t)((*b & 0xF0) | gray);
+        }
+    }
+}
+
 int gfx_char(uint8_t *fb, int x, int baseline, int px, int style, uint32_t cp) {
     const glyph_t *g = font_glyph(px, style, cp);
     if (g == NULL) return 0;
