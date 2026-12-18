@@ -14,40 +14,44 @@ static const char *TAG = "font";
 static FT_Library lib;
 static FT_Face face;
 
-// Bảng băm địa chỉ mở, khoá là mã ký tự + 1 (0 = ô trống). Một cuốn sách tiếng Việt dùng vài trăm ký tự.
-#define SLOTS 2048
+// Bảng băm địa chỉ mở, khoá là (cỡ chữ, mã ký tự) + 1 (0 = ô trống). Một cuốn sách tiếng Việt dùng vài trăm
+// ký tự; giao diện thêm hai cỡ chữ nhỏ.
+#define SLOTS 4096
 static struct {
     uint32_t key;
     glyph_t glyph;
 } cache[SLOTS];
 static int cached;
 
-bool font_init(int px) {
+static int current_px;
+
+static bool set_size(int px) {
     if (lib == NULL) {
         if (FT_Init_FreeType(&lib) != 0 ||
             FT_New_Memory_Face(lib, roboto_start, (FT_Long)(roboto_end - roboto_start), 0, &face) != 0) {
             ESP_LOGE(TAG, "FreeType or the embedded font failed to load");
+            lib = NULL;
             return false;
         }
     }
-    for (int i = 0; i < SLOTS; ++i) free(cache[i].glyph.gray);
-    memset(cache, 0, sizeof(cache));
-    cached = 0;
-    return FT_Set_Pixel_Sizes(face, 0, (FT_UInt)px) == 0;
+    if (px != current_px && FT_Set_Pixel_Sizes(face, 0, (FT_UInt)px) != 0) return false;
+    current_px = px;
+    return true;
 }
 
-int font_ascent(void) { return (int)(face->size->metrics.ascender >> 6); }
+int font_ascent(int px) { return set_size(px) ? (int)(face->size->metrics.ascender >> 6) : px; }
 
 // Độ phủ 0..255 của FreeType sang mức xám của panel. Thang xám GC16 của panel này không đều: CrossPoint đo
 // mức 3 ở 22% và mức 5 ở 40% quãng từ đen tới trắng, và dùng đúng hai mức đó cho chữ khử răng cưa.
 static uint8_t coverage_to_gray(uint8_t c) { return c >= 192 ? 0 : c >= 128 ? 3 : c >= 64 ? 5 : 15; }
 
-const glyph_t *font_glyph(uint32_t cp) {
-    uint32_t i = (cp * 2654435761u) % SLOTS;
+const glyph_t *font_glyph(int px, uint32_t cp) {
+    const uint32_t key = ((uint32_t)px << 21 | cp) + 1;  // mã Unicode dài nhất 21 bit
+    uint32_t i = (key * 2654435761u) % SLOTS;
     for (; cache[i].key != 0; i = (i + 1) % SLOTS) {
-        if (cache[i].key == cp + 1) return &cache[i].glyph;
+        if (cache[i].key == key) return &cache[i].glyph;
     }
-    if (cached >= SLOTS * 3 / 4) return NULL;
+    if (cached >= SLOTS * 3 / 4 || !set_size(px)) return NULL;
     // Mã 0 của font là ô vuông "thiếu ký tự".
     if (FT_Load_Glyph(face, FT_Get_Char_Index(face, cp), FT_LOAD_RENDER) != 0) return NULL;
     const FT_GlyphSlot slot = face->glyph;
@@ -66,7 +70,7 @@ const glyph_t *font_glyph(uint32_t cp) {
             for (int x = 0; x < g.w; ++x) g.gray[y * g.w + x] = coverage_to_gray(bm->buffer[y * bm->pitch + x]);
         }
     }
-    cache[i].key = cp + 1;
+    cache[i].key = key;
     cache[i].glyph = g;
     ++cached;
     return &cache[i].glyph;

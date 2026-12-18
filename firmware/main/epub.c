@@ -92,9 +92,11 @@ static struct {
     bool failed;
     char buf[4096];
     size_t buf_len;
+    long total;  // số byte chữ đã đưa ra
 } h;
 
 static void out_byte(char c) {
+    ++h.total;
     h.buf[h.buf_len++] = c;
     if (h.buf_len == sizeof(h.buf)) {
         if (fwrite(h.buf, 1, h.buf_len, h.out) != h.buf_len) h.failed = true;
@@ -247,12 +249,104 @@ static bool html_sink(const uint8_t *data, size_t len, void *ctx) {
     return !h.failed;
 }
 
+// ---------- Mục lục ----------
+
+// Các file chương theo thứ tự đọc và vị trí byte của chúng trong file chữ.
+#define MAX_SPINE 2000
+static struct {
+    char *path;
+    long offset;
+} *spine;
+static int spine_count;
+
+// Nhãn mục lục: bỏ thẻ, gộp khoảng trắng, đổi &amp;.
+static void clean_label(const char *p, const char *end, char *out, size_t out_size) {
+    size_t n = 0;
+    bool space = false, in_tag = false;
+    for (; p < end && n + 2 < out_size; ++p) {
+        if (*p == '<') in_tag = true;
+        if (in_tag) {
+            if (*p == '>') in_tag = false;
+            continue;
+        }
+        if (isspace((unsigned char)*p)) {
+            space = n > 0;
+            continue;
+        }
+        if (space) out[n++] = ' ';
+        space = false;
+        out[n++] = *p;
+        if (*p == '&' && end - p >= 5 && strncmp(p, "&amp;", 5) == 0) p += 4;
+    }
+    out[n] = 0;
+}
+
+// Ghi một dòng "vị trí<TAB>nhãn" nếu src trỏ tới một chương đã chuyển. Các mục liền nhau cùng chương chỉ lấy mục đầu.
+static void toc_entry(FILE *out, const char *doc_path, const char *src, const char *label, long *last, int *count) {
+    char path[512];
+    resolve(doc_path, src, path, sizeof(path));
+    for (int i = 0; i < spine_count; ++i) {
+        if (strcmp(spine[i].path, path) != 0) continue;
+        if (spine[i].offset != *last && label[0]) {
+            fprintf(out, "%ld\t%s\n", spine[i].offset, label);
+            *last = spine[i].offset;
+            ++*count;
+        }
+        return;
+    }
+}
+
+// Mục lục từ NCX (EPUB 2) hoặc tài liệu nav (EPUB 3); không có thì đánh số các phần.
+static void write_toc(const char *opf, const char *opf_path, const char *toc_path) {
+    FILE *out = fopen(toc_path, "w");
+    if (out == NULL) return;
+    char ncx[256] = "", nav[256] = "", value[256], src[256], label[200], doc_path[512];
+    const char *end;
+    for (const char *item = opf; (item = next_tag(item, "item", &end)) != NULL; item = end) {
+        if (attr(item, end, "media-type", value, sizeof(value)) && strcmp(value, "application/x-dtbncx+xml") == 0) {
+            attr(item, end, "href", ncx, sizeof(ncx));
+        } else if (attr(item, end, "properties", value, sizeof(value)) && strstr(value, "nav") != NULL) {
+            attr(item, end, "href", nav, sizeof(nav));
+        }
+    }
+    int count = 0;
+    long last = -1;
+    resolve(opf_path, ncx[0] ? ncx : nav, doc_path, sizeof(doc_path));
+    char *doc = ncx[0] || nav[0] ? zip_read_all(doc_path, 2 * 1024 * 1024) : NULL;
+    if (doc != NULL && ncx[0]) {
+        for (const char *p = doc; (p = next_tag(p, "navPoint", &end)) != NULL; p = end) {
+            const char *text_end, *content_end;
+            const char *text = next_tag(end, "text", &text_end);
+            const char *content = text ? next_tag(text_end, "content", &content_end) : NULL;
+            const char *close = text ? strstr(text_end, "</") : NULL;
+            if (content == NULL || close == NULL || !attr(content, content_end, "src", src, sizeof(src))) continue;
+            clean_label(text_end + 1, close, label, sizeof(label));
+            toc_entry(out, doc_path, src, label, &last, &count);
+        }
+    } else if (doc != NULL) {
+        for (const char *p = doc; (p = next_tag(p, "a", &end)) != NULL; p = end) {
+            const char *close = strstr(end, "</a");
+            if (close == NULL || !attr(p, end, "href", src, sizeof(src))) continue;
+            clean_label(end + 1, close, label, sizeof(label));
+            toc_entry(out, doc_path, src, label, &last, &count);
+        }
+    }
+    free(doc);
+    if (count == 0) {
+        for (int i = 0; i < spine_count; ++i) fprintf(out, "%ld\tPhần %d\n", spine[i].offset, i + 1);
+    }
+    fclose(out);
+    ESP_LOGI(TAG, "table of contents: %d entries from %s", count ? count : spine_count, count == 0 ? "the reading order" : ncx[0] ? "NCX" : "nav");
+}
+
 // ---------- Cả cuốn ----------
 
-bool epub_to_text(const char *epub_path, const char *out_path) {
+bool epub_to_text(const char *epub_path, const char *out_path, const char *toc_path) {
     if (!zip_open(epub_path)) return false;
     bool ok = false;
     int chapters = 0, missing = 0;
+    spine = calloc(MAX_SPINE, sizeof(*spine));
+    spine_count = 0;
     char opf_path[256] = "", id[128], href[256], path[512];
     const char *end;
 
@@ -288,6 +382,9 @@ bool epub_to_text(const char *epub_path, const char *out_path) {
         h.skip[0] = 0;
         h.line_start = true;
         h.pending_space = false;
+        if (spine != NULL && spine_count < MAX_SPINE && (spine[spine_count].path = strdup(path)) != NULL) {
+            spine[spine_count++].offset = h.total;
+        }
         if (!zip_extract(&entry, html_sink, NULL)) {
             ESP_LOGW(TAG, "chapter %s failed to extract", path);
             if (h.failed) break;
@@ -302,7 +399,11 @@ bool epub_to_text(const char *epub_path, const char *out_path) {
     ok = chapters > 0 && !h.failed;
     ESP_LOGI(TAG, "%s: %d chapters, %d missing, %ld bytes of text%s", epub_path, chapters, missing, written,
              h.failed ? ", WRITE FAILED" : "");
+    if (ok) write_toc(opf, opf_path, toc_path);
 done:
+    for (int i = 0; i < spine_count; ++i) free(spine[i].path);
+    free(spine);
+    spine = NULL;
     free(opf);
     zip_close();
     return ok;

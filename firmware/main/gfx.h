@@ -1,0 +1,14 @@
+// Vẽ chữ vào bộ đệm 4 bit/điểm ảnh của panel (ngang gốc 1216x684) theo toạ độ màn hình dọc 684x1216.
+#pragma once
+#include <stdint.h>
+
+#define GFX_W 684
+#define GFX_H 1216
+
+// Vẽ một ký tự với đường chân chữ ở y = baseline; trả về bước tiến của bút.
+int gfx_char(uint8_t *fb, int x, int baseline, int px, uint32_t codepoint);
+
+int gfx_advance(int px, uint32_t codepoint);
+
+// Vẽ một dòng UTF-8, mép trên của dòng ở y. Dài hơn max_w thì cắt và thêm dấu ba chấm. Trả về bề rộng đã vẽ.
+int gfx_text(uint8_t *fb, int x, int y, int px, const char *utf8, int max_w);

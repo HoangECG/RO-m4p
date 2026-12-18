@@ -7,10 +7,11 @@
 #include "esp_timer.h"
 
 #include "font.h"
+#include "gfx.h"
 
 // Màn hình dọc và các số mặc định của PLAN mục 7.3: lề 32 px, giãn dòng 1,3, căn đều hai bên.
-#define W 684
-#define H 1216
+#define W GFX_W
+#define H GFX_H
 #define MARGIN 32
 #define CONTENT_W (W - 2 * MARGIN)
 #define LINE_H (READER_FONT_PX * 13 / 10)
@@ -72,37 +73,6 @@ static int32_t rd_char(void) {
     return (int32_t)cp;
 }
 
-// ---------- Vẽ ----------
-
-// Dọc (x, y) -> ngang gốc: cột = y, hàng = W-1-x. Điểm ảnh cột chẵn nằm ở nửa thấp của byte.
-// Chỉ làm tối đi, để hai nét chữ chồng mép không xoá nhau.
-static void put(uint8_t *fb, int x, int y, uint8_t gray) {
-    if (x < 0 || x >= W || y < 0 || y >= H) return;
-    uint8_t *b = fb + (W - 1 - x) * (H / 2) + y / 2;
-    if (y & 1) {
-        if (gray < (*b >> 4)) *b = (uint8_t)((*b & 0x0F) | (gray << 4));
-    } else {
-        if (gray < (*b & 0x0F)) *b = (uint8_t)((*b & 0xF0) | gray);
-    }
-}
-
-static int draw_char(uint8_t *fb, int x, int baseline, uint32_t cp) {
-    const glyph_t *g = font_glyph(cp);
-    if (g == NULL) return 0;
-    for (int gy = 0; gy < g->h; ++gy) {
-        for (int gx = 0; gx < g->w; ++gx) {
-            const uint8_t gray = g->gray[gy * g->w + gx];
-            if (gray != 15) put(fb, x + g->left + gx, baseline - g->top + gy, gray);
-        }
-    }
-    return g->advance;
-}
-
-static int advance_of(uint32_t cp) {
-    const glyph_t *g = font_glyph(cp);
-    return g ? g->advance : 0;
-}
-
 // ---------- Dàn trang ----------
 
 #define MAX_LINE_CP 512
@@ -122,8 +92,9 @@ static void flush_line(uint8_t *fb, int y, bool justify) {
         int extra = justify && gaps > 0 ? CONTENT_W - line_w : 0;
         if (extra > CONTENT_W / 4) extra = 0;  // dòng quá thưa thì để lệch trái
         int x = MARGIN;
+        const int ascent = font_ascent(READER_FONT_PX);
         for (int i = 0; i < n_words; ++i) {
-            for (int k = 0; k < words[i].len; ++k) x += draw_char(fb, x, y + font_ascent(), line_cp[words[i].start + k]);
+            for (int k = 0; k < words[i].len; ++k) x += gfx_char(fb, x, y + ascent, READER_FONT_PX, line_cp[words[i].start + k]);
             if (i < gaps) x += space_w + extra / gaps + (i < extra % gaps);
         }
     }
@@ -168,7 +139,7 @@ static long layout_page(long start, uint8_t *fb) {
         bool break_after = false;
         for (;;) {
             word[wn++] = (uint32_t)c;
-            ww += advance_of((uint32_t)c);
+            ww += gfx_advance(READER_FONT_PX, (uint32_t)c);
             const long next_off = rd_tell();
             c = rd_char();
             if (c < 0 || is_space(c)) break;
@@ -176,7 +147,7 @@ static long layout_page(long start, uint8_t *fb) {
                 break_after = true;
                 break;
             }
-            if (wn == MAX_WORD_CP || ww + advance_of((uint32_t)c) > CONTENT_W) {
+            if (wn == MAX_WORD_CP || ww + gfx_advance(READER_FONT_PX, (uint32_t)c) > CONTENT_W) {
                 rd_seek(next_off);
                 break;
             }
@@ -256,8 +227,7 @@ bool reader_open(FILE *f, const char *path, const char *index_path) {
         file = NULL;
         return false;
     }
-    if (!font_init(READER_FONT_PX)) return false;
-    space_w = advance_of(' ');
+    space_w = gfx_advance(READER_FONT_PX, ' ');
 
     const int64_t t0 = esp_timer_get_time();
     fseek(file, 0, SEEK_END);

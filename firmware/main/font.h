@@ -1,4 +1,4 @@
-// Nét chữ từ FreeType với Roboto nhúng sẵn (PLAN mục 6.8). Một cỡ chữ tại một thời điểm.
+// Nét chữ từ FreeType với Roboto nhúng sẵn (PLAN mục 6.8). Nét chữ đã dựng được giữ lại theo từng cỡ.
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
@@ -10,10 +10,7 @@ typedef struct {
     uint8_t *gray;      // w*h byte, mỗi byte là mức xám của panel: 0 = đen .. 15 = trắng
 } glyph_t;
 
-// Đặt cỡ chữ (px). Gọi lại với cỡ khác sẽ bỏ các nét chữ đã dựng.
-bool font_init(int px);
+// Nét chữ ở cỡ px. Ký tự font không có trả về ô vuông của font. NULL khi hết bộ nhớ hoặc bộ đệm đầy.
+const glyph_t *font_glyph(int px, uint32_t codepoint);
 
-// Ký tự font không có trả về ô vuông của font. NULL chỉ khi hết bộ nhớ.
-const glyph_t *font_glyph(uint32_t codepoint);
-
-int font_ascent(void);  // px từ đỉnh dòng tới đường chân chữ
+int font_ascent(int px);  // px từ đỉnh dòng tới đường chân chữ
