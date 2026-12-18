@@ -182,6 +182,7 @@ Tất cả trong [firmware/main/](firmware/main/).
 | Dấu trang, bộ đệm sách | `marks_load`, `mark_toggle`, `cache_clear_dir` |
 | Mở sách, vẽ trang, dòng trạng thái | `open_book`, `show_page`, `status_line` |
 | Khung chung của màn hình con | `plain_frame`, `list_frame`, `LIST_TOP`, `LIST_BOTTOM`, macro `S()` |
+| Ô, nút, pop-up bo góc; chữ căn giữa ô | `round_box`, `text_mid` |
 | Ưa thích và ngôi sao | `fav_load`, `fav_toggle`, `star` |
 | Thư viện, mục lục | `show_library`, `show_toc` |
 | Ảnh bìa | `COVER_BIG_*`, `COVER_SMALL_*`, `cover_make`, `cover_load` |
@@ -362,7 +363,8 @@ Thử xong nên đưa máy về đúng cuốn, trang và cài đặt ban đầu 
 
 ### Viết xong nhưng chưa ai thử trên máy thật
 
-- Trang web chuyển file trên trình duyệt thật; vào mạng Wi-Fi có mật khẩu (máy tính phát triển không có Wi-Fi).
+- Trang web chuyển file trên điện thoại thật (bản cho điện thoại mới chỉ xem bằng Chrome trên Mac với máy chủ giả).
+- Bàn phím và ô nhập với khung bo góc mới, nhìn trên màn hình thật.
 - Thoát chế độ USB bằng phím HOME (USB ổ đĩa trên Mac đã thử 2026-12-19).
 - Hình cục pin bản mới (cao bằng chữ số, có ở mọi dòng tiêu đề) trên màn hình thật; tia sét hiện lên khi cắm cáp ở màn hình ổ đĩa USB.
 - Bật máy lại bằng phím nguồn sau khi máy tắt nguồn thật trong lúc ngủ (đã thử bằng lệnh `Z`).

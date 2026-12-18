@@ -1090,6 +1090,46 @@ static void frame(int x, int y, int w, int h, int t) {
     fill(x + w - t, y, t, h, BLACK);
 }
 
+#define KEEP (-1)
+
+// Khung bo góc của các ô, nút và pop-up: viền đen dày t, bốn góc bo tròn bán kính r, đường cong khử răng cưa bằng đúng
+// các mức xám mà chữ dùng. inner = màu tô phần trong khung, outer = màu tô phần góc nằm ngoài đường cong (WHITE hoặc
+// BLACK); KEEP = để nguyên những gì đã vẽ ở đó.
+static void round_box(int x, int y, int w, int h, int r, int t, int inner, int outer) {
+    if (inner != KEEP) {
+        fill(x + r, y + t, w - 2 * r, h - 2 * t, (uint8_t)inner);
+        fill(x + t, y + r, r - t, h - 2 * r, (uint8_t)inner);
+        fill(x + w - r, y + r, r - t, h - 2 * r, (uint8_t)inner);
+    }
+    fill(x + r, y, w - 2 * r, t, BLACK);
+    fill(x + r, y + h - t, w - 2 * r, t, BLACK);
+    fill(x, y + r, t, h - 2 * r, BLACK);
+    fill(x + w - t, y + r, t, h - 2 * r, BLACK);
+    for (int j = 0; j < r; ++j) {
+        for (int i = 0; i < r; ++i) {
+            // Điểm ảnh (i, j) của góc trên trái, ba góc kia đối xứng. d = khoảng cách từ tâm điểm ảnh tới tâm cung;
+            // a = phần điểm ảnh nằm trong mép ngoài của viền, b = phần nằm ngoài mép trong.
+            const float dx = (float)(r - i) - 0.5f, dy = (float)(r - j) - 0.5f, d = sqrtf(dx * dx + dy * dy);
+            const float a = d < (float)r - 0.5f ? 1 : d > (float)r + 0.5f ? 0 : (float)r + 0.5f - d;
+            const float b = d > (float)(r - t) + 0.5f ? 1 : d < (float)(r - t) - 0.5f ? 0 : d - (float)(r - t) + 0.5f;
+            const int base = a < 1 ? outer : inner;  // nền ở phía điểm ảnh này
+            const float c = a * b;                   // phần điểm ảnh bị viền đen phủ
+            const int gray = base == BLACK || c >= 0.75f ? 0 : c >= 0.5f ? 3 : c >= 0.25f ? 5 : 15;
+            for (int k = 0; k < 4; ++k) {
+                const int px = k & 1 ? x + w - 1 - i : x + i, py = k & 2 ? y + h - 1 - j : y + j;
+                if (base != KEEP) {
+                    fill(px, py, 1, 1, (uint8_t)(gray << 4));
+                } else if (gray != 15) {
+                    gfx_pixel(hl->front_fb, px, py, (uint8_t)gray);
+                }
+            }
+        }
+    }
+}
+
+// Mép trên của một dòng chữ cỡ px để chữ hoa và chữ số (cao 0,71 cỡ chữ với Roboto) nằm giữa ô cao h có mép trên ở y.
+static int text_mid(int y, int h, int px) { return y + h / 2 + S(px) * 71 / 200 - font_ascent(S(px), FONT_UI); }
+
 static void plain_frame(const char *title, const char *hint) {
     epd_hl_set_all_white(hl);
     gfx_text(hl->front_fb, 32, S(16), 36, "‹", 30);
@@ -1297,7 +1337,8 @@ static uint8_t *cover_load(const char *path, bool big, int *w, int *h) {
 #define HOME_TILE_STEP 160
 #define HOME_FAV_LABEL_Y (HOME_SMALL_Y + COVER_SMALL_H + 8 + S(30))
 #define HOME_FAV_Y (HOME_FAV_LABEL_Y + S(40))
-#define HOME_BAR_Y (H - ICON_SIZE - 40 - S(40))
+// Hàng nút cao như nhau ở mọi cỡ giao diện (nhãn dưới biểu tượng không to quá cỡ Vừa), nên vạch chia đứng yên một chỗ.
+#define HOME_BAR_Y (H - ICON_SIZE - 70)
 
 static void show_home(void) {
     static const char *const tabs[4] = {"Thư viện", "Quản lý file", "Chuyển file", "Cài đặt"};
@@ -1353,7 +1394,7 @@ static void show_home(void) {
             initials[n] = 0;
             text_center(bx + bw / 2, by + bh / 2 - S(big ? 80 : 44) * 6 / 10, big ? 80 : 44, initials, bw - 12);
         }
-        frame(bx - 2, by - 2, bw + 4, bh + 4, 2);
+        round_box(bx - 2, by - 2, bw + 4, bh + 4, 8, 2, KEEP, WHITE);  // cắt luôn góc của ảnh bìa
         if (big) {
             int percent = book_percent(path);
             if (percent < 0) percent = 0;
@@ -1441,8 +1482,7 @@ static void show_sleep(void) {
     }
     // Không có ảnh: giữ hình đang hiện, thêm một nhãn ở đáy.
     const int bw = gfx_width(24, SLEEP_NOTE) + 48, bx = (W - bw) / 2, by = H - S(74);
-    fill(bx - 3, by - 3, bw + 6, S(50) + 6, BLACK);
-    fill(bx, by, bw, S(50), WHITE);
+    round_box(bx - 3, by - 3, bw + 6, S(50) + 6, 12, 2, WHITE, KEEP);
     text_center(W / 2, by + S(10), 24, SLEEP_NOTE, bw);
     refresh("sleep label", my_waveform_fast_du(), MODE_DU, false);
 }
@@ -1611,8 +1651,7 @@ static void show_popup(int i) {
     popup_setting = i;
     popup_y = (H - h) / 2;
     screen = SCR_POPUP;
-    fill(x - 4, popup_y - 4, POP_W + 8, h + 8, BLACK);
-    fill(x, popup_y, POP_W, h, WHITE);
+    round_box(x - 4, popup_y - 4, POP_W + 8, h + 8, 16, 2, WHITE, KEEP);
     gfx_text(hl->front_fb, x + 24, popup_y + S(22), 30, settings[i].label, POP_W - 48);
     fill(x + 24, popup_y + S(72), POP_W - 48, 2, BLACK);
     for (int k = 0; k < n; ++k) {
@@ -1622,8 +1661,8 @@ static void show_popup(int i) {
             // Ô tròn chọn một: lựa chọn đang dùng được tô đen.
             setting_text(i, settings[i].choices[k], s, sizeof(s));
             const int box = y + (POP_ROW_H - 30) / 2;
-            frame(x + 28, box, 30, 30, 3);
-            if (settings[i].choices[k] == *settings[i].value) fill(x + 35, box + 7, 16, 16, BLACK);
+            round_box(x + 28, box, 30, 30, 8, 2, KEEP, KEEP);
+            if (settings[i].choices[k] == *settings[i].value) round_box(x + 35, box + 7, 16, 16, 4, 2, BLACK, KEEP);
             gfx_text(hl->front_fb, x + 80, y + S(14), 30, s, POP_W - 110);
             continue;
         }
@@ -1727,10 +1766,8 @@ static bool resume_take(void) {
 
 // Hiện hộp "Đang mở sách…" rồi mở sách. Trả về trang đang đọc dở, hoặc 0 nếu không mở được.
 static int open_with_notice(const char *path) {
-    fill(40, H / 2 - 50, W - 80, 100, WHITE);
-    fill(40, H / 2 - 50, W - 80, 2, BLACK);
-    fill(40, H / 2 + 48, W - 80, 2, BLACK);
-    gfx_text(hl->front_fb, 64, H / 2 - 20, 30, "Đang mở sách…", W - 128);
+    round_box(40, H / 2 - 50, W - 80, 100, 12, 2, WHITE, KEEP);
+    gfx_text(hl->front_fb, 64, text_mid(H / 2 - 50, 100, 30), 30, "Đang mở sách…", W - 128);
     refresh("DU-14 opening", my_waveform_fast_du(), MODE_DU, false);
     return open_book(path);
 }
@@ -2118,14 +2155,14 @@ static bool goto_modal(int *page) {
         plain_frame("Đi tới…", "Chạm thanh hoặc các nút để chọn  ·  HOME để huỷ");
         snprintf(s, sizeof(s), "%d%%", percent);
         text_center(W / 2, LIST_TOP + S(50), 56, s, W - 64);
-        frame(32, GOTO_BAR_Y, W - 64, 60, 3);
         fill(32, GOTO_BAR_Y, (W - 64) * percent / 100, 60, BLACK);
+        round_box(32, GOTO_BAR_Y, W - 64, 60, 12, 2, KEEP, WHITE);  // cắt luôn góc của phần đã tô
         for (int i = 0; i < 4; ++i) {
-            frame(32 + i * bw + 4, GOTO_BTN_Y, bw - 8, GOTO_BTN_H, 3);
-            text_center(32 + i * bw + bw / 2, GOTO_BTN_Y + (GOTO_BTN_H - S(40)) / 2, 34, labels[i], bw - 16);
+            round_box(32 + i * bw + 4, GOTO_BTN_Y, bw - 8, GOTO_BTN_H, 12, 2, KEEP, KEEP);
+            text_center(32 + i * bw + bw / 2, text_mid(GOTO_BTN_Y, GOTO_BTN_H, 34), 34, labels[i], bw - 16);
         }
-        frame(32, GOTO_OK_Y, W - 64, GOTO_BTN_H, 6);
-        text_center(W / 2, GOTO_OK_Y + (GOTO_BTN_H - S(40)) / 2, 34, "Đi tới", W - 96);
+        round_box(32, GOTO_OK_Y, W - 64, GOTO_BTN_H, 12, 3, KEEP, KEEP);
+        text_center(W / 2, text_mid(GOTO_OK_Y, GOTO_BTN_H, 34), 34, "Đi tới", W - 96);
         refresh("goto", page_waveform(), MODE_GC16, true);
         const int in = modal_input();
         bool go = in == '\r' || in == '\n';
@@ -2200,20 +2237,20 @@ static const char *const kb_rows[2][4] = {
 static int kb_row_x(int sym, int row) { return row == 3 ? KB_SIDE : (W - (int)strlen(kb_rows[sym][row]) * KEY_W) / 2; }
 
 static void kb_key(int x, int y, int w, const char *label, bool heavy) {
-    frame(x + 2, y + 2, w - 4, KEY_H - 4, heavy ? 6 : 2);
-    text_center(x + w / 2, y + (KEY_H - S(40)) / 2, 34, label, w - 8);
+    round_box(x + 2, y + 2, w - 4, KEY_H - 4, 10, heavy ? 4 : 2, KEEP, KEEP);
+    text_center(x + w / 2, text_mid(y, KEY_H, 34), 34, label, w - 8);
 }
 
 static void kb_draw(const char *title, const char *value, int max, int sym, bool shift) {
     char line[NET_PASSWORD_MAX + 8];
     plain_frame(title, "OK để xác nhận  ·  HOME để huỷ");
     // Ô nhập: chữ dài quá thì hiện phần cuối.
-    frame(32, KB_FIELD_Y, W - 64, 80, 3);
+    round_box(32, KB_FIELD_Y, W - 64, 80, 12, 2, KEEP, KEEP);
     const char *shown = value;
     do {
         snprintf(line, sizeof(line), "%s_", shown);
     } while (gfx_width(34, line) > W - 100 && *shown++);
-    gfx_text(hl->front_fb, 48, KB_FIELD_Y + 20, 34, line, W - 96);
+    gfx_text(hl->front_fb, 48, text_mid(KB_FIELD_Y, 80, 34), 34, line, W - 96);
     snprintf(line, sizeof(line), "%d/%d", (int)strlen(value), max);
     gfx_text(hl->front_fb, 32, KB_FIELD_Y + 92, 22, line, 200);
     for (int row = 0; row < 4; ++row) {

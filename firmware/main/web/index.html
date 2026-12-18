@@ -6,34 +6,52 @@
 <title>RO-m4p - Chuyển file</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f3f3f1;color:#1a1a1a}
-main{max-width:920px;margin:0 auto;padding:16px}
-h1{font-size:22px;margin:8px 0 14px}
-.card{background:#fff;border:1px solid #d6d6d2;border-radius:8px;padding:14px;margin-bottom:14px}
-.status{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:#444}
-.status b{color:#111}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-button{font:inherit;padding:8px 14px;border:1px solid #555;border-radius:6px;background:#fff;color:#111;cursor:pointer}
-button:hover{background:#eee}
-button.main{background:#1a1a1a;color:#fff}
-button.small{padding:4px 9px;font-size:13px}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f3f3f1;color:#1a1a1a;-webkit-tap-highlight-color:transparent}
+main{max-width:920px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+h1{font-size:20px;margin:6px 2px 12px}
+.card{background:#fff;border:1px solid #d6d6d2;border-radius:10px;padding:12px;margin-bottom:12px}
+.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 14px;font-size:13px;color:#555}
+.status b{display:block;font-size:15px;color:#111;overflow-wrap:anywhere}
+.bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.bar .main,.bar .danger{grid-column:1/-1}
+button{font:inherit;min-height:44px;padding:8px 14px;border:1px solid #777;border-radius:8px;background:#fff;color:#111;cursor:pointer;touch-action:manipulation}
+button:active{background:#e8e8e4}
+button.main{background:#1a1a1a;border-color:#1a1a1a;color:#fff;font-weight:600}
+button.main:active{background:#444}
+button.danger{color:#a40000;border-color:#d0a0a0}
 button:disabled{opacity:.4;cursor:default}
-.crumbs{font-size:15px;margin-bottom:10px;word-break:break-all}
-.crumbs a{color:#0b57d0;text-decoration:none;cursor:pointer}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #e4e4e0;vertical-align:middle}
-th{font-size:13px;color:#555}
-td.name{word-break:break-word}
-td.name a{color:#111;text-decoration:none;cursor:pointer;font-weight:600}
-td.size,th.size{text-align:right;white-space:nowrap}
-td.act{white-space:nowrap;text-align:right}
-.empty{padding:22px;text-align:center;color:#666}
-#queue div{font-size:14px;margin-top:8px}
-progress{width:100%;height:10px}
-#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 16px;border-radius:6px;font-size:14px;display:none;max-width:90%}
+.crumbs{line-height:2;overflow-wrap:anywhere}
+.crumbs a{color:#0b57d0;text-decoration:none;cursor:pointer;padding:8px 2px}
+input[type=checkbox]{width:22px;height:22px;margin:0}
+.all{display:flex;align-items:center;gap:10px;min-height:44px;padding-left:5px;font-size:14px;color:#555;border-bottom:1px solid #e4e4e0}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;border-bottom:1px solid #e4e4e0}
+.chk{display:flex;align-items:center;width:42px;min-height:56px;padding-left:5px}
+.info{min-width:0;padding:9px 0}
+.dir .info{cursor:pointer}
+.name{font-weight:600;overflow-wrap:anywhere}
+.meta{font-size:13px;color:#666}
+.more{border:0;background:none;min-width:44px;padding:0;font-size:24px;line-height:1}
+.acts{grid-column:1/-1;display:none;gap:8px;padding:0 0 10px}
+.open .acts{display:flex}
+.acts button{flex:1;padding:8px 4px;font-size:15px}
+.empty{padding:22px 8px;text-align:center;color:#666}
+#queue div{font-size:14px;margin:8px 0;overflow-wrap:anywhere}
+progress{display:block;width:100%;height:10px;margin-top:4px}
+#msg{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 16px;border-radius:8px;font-size:15px;display:none;width:max-content;max-width:92%}
 #msg.bad{background:#a40000}
 #drop.over{outline:3px dashed #0b57d0}
-@media(max-width:620px){.hide-s{display:none}}
+@media(min-width:700px){
+main{padding:16px}
+.bar{display:flex;flex-wrap:wrap}
+button:hover{background:#eee}
+button.main:hover{background:#444}
+.more{display:none}
+.acts{grid-column:auto;display:flex;padding:0 0 0 12px}
+.acts button{flex:none;min-height:34px;padding:4px 12px;font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -44,16 +62,14 @@ progress{width:100%;height:10px}
   <div class="bar">
     <button class="main" onclick="pick.click()">Tải file lên</button>
     <button onclick="newFolder()">Thư mục mới</button>
-    <button id="delSel" onclick="deleteSelected()" disabled>Xoá mục đã chọn</button>
     <button onclick="load()">Tải lại</button>
+    <button class="danger" id="delSel" onclick="deleteSelected()" disabled>Xoá mục đã chọn</button>
     <input type="file" id="pick" multiple hidden>
   </div>
   <div class="crumbs" id="crumbs"></div>
   <div id="queue"></div>
-  <table>
-    <thead><tr><th><input type="checkbox" id="all" onchange="checkAll(this.checked)"></th><th>Tên</th><th class="hide-s">Loại</th><th class="size">Kích thước</th><th></th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
+  <label class="all" id="allRow"><input type="checkbox" id="all" onchange="checkAll(this.checked)"> Chọn tất cả</label>
+  <ul id="rows"></ul>
   <div class="empty" id="empty" hidden>Thư mục trống. Kéo thả file vào đây hoặc bấm "Tải file lên".</div>
 </div>
 </main>
@@ -123,15 +139,17 @@ async function load() {
     return;
   }
   items.sort((a, b) => (b.isDirectory - a.isDirectory) || a.name.localeCompare(b.name, 'vi', {numeric: true}));
+  // Mỗi mục một dòng: ô chọn, tên và loại · kích thước, nút "⋯" mở hàng thao tác (màn hình rộng thì hàng đó luôn hiện).
   $('rows').innerHTML = items.map((f, i) =>
-    '<tr><td><input type="checkbox" class="pick" data-i="' + i + '" onchange="selChanged()"></td>' +
-    '<td class="name">' + (f.isDirectory ? '<a onclick="openDir(' + i + ')">📁 ' + esc(f.name) + '</a>' : esc(f.name)) + '</td>' +
-    '<td class="hide-s">' + (f.isDirectory ? 'Thư mục' : f.isEpub ? 'EPUB' : esc((f.name.match(/\.([^.]+)$/) || ['', 'file'])[1].toUpperCase())) + '</td>' +
-    '<td class="size">' + (f.isDirectory ? '' : size(f.size)) + '</td>' +
-    '<td class="act">' + (f.isDirectory ? '' : '<button class="small" onclick="download(' + i + ')">Tải về</button> ') +
-    '<button class="small" onclick="rename(' + i + ')">Đổi tên</button> <button class="small" onclick="move(' + i + ')">Chuyển</button> ' +
-    '<button class="small" onclick="del(' + i + ')">Xoá</button></td></tr>').join('');
+    '<li' + (f.isDirectory ? ' class="dir"' : '') + '><label class="chk"><input type="checkbox" class="pick" data-i="' + i + '" onchange="selChanged()"></label>' +
+    '<div class="info"' + (f.isDirectory ? ' onclick="openDir(' + i + ')"' : '') + '><div class="name">' + (f.isDirectory ? '📁 ' : '') + esc(f.name) + '</div>' +
+    '<div class="meta">' + (f.isDirectory ? 'Thư mục' : (f.isEpub ? 'EPUB' : esc((f.name.match(/\.([^.]+)$/) || ['', 'file'])[1].toUpperCase())) + ' · ' + size(f.size)) + '</div></div>' +
+    '<button class="more" aria-label="Thao tác" onclick="this.parentNode.classList.toggle(\'open\')">⋯</button>' +
+    '<div class="acts">' + (f.isDirectory ? '' : '<button onclick="download(' + i + ')">Tải về</button>') +
+    '<button onclick="rename(' + i + ')">Đổi tên</button><button onclick="move(' + i + ')">Chuyển</button>' +
+    '<button class="danger" onclick="del(' + i + ')">Xoá</button></div></li>').join('');
   $('empty').hidden = items.length > 0;
+  $('allRow').hidden = items.length === 0;
   $('all').checked = false;
   selChanged();
   status();
