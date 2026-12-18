@@ -1,0 +1,61 @@
+I (60731) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (60751) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (60751) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (61361) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (61361) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (61371) epdiy: full diff: 26ms, draw: 606ms, buffer update: 9ms, total: 641ms
+I (61381) m1: refresh home: phases=48 full poweron=50 ms draw=641 ms (13 ms/phase) err=0x0
+I (61381) m1: home: 5 recent books
+I (68421) m1: transfer: reading stopped, internal heap free 269251 -> 269427 bytes
+I (68521) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (68541) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (68541) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (69011) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (69021) m1: refresh transfer: phases=36 full poweron=46 ms draw=489 ms (13 ms/phase) err=0x0
+I (69021) m1: transfer: mode picker shown
+I (73501) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (73521) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (73521) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (73991) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (74001) m1: refresh notice: phases=36 full poweron=48 ms draw=489 ms (13 ms/phase) err=0x0
+I (74001) sd: unmounted: ESP_OK
+I (74001) SD_HOST: src_freq_hz: 400000000
+W (74001) gpio: conflict found for GPIO[23]
+I (108961) m1: transfer: reading stopped, internal heap free 269167 -> 269343 bytes
+I (109021) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (109041) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (109041) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (109511) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (109521) m1: refresh transfer: phases=36 full poweron=48 ms draw=489 ms (13 ms/phase) err=0x0
+I (109521) m1: transfer: mode picker shown
+I (114031) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (114051) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (114051) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (114521) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (114531) m1: refresh notice: phases=36 full poweron=46 ms draw=489 ms (13 ms/phase) err=0x0
+I (114531) sd: unmounted: ESP_OK
+I (114531) SD_HOST: src_freq_hz: 400000000
+W (114531) gpio: conflict found for GPIO[23]
+I (101480) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (101500) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (101500) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (102110) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (102110) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (102120) epdiy: full diff: 26ms, draw: 606ms, buffer update: 9ms, total: 641ms
+I (102130) m1: refresh home: phases=48 full poweron=43 ms draw=641 ms (13 ms/phase) err=0x0
+I (102130) m1: home: 5 recent books
+I (109170) m1: transfer: reading stopped, internal heap free 269279 -> 269455 bytes
+I (109280) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (109300) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (109300) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (109770) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (109780) m1: refresh transfer: phases=36 full poweron=50 ms draw=489 ms (13 ms/phase) err=0x0
+I (109780) m1: transfer: mode picker shown
+I (114240) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (114260) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (114260) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (114730) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (114740) m1: refresh notice: phases=36 full poweron=46 ms draw=489 ms (13 ms/phase) err=0x0
+I (114740) sd: unmounted: ESP_OK
+I (114740) SD_HOST: src_freq_hz: 400000000
+W (114740) gpio: conflict found for GPIO[23]

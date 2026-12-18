@@ -150,7 +150,7 @@ static void flush_line(uint8_t *fb, int y, bool justify) {
         int x = line_head & ST_CENTER ? MARGIN + (CONTENT_W - line_w) / 2 : MARGIN;
         const int ascent = font_ascent(px, FONT_READ);
         for (int i = 0; i < n_words; ++i) {
-            if (probing && probe.x >= x && probe.x < x + words[i].width) {
+            if (probing && probe.x >= x - space_w / 2 && probe.x < x + words[i].width + space_w / 2) {
                 char *p = probe.out;
                 for (int k = words[i].start; k < words[i].start + words[i].len; ++k) utf8_put(&p, probe.out + probe.size, line_cp[k]);
                 *p = 0;

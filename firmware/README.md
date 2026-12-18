@@ -70,6 +70,8 @@ idf.py build
 - Các script trong `tools/` cần `pip install esptool`.
 - Bản sao lưu firmware gốc: `backup/metalio-backup-16MB.bin`, mã băm ở file `.sha256` bên cạnh.
 - Ghi thì chạy bình thường với lệnh esptool mà `idf.py build` in ra (có `--no-stub`).
+- Từ khi có hai ngăn firmware (cập nhật từ thẻ nhớ), lệnh ghi phải có cả `0xc10000 build/ota_data_initial.bin`; chỉ ghi app vào 0x10000 thì máy có thể vẫn chạy bản đã cập nhật từ thẻ ở ngăn thứ hai.
+- Cập nhật không cần máy tính: chép `build/ro_m4p.bin` vào thư mục gốc của thẻ nhớ với tên `firmware.bin`, rồi vào Cài đặt › Hệ thống › Cập nhật firmware từ thẻ nhớ.
 - Reset qua USB sau khi ghi đưa máy vào thẳng firmware mới, không cần tắt/bật tay.
 - Máy chỉ gửi log khi chương trình đọc cổng bật DTR.
 

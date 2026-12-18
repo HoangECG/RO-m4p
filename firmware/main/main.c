@@ -38,8 +38,11 @@
 #include "icons.h"
 #include <limits.h>
 
+#include "dict.h"
 #include "image.h"
 #include "lang.h"
+#include "update.h"
+#include "esp_app_desc.h"
 #include "my_waveform.h"
 #include "qrcode.h"
 #include "reader.h"
@@ -263,7 +266,7 @@ static void clean_every_cycle(void) {
 static int set_font = 36, set_line = 13, set_margin = 32, set_justify = 1, set_images = 1, set_status = 1, set_bright = 60,
            set_warm = 50, set_swap_vol = 0, set_ui_size = 115, set_ui_font = 0, set_sleep_after = 10, set_sleep_img = 0, set_sleep_off = 30,
            set_sleep_fit = 0, set_sleep_order = 0, set_sleep_wake = 0, set_lang = LANG_VI, set_orient = GFX_PORTRAIT, set_read_font = 0, set_st_page = 1, set_st_pct = 1,
-           set_st_title = 2, set_st_bar = 0, set_st_batt = 1;
+           set_st_title = 2, set_st_bar = 0, set_st_batt = 1, set_dict = 0;
 static const int three_choices[] = {0, 1, 2};
 static const int sleep_off_choices[] = {0, 10, 30, 60, 180};  // phút ngủ rồi mới tắt nguồn hẳn; 0 = tắt ngay
 static const int sleep_after_choices[] = {0, 5, 10, 15, 30, 60};  // phút không thao tác; 0 = không tự ngủ
@@ -277,6 +280,10 @@ static const int ui_size_choices[] = {100, 115, 130};
 static const int ui_font_choices[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
 static char ui_fonts[UI_FONT_MAX][64];
 static char ui_font_name[64], read_font_name[64];
+// Từ điển: các file .ifo tìm thấy trong thư mục dictionaries của thẻ nhớ; file đang chọn lưu trong NVS.
+#define DICT_MAX 4
+static char dict_files[DICT_MAX][200], dict_file[200];
+static int dict_count;
 static int ui_font_count;
 static const int font_choices[] = {28, 30, 32, 34, 36, 38, 40, 44, 48, 52};
 static const int line_choices[] = {11, 12, 13, 14, 15, 16};
@@ -291,11 +298,11 @@ static const int warm_choices[] = {0, 25, 50, 75, 100};
 typedef enum { ROW_CHOICE, ROW_TOGGLE, ROW_INFO, ROW_ACTION } row_type_t;
 enum { CAT_SYSTEM, CAT_READ, CAT_STATUS, CAT_DISPLAY, CAT_SLEEP, CAT_COUNT };  // các nhóm của màn Cài đặt
 enum {
-    SET_FONT, SET_READ_FONT, SET_LINE, SET_MARGIN, SET_JUSTIFY, SET_IMAGES, SET_ORIENT,
+    SET_FONT, SET_READ_FONT, SET_LINE, SET_MARGIN, SET_JUSTIFY, SET_IMAGES, SET_ORIENT, SET_DICT,
     SET_STATUS, SET_ST_PAGE, SET_ST_PCT, SET_ST_TITLE, SET_ST_BAR, SET_ST_BATT,
     SET_UI_SIZE, SET_UI_FONT, SET_CLEAN, SET_BRIGHT, SET_WARM,
     SET_SLEEP_AFTER, SET_SLEEP_OFF, SET_SLEEP_WAKE, SET_SLEEP_IMG, SET_SLEEP_FIT, SET_SLEEP_ORDER,
-    SET_LANG, SET_SWAP_VOL, SET_CLEAR_CACHE, SET_INFO, SET_COUNT
+    SET_LANG, SET_SWAP_VOL, SET_CLEAR_CACHE, SET_UPDATE, SET_INFO, SET_COUNT
 };
 static struct {
     int cat;
@@ -312,6 +319,7 @@ static struct {
     {CAT_READ, "Căn đều hai bên", "justify", ROW_TOGGLE, &set_justify, onoff_choices, 2},
     {CAT_READ, "Hiện ảnh trong sách", "images", ROW_TOGGLE, &set_images, onoff_choices, 2},
     {CAT_READ, "Hướng đọc sách", "orient", ROW_CHOICE, &set_orient, orient_choices, 3},
+    {CAT_READ, "Từ điển", NULL, ROW_CHOICE, &set_dict, ui_font_choices, 1},  // lưu bằng đường dẫn file, khoá "dict"
     {CAT_STATUS, "Hiện dòng trạng thái", "status", ROW_TOGGLE, &set_status, onoff_choices, 2},
     {CAT_STATUS, "Số trang", "st_page", ROW_TOGGLE, &set_st_page, onoff_choices, 2},
     {CAT_STATUS, "Phần trăm đã đọc", "st_pct", ROW_TOGGLE, &set_st_pct, onoff_choices, 2},
@@ -332,6 +340,7 @@ static struct {
     {CAT_SYSTEM, "Ngôn ngữ (Language)", "lang", ROW_CHOICE, &set_lang, onoff_choices, 2},
     {CAT_SYSTEM, "Đảo Vol+ / Vol−", "swap_vol", ROW_TOGGLE, &set_swap_vol, onoff_choices, 2},
     {CAT_SYSTEM, "Xoá bộ đệm sách", NULL, ROW_ACTION, NULL, NULL, 0},
+    {CAT_SYSTEM, "Cập nhật firmware từ thẻ nhớ", NULL, ROW_ACTION, NULL, NULL, 0},
     {CAT_SYSTEM, "Thông tin máy", NULL, ROW_INFO, NULL, NULL, 0},
 };
 
@@ -342,6 +351,15 @@ static void setting_text(int i, int v, char *out, size_t size) {
         case SET_LINE: snprintf(out, size, "%d,%d", v / 10, v % 10); break;
         case SET_MARGIN: snprintf(out, size, "%s", v <= 16 ? "Hẹp" : v <= 32 ? "Vừa" : "Rộng"); break;
         case SET_UI_SIZE: snprintf(out, size, "%s", v <= 100 ? "Nhỏ" : v <= 115 ? "Vừa" : "Lớn"); break;
+        case SET_DICT:
+            // Tên file bỏ thư mục và phần đuôi.
+            if (dict_count == 0) {
+                snprintf(out, size, "Chưa có");
+            } else {
+                const char *name = strrchr(dict_files[v], '/') + 1;
+                snprintf(out, size, "%.*s", (int)strlen(name) - 4, name);
+            }
+            break;
         case SET_ST_TITLE: snprintf(out, size, "%s", v == 0 ? "Không hiện" : v == 1 ? "Tên sách" : "Tên chương"); break;
         case SET_ST_BAR: snprintf(out, size, "%s", v == 0 ? "Không hiện" : v == 1 ? "Cả cuốn" : "Chương đang đọc"); break;
         case SET_UI_FONT:
@@ -391,7 +409,10 @@ static void setting_set(int i, int v) {
     *settings[i].value = v;
     nvs_handle_t nvs;
     if (nvs_open("ro", NVS_READWRITE, &nvs) == ESP_OK) {
-        if (i == SET_UI_FONT || i == SET_READ_FONT) {
+        if (i == SET_DICT) {
+            strcpy(dict_file, dict_count ? dict_files[v] : "");
+            nvs_set_str(nvs, "dict", dict_file);
+        } else if (i == SET_UI_FONT || i == SET_READ_FONT) {
             char *name = i == SET_UI_FONT ? ui_font_name : read_font_name;
             strcpy(name, v ? ui_fonts[v - 1] : "");
             nvs_set_str(nvs, i == SET_UI_FONT ? "ui_font" : "read_font", name);
@@ -401,7 +422,7 @@ static void setting_set(int i, int v) {
         nvs_commit(nvs);
         nvs_close(nvs);
     }
-    ESP_LOGI(TAG, "setting %s = %d", settings[i].key ? settings[i].key : i == SET_UI_FONT ? "ui_font" : "read_font", v);
+    ESP_LOGI(TAG, "setting %s = %d", settings[i].key ? settings[i].key : i == SET_UI_FONT ? "ui_font" : i == SET_DICT ? "dict" : "read_font", v);
 }
 
 // Những cài đặt làm đổi cách dàn trang, gộp thành một số; book_layout là số lúc mở cuốn đang đọc.
@@ -453,16 +474,46 @@ static bool book_data_dir(const char *path, char *out, size_t out_size) {
 }
 
 #define FONTS_DIR SD_MOUNT_POINT "/fonts"
+#define DICT_DIR SD_MOUNT_POINT "/dictionaries"
 
 // Các thư mục máy cần trên thẻ nhớ; thẻ mới thì tạo ra lúc bật máy lần đầu.
 static void card_prepare(void) {
     // waiting_screen: ảnh PNG/JPEG để làm màn hình ngủ.
-    static const char *const dirs[] = {BOOKS_DIR, FONTS_DIR, SD_MOUNT_POINT "/waiting_screen", DATA_DIR, DATA_DIR "/books"};
+    // dictionaries: từ điển StarDict để tra từ khi đọc.
+    static const char *const dirs[] = {BOOKS_DIR, FONTS_DIR, SD_MOUNT_POINT "/waiting_screen", DICT_DIR, DATA_DIR, DATA_DIR "/books"};
     struct stat st;
     for (size_t i = 0; i < sizeof(dirs) / sizeof(dirs[0]); ++i) {
         if (stat(dirs[i], &st) == 0) continue;
         ESP_LOGI(TAG, "card: creating %s: %s", dirs[i], mkdir(dirs[i], 0775) == 0 ? "ok" : "FAILED");
     }
+}
+
+// Tìm các file .ifo trong một thư mục; deep = xét cả các thư mục con trực tiếp (từ điển thường nằm trong thư mục riêng).
+static void dicts_scan_dir(const char *dir, bool deep) {
+    char path[400];
+    DIR *d = opendir(dir);
+    for (struct dirent *e; d != NULL && dict_count < DICT_MAX && (e = readdir(d)) != NULL;) {
+        if (e->d_name[0] == '.' || snprintf(path, sizeof(path), "%s/%s", dir, e->d_name) >= (int)sizeof(dict_files[0])) continue;
+        if (e->d_type == DT_DIR) {
+            if (deep) dicts_scan_dir(path, false);
+        } else if (has_ext(e->d_name, ".ifo")) {
+            strcpy(dict_files[dict_count++], path);
+        }
+    }
+    if (d != NULL) closedir(d);
+}
+
+// Tìm các từ điển trên thẻ. Từ điển đang chọn không còn thì lấy cái đầu tiên.
+static void dicts_scan(void) {
+    dict_close();
+    dict_count = 0;
+    dicts_scan_dir(DICT_DIR, true);
+    settings[SET_DICT].count = dict_count > 0 ? dict_count : 1;
+    set_dict = 0;
+    for (int i = 0; i < dict_count; ++i) {
+        if (strcmp(dict_files[i], dict_file) == 0) set_dict = i;
+    }
+    ESP_LOGI(TAG, "dictionaries on card: %d, selected %d", dict_count, set_dict);
 }
 
 // Tìm các file TTF/OTF trong thư mục fonts. File đang chọn không còn thì về Roboto.
@@ -1639,14 +1690,17 @@ static void touch_init(void) {
 }
 
 // Gọi mỗi vòng lặp. Trả về 'H', 'P', 'N' khi vừa chạm phím viền HOME, PREV, NEXT. Trên màn hình, báo lúc nhả tay:
-// 'T' = chạm (toạ độ lúc đặt tay trong tap_x, tap_y); 'L', 'R', 'U', 'D' = vuốt sang trái, phải, lên, xuống
+// 'T' = chạm (toạ độ lúc đặt tay trong tap_x, tap_y); 'L', 'R', 'U', 'D' = vuốt sang trái, phải, lên, xuống;
+// 'K' = giữ tay yên một chỗ LONG_PRESS_MS (báo ngay lúc đủ giờ, lúc nhả tay không báo gì nữa)
 // (tay đi từ SWIPE_MIN điểm ảnh trở lên). Ngược lại 0.
 #define SWIPE_MIN 70
+#define LONG_PRESS_MS 600
 static int tap_x, tap_y;
 
 static char touch_poll(void) {
-    static bool down, on_screen;
+    static bool down, on_screen, held;
     static int last_x, last_y;
+    static int64_t down_at;
     uint8_t b[5];
     if (!down && gpio_get_level(TOUCH_INT_PIN) != 0) return 0;
     if (!touch_read(0x02, b, sizeof(b))) return 0;
@@ -1656,7 +1710,7 @@ static char touch_poll(void) {
         if (!down) return 0;
         down = false;
         ESP_LOGI(TAG, "touch up at raw x=%d y=%d", last_x, last_y);
-        if (!on_screen) return 0;
+        if (!on_screen || held) return 0;
         const int dx = last_x - tap_x, dy = last_y - tap_y;
         if (abs(dx) >= SWIPE_MIN && abs(dx) >= abs(dy)) return dx < 0 ? 'L' : 'R';
         if (abs(dy) >= SWIPE_MIN) return dy < 0 ? 'U' : 'D';
@@ -1664,8 +1718,16 @@ static char touch_poll(void) {
     }
     last_x = ((b[1] & 0x0F) << 8) | b[2];
     last_y = ((b[3] & 0x0F) << 8) | b[4];
-    if (down) return 0;
+    if (down) {
+        if (on_screen && !held && esp_timer_get_time() - down_at >= LONG_PRESS_MS * 1000 && abs(last_x - tap_x) < 25 && abs(last_y - tap_y) < 25) {
+            held = true;
+            return 'K';
+        }
+        return 0;
+    }
     down = true;
+    held = false;
+    down_at = esp_timer_get_time();
     on_screen = last_y <= H;
     if (!on_screen) {
         const char *key = abs(last_x - TOUCH_VK_HOME_X) <= TOUCH_VK_TOL   ? "HOME"
@@ -1872,6 +1934,88 @@ static bool goto_modal(int *page) {
             return true;
         }
     }
+}
+
+static void transfer_alert(const char *title, const char *big, const char *small);
+
+// ---------- Tra từ điển: giữ tay trên một từ của trang sách ----------
+
+static void dict_modal(const char *word) {
+    char head[128], tmp[300];
+    if (dict_count == 0) {
+        transfer_alert("Từ điển", "Chưa có từ điển",
+                       "Chép một từ điển StarDict (các file .ifo, .idx và .dict hoặc .dict.dz) vào thư mục dictionaries của thẻ nhớ.");
+        return;
+    }
+    if (!dict_is_open()) {
+        transfer_notice("Từ điển", "Đang mở từ điển…", "", "");
+        if (!dict_open(dict_files[set_dict])) {
+            transfer_alert("Từ điển", "Không mở được từ điển", "Thiếu file .idx hoặc .dict, file hỏng, hoặc từ điển quá lớn.");
+            return;
+        }
+    }
+    char *text = dict_lookup(word, head, sizeof(head));
+    struct line {
+        const char *s;
+        int n;
+    } *lines = text ? malloc(400 * sizeof(struct line)) : NULL;
+    if (lines == NULL) {
+        free(text);
+        transfer_alert("Từ điển", "Không tìm thấy từ này", word);
+        return;
+    }
+    // Chia nghĩa thành các dòng vừa bề rộng màn hình, rồi hiện từng trang.
+    const int px = 26, max_w = W - 64, line_h = S(px) * 13 / 10, rows = (LIST_BOTTOM - LIST_TOP - 8) / line_h;
+    const int space = gfx_width(px, " ");
+    int count = 0;
+    for (const char *p = text; *p && count < 400;) {
+        while (*p == ' ' || *p == '\t' || *p == '\r') ++p;
+        const char *start = p, *end = p;
+        for (int w = 0; *p && *p != '\n';) {
+            const char *from = p;
+            while (*from == ' ' || *from == '\t' || *from == '\r') ++from;
+            const char *to = from;
+            while (*to && strchr(" \t\r\n", *to) == NULL) ++to;
+            if (to == from) {
+                p = from;
+                break;
+            }
+            snprintf(tmp, 80, "%.*s", (int)(to - from), from);
+            const int add = (end > start ? space : 0) + gfx_width(px, tmp);
+            if (end > start && w + add > max_w) break;
+            w += add;
+            end = p = to;
+        }
+        if (*p == '\n') ++p;
+        lines[count].s = start;
+        lines[count++].n = (int)(end - start);
+    }
+    for (int first = 0;;) {
+        list_frame(head, first / rows, count, rows);
+        for (int row = 0; row < rows && first + row < count; ++row) {
+            snprintf(tmp, sizeof(tmp), "%.*s", lines[first + row].n, lines[first + row].s);
+            gfx_text(hl->front_fb, 32, LIST_TOP + 8 + row * line_h, px, tmp, max_w);
+        }
+        refresh("dictionary", page_waveform(), MODE_GC16, true);
+        const int in = list_input(0, 1);
+        if (in == IN_NEXT && first + rows < count) {
+            first += rows;
+        } else if (in == IN_PREV && first > 0) {
+            first -= rows;
+        } else if (in != IN_NEXT && in != IN_PREV) {
+            break;
+        }
+    }
+    free(lines);
+    free(text);
+}
+
+#define UPDATE_FILE SD_MOUNT_POINT "/firmware.bin"
+
+static void update_progress(int percent) {
+    char s[40];
+    snprintf(s, sizeof(s), T("Đang ghi… %d%%"), percent);
+    transfer_notice("Cập nhật firmware", s, "Đừng tắt máy trong lúc này.", "");
 }
 
 // Thông báo cần người dùng đọc: chờ chạm hoặc HOME.
@@ -2354,11 +2498,14 @@ void app_main(void) {
             if (nvs_get_str(nvs, "ui_font", ui_font_name, &len) != ESP_OK) ui_font_name[0] = 0;
             len = sizeof(read_font_name);
             if (nvs_get_str(nvs, "read_font", read_font_name, &len) != ESP_OK) read_font_name[0] = 0;
+            len = sizeof(dict_file);
+            if (nvs_get_str(nvs, "dict", dict_file, &len) != ESP_OK) dict_file[0] = 0;
             nvs_close(nvs);
         }
         fonts_scan();
         font_apply(false);
         font_apply(true);
+        dicts_scan();
         if (path[0] && strcmp(path, SAMPLE) != 0) page = open_book(path);
     }
     if (page == 0 && lib_count == 0) page = open_book(SAMPLE);
@@ -2520,6 +2667,7 @@ void app_main(void) {
                 strcpy(reopen, book_path);
                 reader_close();
                 zip_close();
+                dict_close();
                 book_path[0] = 0;
                 sd_unmount();
                 epd_board_adapter_pwr_key_pulse_train();
@@ -2562,6 +2710,28 @@ void app_main(void) {
         // Phím HOME về thẳng màn hình chính: pop-up đang mở thì đóng, rồi màn Cài đặt tự thoát ở dưới.
         if (home && screen == SCR_POPUP) screen = SCR_SETTINGS;
         if (!panel_ok) continue;
+
+        // Giữ tay trên một từ của trang sách (k từ cổng log = giữ ở khoảng giữa trang): tra từ điển.
+        if ((touch == 'K' || ch == 'k') && screen == SCR_READ && book_path[0]) {
+            char word[96];
+            if (ch == 'k') {
+                tap_x = W / 2;
+                tap_y = H / 3;
+            }
+            const int x = orient == GFX_LANDSCAPE ? tap_y : orient == GFX_LANDSCAPE_FLIP ? H - 1 - tap_y : tap_x;
+            const int y = orient == GFX_LANDSCAPE ? W - 1 - tap_x : orient == GFX_LANDSCAPE_FLIP ? tap_x : tap_y;
+            if (reader_word_at(page - 1, x, y, word, sizeof(word))) {
+                ESP_LOGI(TAG, "lookup: \"%s\" at page x=%d y=%d", word, x, y);
+                dict_modal(word);
+                last_input_us = esp_timer_get_time();
+                if (go_home) {
+                    show_home();
+                } else {
+                    show_page(page, true);
+                }
+            }
+            continue;
+        }
 
         if (open_settings) {
             settings_from = screen == SCR_READ || screen == SCR_MENU ? SCR_READ : SCR_HOME;
@@ -2615,6 +2785,7 @@ void app_main(void) {
                 const unsigned before = (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
                 reader_close();
                 zip_close();
+                dict_close();
                 book_path[0] = 0;
                 ESP_LOGI(TAG, "transfer: reading stopped, internal heap free %u -> %u bytes", before,
                          (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
@@ -2625,6 +2796,7 @@ void app_main(void) {
                 fonts_scan();
                 if (had_ui && set_ui_font == 0) font_apply(false);  // file phông đang dùng đã bị xoá
                 if (had_read && set_read_font == 0) font_apply(true);
+                dicts_scan();
                 if (reopen[0]) {
                     const int opened = open_book(reopen);  // 0 nếu cuốn đó vừa bị xoá hay đổi tên
                     if (opened > 0) page = opened;
@@ -2769,6 +2941,30 @@ void app_main(void) {
             if (row >= 0 && settings[row].type == ROW_TOGGLE) {
                 setting_set(row, !*settings[row].value);
                 show_settings();
+            } else if (row == SET_UPDATE) {
+                char version[80], small[240];
+                const esp_app_desc_t *app = esp_app_get_description();
+                if (!update_check(UPDATE_FILE, version, sizeof(version))) {
+                    transfer_alert("Cập nhật firmware", "Không thấy bản cập nhật",
+                                   "Chép file firmware.bin của RO-m4p vào thư mục gốc của thẻ nhớ rồi thử lại.");
+                } else {
+                    snprintf(small, sizeof(small), T("Trên thẻ: %s. Đang chạy: %.24s, %s %s."), version, app->version, app->date, app->time);
+                    if (transfer_ask("Cập nhật firmware", "Cài bản firmware trên thẻ nhớ?", small, "Cập nhật?")) {
+                        const char *failed = update_install(UPDATE_FILE, update_progress);
+                        if (failed == NULL) {
+                            transfer_notice("Cập nhật firmware", "Đã cập nhật", "Máy đang khởi động lại…", "");
+                            reader_close();
+                            zip_close();
+                            dict_close();
+                            sd_unmount();
+                            esp_restart();
+                        }
+                        snprintf(small, sizeof(small), T("Lỗi ở bước: %s. Firmware đang chạy vẫn nguyên."), failed);
+                        transfer_alert("Cập nhật firmware", "Cập nhật không thành công", small);
+                    }
+                }
+                last_input_us = esp_timer_get_time();
+                show_settings();
             } else if (row == SET_CLEAR_CACHE) {
                 if (transfer_ask("Xoá bộ đệm sách", "Xoá bản chữ, bảng trang và ảnh bìa mà máy đã tạo cho mọi cuốn sách.",
                                  "Sách, vị trí đang đọc và dấu trang được giữ nguyên. Lần mở kế tiếp của mỗi cuốn sẽ chậm hơn.",
@@ -2818,6 +3014,7 @@ void app_main(void) {
                     if (popup_setting == SET_LANG) lang_set(set_lang);
                     if (popup_setting == SET_UI_FONT) font_apply(false);
                     if (popup_setting == SET_READ_FONT) font_apply(true);
+                    if (popup_setting == SET_DICT) dict_close();
                     if (light_on) light_set(true);
                 }
                 show_settings();

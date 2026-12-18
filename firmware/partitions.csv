@@ -1,5 +1,10 @@
 # Name,   Type, SubType,  Offset,   Size
+# Two firmware slots so the device can update itself from the card: the new image goes to the slot that is not
+# running, and otadata records which slot boots. With otadata blank the device boots ota_0, so flashing over the
+# cable still writes the app to 0x10000, together with ota_data_initial.bin to 0xc10000.
 nvs,      data, nvs,      0x9000,   0x6000
 phy_init, data, phy,      0xf000,   0x1000
-factory,  app,  factory,  0x10000,  0x800000
+ota_0,    app,  ota_0,    0x10000,  0x600000
+ota_1,    app,  ota_1,    0x610000, 0x600000
+otadata,  data, ota,      0xc10000, 0x2000
 coredump, data, coredump, 0xff0000, 0x10000

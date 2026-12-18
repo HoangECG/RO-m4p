@@ -272,10 +272,12 @@ Số pha của DU (20 theo hãng; thử 14, 10, 8) chọn ở M3 theo số đo v
 | Bảng phân vùng | 0x8000 | |
 | nvs (cài đặt) | 0x9000 | 24 KB |
 | phy_init | 0xF000 | 4 KB |
-| App | 0x10000 | 8 MB |
+| ota_0 (firmware, ngăn 1) | 0x10000 | 6 MB |
+| ota_1 (firmware, ngăn 2) | 0x610000 | 6 MB |
+| otadata (ngăn nào được khởi động) | 0xC10000 | 8 KB |
 | coredump | 0xFF0000 | 64 KB |
 
-Flash DIO 80 MHz như firmware hãng. Một app duy nhất, cập nhật bằng cách ghi qua USB.
+Flash DIO 80 MHz như firmware hãng. Hai ngăn firmware (từ 2026-12-18) để máy tự cập nhật từ thẻ nhớ: bản mới ghi vào ngăn đang không chạy. Nạp qua cáp vẫn ghi app vào 0x10000, nhưng phải ghi kèm `build/ota_data_initial.bin` vào 0xC10000 (lệnh `idf.py flash` tự làm), nếu không máy có thể vẫn khởi động bản cũ ở ngăn 2.
 
 ## 8. Các mốc và việc cụ thể
 
@@ -350,6 +352,14 @@ Một pha mất khoảng 12,6 ms. Mỗi lần vẽ cộng thêm 26 ms tính đi�
 - [x] Thêm cài đặt ngủ (2026-12-18): "Thức dậy bằng" (Phím nguồn / Phím bất kỳ: thêm Vol+, Vol−, AI; cảm ứng vẫn không đánh thức), "Cách hiện ảnh" (Cắt kín màn hình / Hiện cả ảnh trên nền trắng), "Thứ tự ảnh" (Ngẫu nhiên / Lần lượt, số thứ tự lưu trong NVS `sleep_idx`). Đã thử qua cổng log: đổi từng mục, ngủ / thức với bìa sách ở cả hai cách hiện. Chưa thử: thức bằng phím Vol / AI thật, thứ tự lần lượt với nhiều ảnh trong `waiting_screen`.
 - [x] Ngôn ngữ giao diện (Cài đặt › Hệ thống › "Ngôn ngữ (Language)"): Tiếng Việt, English. Chữ trong mã nguồn là tiếng Việt; `lang.c` giữ bảng dịch, `gfx_text` / `gfx_width` tự tra cả chuỗi, chuỗi định dạng thì bọc `T()`. Thêm ngôn ngữ = thêm một cột vào bảng. Chưa dịch: trang web chuyển file (`web/index.html`), nhãn "Phần N" trong mục lục tự tạo. Đã thử qua cổng log: đổi sang English, mở Cài đặt, màn hình chính, mở sách, đổi lại; không lỗi. Chưa nhìn màn hình thật để soát chữ tiếng Anh có bị tràn dòng không.
 - [x] Hướng đọc sách (Cài đặt › Đọc sách, 2026-12-18): Dọc / Ngang / Ngang đảo chiều. Chỉ trang sách xoay (1216x684, dàn trang lại, bảng trang ghi kèm hướng); menu, cài đặt, màn hình chính vẫn dọc. Ngang = cạnh trên của trang nằm ở cạnh phải của máy cầm dọc (phím viền nằm bên phải). Chạm trái / phải và vuốt tính theo chiều của trang. gfx_rotate() đổi phép ánh xạ toạ độ trong gfx.c. Đã thử qua cổng log: HP 1 dàn lại 1433 trang ngang trong 1 giây, lật trang ở cả hai hướng ngang, về dọc 1220 trang. Chưa thử: nhìn màn hình thật, chạm và vuốt khi trang nằm ngang.
+- [x] Pin (2026-12-18): đọc phần trăm và chiều dòng điện từ BQ27220 (I2C 0x55, thanh ghi 0x2C và 0x0C) mỗi phút; hiện ở dòng trạng thái, màn hình chính và Thông tin máy. Chưa làm: tự tắt khi pin cạn, trạng thái sạc từ CX25601N.
+- [x] Phông chữ đọc sách (Cài đặt › Đọc sách): một file TTF/OTF trong `fonts`; chữ đậm và nghiêng do FreeType tạo từ nét thường (FT_GlyphSlot_Embolden / Oblique); ký tự phông không có lấy của Roboto. Bảng trang ghi kèm số nhận ra phông.
+- [x] Menu khi đọc thêm: Dấu trang (danh sách, lưu theo vị trí byte trong `bookmarks` của thư mục dữ liệu sách, tối đa 64), Đánh dấu / Bỏ dấu trang này (trang có dấu hiện một dải đen ở góc trên phải), Đi tới… (chọn phần trăm), Xoá bộ đệm cuốn này.
+- [x] Nhóm cài đặt "Dòng trạng thái": bật tắt cả dòng, số trang, phần trăm, tên ở giữa (không / tên sách / tên chương), thanh tiến trình (không / cả cuốn / chương), pin.
+- [x] Xoá bộ đệm sách (Cài đặt › Hệ thống, và từng cuốn trong menu khi đọc): xoá bản chữ, mục lục, bảng trang, ảnh bìa; giữ vị trí đọc và dấu trang. Đã thử xoá một cuốn (HP 1 chuyển lại trong 0,9 giây); chưa thử xoá tất cả.
+- [x] Thao tác quay lại (chủ máy yêu cầu 2026-12-18): vuốt sang phải = lùi một cấp ở Cài đặt, Quản lý file, menu khi đọc và các màn hình chuyển file; mọi màn hình con có nút "‹" ở góc trên trái; phím HOME về thẳng màn hình chính. Thư viện và mục lục giữ vuốt để đổi trang. Đã thử qua cổng log (lệnh `B`); chưa thử vuốt thật.
+- [x] Cập nhật firmware từ thẻ nhớ (Cài đặt › Hệ thống): chép `build/ro_m4p.bin` vào thư mục gốc của thẻ với tên `firmware.bin`; máy kiểm tra đó là firmware RO-m4p, ghi vào ngăn còn lại, kiểm tra mã băm rồi khởi động lại. Đã thử trên máy: ghi 3,8 MB mất 28 giây, khởi động từ 0x610000.
+- [x] Từ điển (PLAN mới, chủ máy yêu cầu 2026-12-18): thư mục `dictionaries` trên thẻ, định dạng StarDict (`.ifo`, `.idx`, `.dict` hoặc `.dict.dz`; có thể để trong thư mục con); chọn từ điển ở Cài đặt › Đọc sách. Giữ tay 0,6 giây trên một từ của trang sách để tra; tra nguyên dạng, chữ thường, rồi bỏ đuôi tiếng Anh (s, es, ed, ing…). Bảng từ nạp vào PSRAM (tối đa 12 MB). Đã thử trên máy với từ điển thử 3002 từ dạng nén (lệnh `k`). Chưa thử: giữ tay thật, từ điển thật cỡ lớn, từ điển `.dict` không nén, từ ghép tiếng Việt (chỉ tra từng tiếng).
 - [x] Icon màn hình chính thu nhỏ còn 72 px, nét mảnh hơn (khoảng 3,5 px).
 - [x] Ghi lại crash: lúc khởi động, nếu có core dump thì ghi tóm tắt (task, pc, ra, cause) vào log và vào `/.ro-m4p/crash.txt` trên thẻ trước khi xoá. Lý do: ngày 2026-12-18 máy treo một lần trong lượt thử 58 cuốn (USB ngừng trả lời, phải tắt bật lại), không tái hiện được và không còn dấu vết.
 - [ ] **[SIM]** Ngắt dòng, dàn trang, vẽ trang (6.10–6.12).
