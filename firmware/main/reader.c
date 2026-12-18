@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "esp_log.h"
 #include "esp_timer.h"
@@ -14,9 +15,11 @@
 static struct {
     int px, line, margin;
     bool justify, images, landscape;
-} layout = {36, 13, 32, true, true, false};
+    uint32_t font_id;
+} layout = {36, 13, 32, true, true, false, 0};
 
-void reader_set_layout(int font_px, int line_tenths, int margin, bool justify, bool images, bool landscape) {
+void reader_set_layout(int font_px, int line_tenths, int margin, bool justify, bool images, bool landscape, uint32_t font_id) {
+    layout.font_id = font_id;
     layout.landscape = landscape;
     layout.images = images;
     layout.px = font_px;
@@ -116,19 +119,46 @@ static int px_of(uint8_t style) {
 }
 static int line_h_of(uint8_t style) { return px_of(style) * layout.line / 10; }
 // Tiêu đề luôn đậm.
-static int font_of(uint8_t style) { return (style & (FONT_BOLD | FONT_ITALIC)) | (style & ST_HEAD ? FONT_BOLD : 0); }
+static int font_of(uint8_t style) { return FONT_READ | (style & (FONT_BOLD | FONT_ITALIC)) | (style & ST_HEAD ? FONT_BOLD : 0); }
+
+// Tìm từ ở một điểm của trang (reader_word_at): flush_line so từng từ với điểm này thay vì vẽ.
+static struct {
+    bool on, found;
+    int x, y;
+    char *out;
+    int size;
+} probe;
+
+static void utf8_put(char **p, const char *end, uint32_t cp) {
+    const int n = cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+    if (*p + n >= end) return;
+    if (n == 1) {
+        *(*p)++ = (char)cp;
+        return;
+    }
+    *(*p)++ = (char)((0xF00 >> n) | (cp >> (6 * (n - 1))));
+    for (int i = n - 2; i >= 0; --i) *(*p)++ = (char)(0x80 | ((cp >> (6 * i)) & 0x3F));
+}
 
 static void flush_line(uint8_t *fb, int y, bool justify) {
-    if (fb != NULL && n_words > 0) {
-        const int px = px_of(line_head), space_w = gfx_advance(px, 0, ' ');
+    const bool probing = probe.on && !probe.found && probe.y >= y && probe.y < y + line_h_of(line_head);
+    if ((fb != NULL || probing) && n_words > 0) {
+        const int px = px_of(line_head), space_w = gfx_advance(px, FONT_READ, ' ');
         const int gaps = n_words - 1;
         int extra = justify && layout.justify && gaps > 0 && !line_head ? CONTENT_W - line_w : 0;
         if (extra > CONTENT_W / 4) extra = 0;  // dòng quá thưa thì để lệch trái
         int x = line_head & ST_CENTER ? MARGIN + (CONTENT_W - line_w) / 2 : MARGIN;
-        const int ascent = font_ascent(px, 0);
+        const int ascent = font_ascent(px, FONT_READ);
         for (int i = 0; i < n_words; ++i) {
+            if (probing && probe.x >= x && probe.x < x + words[i].width) {
+                char *p = probe.out;
+                for (int k = words[i].start; k < words[i].start + words[i].len; ++k) utf8_put(&p, probe.out + probe.size, line_cp[k]);
+                *p = 0;
+                probe.found = true;
+            }
             for (int k = words[i].start; k < words[i].start + words[i].len; ++k) {
-                x += gfx_char(fb, x, y + ascent, px, font_of(line_style[k] | (line_head & ST_HEAD)), line_cp[k]);
+                const int font = font_of(line_style[k] | (line_head & ST_HEAD));
+                x += fb != NULL ? gfx_char(fb, x, y + ascent, px, font, line_cp[k]) : gfx_advance(px, font, line_cp[k]);
             }
             if (i < gaps) x += space_w + extra / gaps + (i < extra % gaps);
         }
@@ -221,7 +251,7 @@ static long layout_page(long start, uint8_t style, uint8_t *fb) {
         }
         // Một từ: tới khoảng trắng kế tiếp. Từ dài hơn một dòng thì cắt ở chỗ vừa.
         const uint8_t word_style = style;  // kiểu ở đầu từ, cũng là kiểu đầu trang nếu trang kế bắt đầu ở từ này
-        const int px = px_of(style), space_w = gfx_advance(px, 0, ' ');
+        const int px = px_of(style), space_w = gfx_advance(px, FONT_READ, ' ');
         uint32_t word[MAX_WORD_CP];
         uint8_t wstyle[MAX_WORD_CP];
         int wn = 0, ww = 0;
@@ -289,10 +319,10 @@ static char index_file[96];  // nơi lưu bảng trang khi dàn xong; rỗng = k
 
 // Bảng trang lưu trên thẻ: phần đầu, các vị trí byte, rồi các kiểu chữ. Đổi cách dàn trang thì tăng số phiên bản.
 typedef struct {
-    uint32_t magic, layout, text_size, pages;
+    uint32_t magic, layout, text_size, pages, font;
 } index_header_t;
 #define INDEX_MAGIC 0x58444952u  // "RIDX"
-#define INDEX_LAYOUT ((5u << 24) | ((uint32_t)READER_FONT_PX << 16) | ((uint32_t)MARGIN << 8) | (layout.images ? 0x80u : 0) | (layout.landscape ? 0x40u : 0) | (uint32_t)layout.line)
+#define INDEX_LAYOUT ((6u << 24) | ((uint32_t)READER_FONT_PX << 16) | ((uint32_t)MARGIN << 8) | (layout.images ? 0x80u : 0) | (layout.landscape ? 0x40u : 0) | (uint32_t)layout.line)
 
 static void pages_free(void) {
     free(pages);
@@ -307,7 +337,7 @@ static bool index_load(const char *index_path) {
     if (f == NULL) return false;
     index_header_t head;
     bool ok = fread(&head, sizeof(head), 1, f) == 1 && head.magic == INDEX_MAGIC && head.layout == INDEX_LAYOUT &&
-              head.text_size == text_size && head.pages > 0 && head.pages < 1000000;
+              head.font == layout.font_id && head.text_size == text_size && head.pages > 0 && head.pages < 1000000;
     if (ok) {
         pages = malloc(head.pages * sizeof(long));
         page_style = malloc(head.pages);
@@ -323,7 +353,7 @@ static bool index_load(const char *index_path) {
 static void index_save(const char *index_path) {
     FILE *f = fopen(index_path, "wb");
     if (f == NULL) return;
-    const index_header_t head = {INDEX_MAGIC, INDEX_LAYOUT, text_size, (uint32_t)n_pages};
+    const index_header_t head = {INDEX_MAGIC, INDEX_LAYOUT, text_size, (uint32_t)n_pages, layout.font_id};
     const size_t n = (size_t)n_pages;
     const bool ok = fwrite(&head, sizeof(head), 1, f) == 1 && fwrite(pages, sizeof(long), n, f) == n &&
                     fwrite(page_style, 1, n, f) == n;
@@ -422,3 +452,31 @@ int reader_page_of_offset(long offset) {
 }
 
 void reader_draw(int page, uint8_t *fb) { layout_page(pages[page], page_style[page], fb); }
+
+bool reader_word_at(int page, int x, int y, char *out, int size) {
+    probe.on = true;
+    probe.found = false;
+    probe.x = x;
+    probe.y = y;
+    probe.out = out;
+    probe.size = size;
+    out[0] = 0;
+    layout_page(pages[page], page_style[page], NULL);
+    probe.on = false;
+    return probe.found;
+}
+
+void reader_snippet(long offset, char *out, int size) {
+    char *p = out;
+    rd_seek(offset);
+    for (int32_t c; p + 5 < out + size && (c = rd_char()) >= 0;) {
+        if (c == TEXT_IMAGE) {
+            while ((c = rd_byte()) >= 0 && c != '\n') {}
+        } else if (c < ' ' || is_space(c)) {
+            if (p > out && p[-1] != ' ') *p++ = ' ';
+        } else {
+            utf8_put(&p, out + size, (uint32_t)c);
+        }
+    }
+    *p = 0;
+}

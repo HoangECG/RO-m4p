@@ -28,8 +28,9 @@ bool reader_open(FILE *f, const char *path, const char *index_path);
 void reader_close(void);
 
 // Cỡ chữ (px), giãn dòng (phần mười: 13 = 1,3), lề trái phải (px), căn đều, có hiện ảnh không, trang ngang
-// (1216x684; người gọi đặt gfx_rotate trước reader_draw). Gọi trước reader_open.
-void reader_set_layout(int font_px, int line_tenths, int margin, bool justify, bool images, bool landscape);
+// (1216x684; người gọi đặt gfx_rotate trước reader_draw), và một số nhận ra phông đọc sách đang dùng (bảng trang
+// đã lưu chỉ dùng lại khi số này không đổi). Gọi trước reader_open.
+void reader_set_layout(int font_px, int line_tenths, int margin, bool justify, bool images, bool landscape, uint32_t font_id);
 
 void reader_paginate(int ms);     // dàn thêm trong khoảng ms mili giây
 bool reader_complete(void);       // đã biết hết các trang
@@ -42,3 +43,9 @@ int reader_page_of_offset(long offset);  // trang chứa vị trí byte này (d�
 
 // Vẽ một trang vào bộ đệm 4 bit/điểm ảnh của panel (ngang gốc 1216x684), bộ đệm đã được xoá trắng.
 void reader_draw(int page, uint8_t *fb);
+
+// Từ nằm ở điểm (x, y) của một trang, theo toạ độ của trang; false nếu ở đó không có chữ.
+bool reader_word_at(int page, int x, int y, char *out, int size);
+
+// Mấy chữ đầu tiên kể từ vị trí byte offset, bỏ mã kiểu chữ và ảnh (cho danh sách dấu trang).
+void reader_snippet(long offset, char *out, int size);
