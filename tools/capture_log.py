@@ -24,12 +24,21 @@ with open(OUT, "ab") as f:
                 port.open()
                 if not did_reset:
                     # Trinh tu reset cua USB-Serial/JTAG: RTS len roi xuong, DTR giu thap.
-                    # Tren Windows, RTS chi duoc gui di khi DTR cung duoc dat lai.
-                    port.rts = True
-                    port.dtr = port.dtr
-                    time.sleep(0.2)
-                    port.rts = False
-                    port.dtr = port.dtr
+                    if sys.platform == "win32":
+                        # Tren Windows, RTS chi duoc gui di khi DTR cung duoc dat lai.
+                        port.rts = True
+                        port.dtr = port.dtr
+                        time.sleep(0.2)
+                        port.rts = False
+                        port.dtr = port.dtr
+                    else:
+                        # macOS / Linux: (RTS=1, DTR=1) khong lam gi ca, nen phai ha DTR truoc.
+                        # Ha DTR khi RTS con thap de di qua (0,0): may khoi dong thuong, khong vao che do nap.
+                        port.dtr = False
+                        port.rts = True
+                        time.sleep(0.2)
+                        port.rts = False
+                        port.dtr = True  # bat lai de may gui log
                     did_reset = True
             data = port.read(4096)
             if data:

@@ -1,0 +1,78 @@
+I (445) esp_image: segment 1: paddr=00271650 vaddr=2e000000 sizeI (22363) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (22383) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (22383) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (23003) epdiy: full diff: 26ms, draw: 606ms, buffer update: 9ms, total: 641ms
+I (23013) m1: refresh home: phases=48 full poweron=44 ms draw=640 ms (13 ms/phase) err=0x0
+I (23013) m1: home: 5 recent books
+I (25833) m1: battery: 100 %, 0 mA
+I (25883) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (25903) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (25903) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (26373) epdiy: full diff: 26ms, draw: 455ms, buffer update: 8ms, total: 489ms
+I (26383) m1: refresh battery: phases=36 full poweron=47 ms draw=489 ms (13 ms/phase) err=0x0
+I (29403) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (29423) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (29423) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (29893) epdiy: full diff: 26ms, draw: 455ms, buffer update: 8ms, total: 489ms
+I (29903) m1: refresh library: phases=36 full poweron=43 ms draw=489 ms (13 ms/phase) err=0x0
+I (29903) m1: library: page 1, 58 books
+I (36533) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (36553) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (36553) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (37173) epdiy: full diff: 26ms, draw: 606ms, buffer update: 9ms, total: 641ms
+I (37183) m1: refresh home: phases=48 full poweron=49 ms draw=640 ms (13 ms/phase) err=0x0
+I (37183) m1: home: 5 recent books
+I (42293) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (42313) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (42313) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (42783) epdiy: full diff: 26ms, draw: 455ms, buffer update: 8ms, total: 489ms
+I (42793) m1: refresh files: phases=36 full poweron=48 ms draw=489 ms (13 ms/phase) err=0x0
+I (42793) m1: files: /sd, page 1, 7 entries
+I (49783) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (49803) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (49803) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (50423) epdiy: full diff: 26ms, draw: 606ms, buffer update: 9ms, total: 641ms
+I (50433) m1: refresh home: phases=48 full poweron=48 ms draw=640 ms (13 ms/phase) err=0x0
+I (50433) m1: home: 5 recent books
+I (55563) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (55583) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (55583) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (56053) epdiy: full diff: 26ms, draw: 455ms, buffer update: 8ms, total: 489ms
+I (56063) m1: refresh settings: phases=36 full poweron=49 ms draw=489 ms (13 ms/phase) err=0x0
+I (56063) m1: settings shown: categories
+I (62683) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (62703) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (62703) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (63163) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (63163) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (63173) epdiy: full diff: 26ms, draw: 455ms, buffer update: 9ms, total: 490ms
+I (63183) m1: refresh settings: phases=36 full poweron=42 ms draw=490 ms (13 ms/phase) err=0x0
+I (63183) m1: settings shown: Hiển thị
+I (68783) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (68803) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (68803) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (69273) epdiy: full diff: 26ms, draw: 455ms, buffer update: 8ms, total: 489ms
+I (69283) m1: refresh settings: phases=36 full poweron=46 ms draw=489 ms (13 ms/phase) err=0x0
+I (69283) m1: settings shown: categories
+I (75273) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (75293) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (75293) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (75913) epdiy: full diff: 26ms, draw: 606ms, buffer update: 9ms, total: 641ms
+I (75923) m1: refresh home: phases=48 full poweron=47 ms draw=640 ms (13 ms/phase) err=0x0
+I (75923) m1: home: 5 recent books
+I (80923) m1: transfer: reading stopped, internal heap free 269479 -> 269655 bytes
+I (81003) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (81023) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (81023) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (81493) epdiy: full diff: 26ms, draw: 455ms, buffer update: 8ms, total: 489ms
+I (81503) m1: refresh transfer: phases=36 full poweron=43 ms draw=489 ms (13 ms/phase) err=0x0
+I (81503) m1: transfer: mode picker shown
+I (88083) m1: fonts on card: 1, interface 0, reading 0
+I (88103) reader: opened /sd/books/Phong Thần Diễn Nghĩa - Hứa Trọng Lâm.epub: 2353312 bytes, page index loaded in 9 ms
+I (88203) m1: book: /sd/books/Phong Thần Diễn Nghĩa - Hứa Trọng Lâm.epub, page 1152, 4607 pages known (all), 14 contents entries
+I (88663) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (88683) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (88683) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (89303) epdiy: full diff: 26ms, draw: 606ms, buffer update: 9ms, total: 641ms
+I (89313) m1: refresh home: phases=48 full poweron=41 ms draw=640 ms (13 ms/phase) err=0x0
+I (89313) m1: home: 5 recent books

@@ -34,7 +34,6 @@ static const struct {
     {"Đang mở sách…", "Opening book…"},
     {"Đang ngủ  ·  bấm POWER để mở lại", "Sleeping  ·  press POWER to wake"},
     // Menu khi đang đọc
-    {"Màn hình chính", "Home"},
     {"Làm sạch màn hình", "Clean the screen"},
     {"Đèn", "Light"},
     {"Chạm một dòng để chọn  ·  ‹ để quay lại trang sách", "Tap a row to choose  ·  ‹ to return to the book"},
@@ -90,7 +89,6 @@ static const struct {
     {"Xoá bộ đệm cuốn này", "Clear this book's cache"},
     {"Máy sẽ chuyển lại cuốn sách từ file gốc.", "The device converts the book again from its file."},
     {"Vị trí đang đọc và dấu trang được giữ nguyên.", "The reading position and bookmarks are kept."},
-    {"%d%% · sạc", "%d%% · charging"},
     {"Pin: %d%%%s", "Battery: %d%%%s"},
     {", đang sạc", ", charging"},
     {"Dấu trang", "Bookmarks"},
@@ -109,6 +107,7 @@ static const struct {
     {"Làm sạch màn hình sau", "Clean the screen every"},
     {"Độ sáng đèn", "Light brightness"},
     {"Độ ấm đèn", "Light warmth"},
+    {"Hiện phần trăm pin", "Show battery percentage"},
     {"Tự ngủ sau", "Sleep after"},
     {"Tắt nguồn sau khi ngủ", "Power off after sleeping"},
     {"Thức dậy bằng", "Wake with"},

@@ -1,0 +1,97 @@
+
+===== usb-test.txt =====
+I (240633) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (240653) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (240653) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (241263) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (241263) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (241273) epdiy: full diff: 26ms, draw: 607ms, buffer update: 8ms, total: 641ms
+I (241283) m1: refresh home: phases=48 full poweron=41 ms draw=641 ms (13 ms/phase) err=0x0
+I (241283) m1: home: 5 recent books
+I (245143) m1: transfer: reading stopped, internal heap free 270407 -> 270583 bytes
+I (245243) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (245263) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (245263) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (245733) epdiy: full diff: 26ms, draw: 455ms, buffer update: 8ms, total: 489ms
+I (245743) m1: refresh transfer: phases=36 full poweron=44 ms draw=489 ms (13 ms/phase) err=0x0
+I (245743) m1: transfer: mode picker shown
+I (256343) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (256363) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (256363) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (256833) epdiy: full diff: 26ms, draw: 455ms, buffer update: 8ms, total: 489ms
+I (256843) m1: refresh notice: phases=36 full poweron=45 ms draw=489 ms (13 ms/phase) err=0x0
+I (256843) sd: unmounted: ESP_OK
+I (256843) SD_HOST: src_freq_hz: 400000000
+W (256843) gpio: conflict found for GPIO[23]
+
+===== usb-return.txt =====
+I (335043) sd:   [dir] System Volume Information (0 bytes)
+I (335043) sd:   [dir] .Spotlight-V100 (0 bytes)
+I (335043) sd:   [dir] .crosspoint (0 bytes)
+I (335043) sd:   [dir] .ro-m4p (0 bytes)
+I (335043) sd:   [dir] .fonts (0 bytes)
+I (335043) sd:   [dir] .dpreader (0 bytes)
+I (335043) sd:   [dir] waiting_screen (0 bytes)
+I (335043) sd:   [dir] sleep (0 bytes)
+I (335043) sd:   [dir] dictionaries (0 bytes)
+I (335043) sd:   [dir] bookshelf (0 bytes)
+I (335043) sd:   [dir] .Trashes (0 bytes)
+I (335043) sd:   [dir] voices (0 bytes)
+I (335043) sd:   [dir] fonts (0 bytes)
+I (335043) sd:         ro-m4p thử USB tiếng Việt.bin (8388608 bytes)
+I (335043) sd:         ._ro-m4p thử USB tiếng Việt.bin (4096 bytes)
+I (335053) sd:   [dir] books (0 bytes)
+I (335053) sd: /sd: 16 entries
+I (347363) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (347383) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (347383) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (348003) epdiy: full diff: 26ms, draw: 606ms, buffer update: 9ms, total: 641ms
+I (348013) m1: refresh page clean GC16-48: phases=48 full poweron=41 ms draw=640 ms (13 ms/phase) err=0x0
+I (348013) m1: page 9 shown, clean, clean in 10
+
+===== usb-test2.txt =====
+I (396123) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (396143) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (396143) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (396753) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (396753) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (396763) epdiy: full diff: 26ms, draw: 606ms, buffer update: 9ms, total: 641ms
+I (396773) m1: refresh home: phases=48 full poweron=47 ms draw=641 ms (13 ms/phase) err=0x0
+I (396773) m1: home: 5 recent books
+I (400713) m1: transfer: reading stopped, internal heap free 270267 -> 270443 bytes
+I (400773) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (400793) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (400793) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (401263) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (401273) m1: refresh transfer: phases=36 full poweron=49 ms draw=489 ms (13 ms/phase) err=0x0
+I (401273) m1: transfer: mode picker shown
+I (405903) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (405923) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (405923) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (406393) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (406403) m1: refresh notice: phases=36 full poweron=46 ms draw=489 ms (13 ms/phase) err=0x0
+I (406403) sd: unmounted: ESP_OK
+I (406403) SD_HOST: src_freq_hz: 400000000
+W (406403) gpio: conflict found for GPIO[23]
+I (468353) sd:   [dir] System Volume Information (0 bytes)
+I (468353) sd:   [dir] .Spotlight-V100 (0 bytes)
+I (468353) sd:   [dir] .crosspoint (0 bytes)
+I (468353) sd:   [dir] .ro-m4p (0 bytes)
+I (468353) sd:   [dir] .fonts (0 bytes)
+I (468353) sd:   [dir] .dpreader (0 bytes)
+I (468353) sd:   [dir] waiting_screen (0 bytes)
+I (468353) sd:   [dir] sleep (0 bytes)
+I (468353) sd:   [dir] dictionaries (0 bytes)
+I (468353) sd:   [dir] bookshelf (0 bytes)
+I (468353) sd:   [dir] .Trashes (0 bytes)
+I (468353) sd:   [dir] voices (0 bytes)
+I (468353) sd:   [dir] fonts (0 bytes)
+I (468353) sd:   [dir] .fseventsd (0 bytes)
+I (468363) sd:   [dir] books (0 bytes)
+I (468363) sd: /sd: 15 entries
+I (471523) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (471543) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (471543) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (472163) epdiy: full diff: 26ms, draw: 606ms, buffer update: 9ms, total: 641ms
+I (472173) m1: refresh page clean GC16-48: phases=48 full poweron=49 ms draw=640 ms (13 ms/phase) err=0x0
+I (472173) m1: page 9 shown, clean, clean in 10

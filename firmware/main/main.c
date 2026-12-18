@@ -266,7 +266,7 @@ static void clean_every_cycle(void) {
 static int set_font = 36, set_line = 13, set_margin = 32, set_justify = 1, set_images = 1, set_status = 1, set_bright = 60,
            set_warm = 50, set_swap_vol = 0, set_ui_size = 115, set_ui_font = 0, set_sleep_after = 10, set_sleep_img = 0, set_sleep_off = 30,
            set_sleep_fit = 0, set_sleep_order = 0, set_sleep_wake = 0, set_lang = LANG_VI, set_orient = GFX_PORTRAIT, set_read_font = 0, set_st_page = 1, set_st_pct = 1,
-           set_st_title = 2, set_st_bar = 0, set_st_batt = 1;
+           set_st_title = 2, set_st_bar = 0, set_st_batt = 1, set_batt_pct = 1;
 static const int three_choices[] = {0, 1, 2};
 static const int sleep_off_choices[] = {0, 10, 30, 60, 180};  // phút ngủ rồi mới tắt nguồn hẳn; 0 = tắt ngay
 static const int sleep_after_choices[] = {0, 5, 10, 15, 30, 60};  // phút không thao tác; 0 = không tự ngủ
@@ -296,7 +296,7 @@ enum { CAT_SYSTEM, CAT_READ, CAT_STATUS, CAT_DISPLAY, CAT_SLEEP, CAT_COUNT };  /
 enum {
     SET_FONT, SET_READ_FONT, SET_LINE, SET_MARGIN, SET_JUSTIFY, SET_IMAGES, SET_ORIENT,
     SET_STATUS, SET_ST_PAGE, SET_ST_PCT, SET_ST_TITLE, SET_ST_BAR, SET_ST_BATT,
-    SET_UI_SIZE, SET_UI_FONT, SET_CLEAN, SET_BRIGHT, SET_WARM,
+    SET_UI_SIZE, SET_UI_FONT, SET_CLEAN, SET_BRIGHT, SET_WARM, SET_BATT_PCT,
     SET_SLEEP_AFTER, SET_SLEEP_OFF, SET_SLEEP_WAKE, SET_SLEEP_IMG, SET_SLEEP_FIT, SET_SLEEP_ORDER,
     SET_LANG, SET_SWAP_VOL, SET_CLEAR_CACHE, SET_UPDATE, SET_INFO, SET_COUNT
 };
@@ -326,6 +326,7 @@ static struct {
     {CAT_DISPLAY, "Làm sạch màn hình sau", "clean_every", ROW_CHOICE, &clean_every, clean_choices, 8},
     {CAT_DISPLAY, "Độ sáng đèn", "bright", ROW_CHOICE, &set_bright, bright_choices, 10},
     {CAT_DISPLAY, "Độ ấm đèn", "warm", ROW_CHOICE, &set_warm, warm_choices, 5},
+    {CAT_DISPLAY, "Hiện phần trăm pin", "batt_pct", ROW_TOGGLE, &set_batt_pct, onoff_choices, 2},
     {CAT_SLEEP, "Tự ngủ sau", "sleep_after", ROW_CHOICE, &set_sleep_after, sleep_after_choices, 6},
     {CAT_SLEEP, "Tắt nguồn sau khi ngủ", "sleep_off", ROW_CHOICE, &set_sleep_off, sleep_off_choices, 5},
     {CAT_SLEEP, "Thức dậy bằng", "sleep_wake", ROW_CHOICE, &set_sleep_wake, onoff_choices, 2},
@@ -591,22 +592,90 @@ static int gauge_read(uint8_t reg) {
     return err == ESP_OK ? v[0] | (v[1] << 8) : -1;
 }
 
-// Đọc phần trăm pin và chiều dòng điện (dương = đang sạc). Vòng lặp chính gọi mỗi phút.
-static void battery_read(void) {
+// Đọc phần trăm pin và chiều dòng điện (dương = đang sạc). Vòng lặp chính gọi vài giây một lần.
+// true = phần trăm hoặc trạng thái sạc vừa đổi.
+static bool battery_read(void) {
     const int soc = gauge_read(0x2C), ma = gauge_read(0x0C);
     if (soc < 0 || soc > 100 || ma < 0) {
         ESP_LOGW(TAG, "battery: gauge read failed");
-        return;
+        return false;
     }
-    if (soc != battery_pct || ((int16_t)ma > 0) != battery_charging) ESP_LOGI(TAG, "battery: %d %%, %d mA", soc, (int16_t)ma);
+    // Bắt đầu tính là sạc khi dòng vào trên 20 mA, thôi khi dòng về 0: số đo dao động quanh 0 không làm hình pin
+    // (và cả màn hình chính) nhấp nháy.
+    const bool charging = (int16_t)ma > (battery_charging ? 0 : 20);
+    const bool changed = soc != battery_pct || charging != battery_charging;
+    if (changed) ESP_LOGI(TAG, "battery: %d %%, %d mA", soc, (int16_t)ma);
     battery_pct = soc;
-    battery_charging = (int16_t)ma > 0;
+    battery_charging = charging;
+    return changed;
 }
 
-// Chữ báo pin, rỗng nếu chưa đọc được.
-static void battery_text(char *out, size_t size) {
-    out[0] = 0;
-    if (battery_pct >= 0) snprintf(out, size, battery_charging ? T("%d%% · sạc") : "%d%%", battery_pct);
+// Hình cục pin nằm ngang cao h, mép phải (đầu núm) ở x_right, mép trên ở y: ruột tô đen theo phần trăm pin; đang sạc
+// thì có tia sét ở giữa, trắng trên phần đã tô và đen trên phần còn trống. Vẽ từng điểm đen bằng gfx_pixel nên xoay
+// theo trang sách; nền phải trắng sẵn. Trả về bề rộng kể cả núm.
+static int battery_icon(int x_right, int y, int h) {
+    static const float bolt[6][2] = {{0.72f, 0}, {0, 0.60f}, {0.40f, 0.60f}, {0.28f, 1}, {1, 0.40f}, {0.60f, 0.40f}};
+    const int w = h * 27 / 14, t = 2, in = t + 1;  // thân, viền; ruột cách viền một điểm ảnh, núm rộng in
+    const int x = x_right - w - in, filled = (w - 2 * in) * battery_pct / 100;
+    const int bh = h - 2 * in, bw = (bh * 7 + 4) / 9, bx = (w - bw) / 2, by = in;  // khung của tia sét: cao hết ruột
+    for (int j = 0; j < h; ++j) {
+        for (int i = 0; i < w + in; ++i) {
+            bool black = i >= w ? j >= h / 4 && j < h - h / 4 : i < t || i >= w - t || j < t || j >= h - t;  // núm, viền
+            if (i >= in && i < w - in && j >= in && j < h - in) {
+                black = i < in + filled;
+                bool inside = false;
+                const float u = ((float)(i - bx) + 0.5f) / (float)bw, v = ((float)(j - by) + 0.5f) / (float)bh;
+                for (int a = 0, b = 5; battery_charging && a < 6; b = a++) {
+                    if ((bolt[a][1] > v) != (bolt[b][1] > v) &&
+                        u < (bolt[b][0] - bolt[a][0]) * (v - bolt[a][1]) / (bolt[b][1] - bolt[a][1]) + bolt[a][0]) {
+                        inside = !inside;
+                    }
+                }
+                if (inside) black = !black;
+            }
+            if (black) gfx_pixel(hl->front_fb, x + i, y + j, 0);
+        }
+    }
+    return w + in;
+}
+
+// Pin, mép phải ở x_right: hình cục pin, bên trái nó là phần trăm (cỡ chữ px, mép trên của dòng chữ ở y) nếu Cài đặt
+// bật. Trả về bề rộng đã vẽ; 0 nếu chưa đọc được pin.
+static int battery_draw(int x_right, int y, int px) {
+    char s[16];
+    if (battery_pct < 0) return 0;
+    // Hình cao bằng các chữ số (0,71 cỡ chữ với Roboto) và đứng trên chân chữ, nên mép trên và mép dưới của nó
+    // ngang với chữ số.
+    const int h = (S(px) * 71 + 50) / 100;
+    int w = battery_icon(x_right, y + font_ascent(S(px), FONT_UI) - h, h);
+    if (set_batt_pct) {
+        snprintf(s, sizeof(s), "%d%%", battery_pct);
+        const int tw = gfx_width(px, s);
+        gfx_text(hl->front_fb, x_right - w - S(8) - tw, y, px, s, tw + 8);
+        w += S(8) + tw;
+    }
+    return w;
+}
+
+// Pin ở góc phải của dòng tiêu đề (chữ cỡ 30, mép trên ở S(22)): chân chữ của số phần trăm ngang chân chữ của tiêu đề.
+// Xoá hình cũ trước, nên gọi lại được khi pin đổi. Trả về mép phải của phần còn lại cho chữ tiêu đề.
+static int title_battery(void) {
+    static int w;  // bề rộng lần vẽ trước
+    fill(W - 32 - w, S(20), w, S(40), WHITE);
+    w = battery_draw(W - 32, S(22) + font_ascent(S(30), FONT_UI) - font_ascent(S(24), FONT_UI), 24);
+    return W - 32 - (w ? w + S(16) : 0);
+}
+
+// Đọc pin mỗi 5 giây. title = màn hình đang hiện có dòng tiêu đề: mức pin đổi, hoặc vừa cắm hay rút sạc, thì vẽ lại
+// hình pin ở đó.
+static void battery_poll(bool title) {
+    static int64_t at;
+    if (esp_timer_get_time() < at) return;
+    at = esp_timer_get_time() + 5 * 1000000;
+    if (battery_read() && title) {
+        title_battery();
+        refresh("battery", page_waveform(), MODE_GC16, true);
+    }
 }
 
 // ---------- Dấu trang của cuốn đang mở: các vị trí byte, lưu trong thư mục dữ liệu của sách ----------
@@ -734,7 +803,7 @@ static void page_rect(int x, int y, int w, int h) {
 // Dòng trạng thái ở đáy trang sách, rộng pw và cao ph: số trang và phần trăm bên trái, tên sách hoặc chương ở giữa,
 // pin bên phải, thanh tiến trình sát đáy. Từng phần bật tắt trong Cài đặt.
 static void status_line(int page, int pw, int ph) {
-    char left[48] = "", right[24] = "";
+    char left[48] = "";
     const long off = reader_page_offset(page - 1), size = reader_text_size() > 0 ? reader_text_size() : 1;
     // Chưa dàn xong cả cuốn: chưa biết tổng số trang, phần trăm tính theo vị trí trong file chữ.
     const int percent = reader_complete() ? page * 100 / reader_page_count() : (int)((int64_t)off * 100 / size);
@@ -742,10 +811,8 @@ static void status_line(int page, int pw, int ph) {
     if (set_st_page && reader_complete()) n = snprintf(left, sizeof(left), "%d / %d", page, reader_page_count());
     if (set_st_page && !reader_complete()) n = snprintf(left, sizeof(left), "%d", page);
     if (set_st_pct) snprintf(left + n, sizeof(left) - (size_t)n, "%s%d%%", n ? "  ·  " : "", percent);
-    if (set_st_batt) battery_text(right, sizeof(right));
-    const int y = ph - 44, lw = gfx_width(22, left), rw = gfx_width(22, right);
+    const int y = ph - 44, lw = gfx_width(22, left), rw = set_st_batt ? battery_draw(pw - 32, y, 22) : 0;
     gfx_text(hl->front_fb, 32, y, 22, left, pw - 64);
-    gfx_text(hl->front_fb, pw - 32 - rw, y, 22, right, rw + 8);
     int chapter = -1;
     while (chapter + 1 < toc_count && toc[chapter + 1].offset <= off) ++chapter;
     const char *name = set_st_title == 1 ? book_title : set_st_title == 2 && chapter >= 0 ? toc[chapter].title : "";
@@ -873,15 +940,18 @@ static void book_meta(const char *path, char *title, char *author, int size) {
     fclose(f);
 }
 
-static void list_frame(const char *title, int page, int count, int rows) {
+// Trả về mép phải của phần dành cho chữ ở dòng tiêu đề (bên phải nó là pin).
+static int list_frame(const char *title, int page, int count, int rows) {
     char s[32];
     const int pages = count > 0 ? (count + rows - 1) / rows : 1;
     epd_hl_set_all_white(hl);
+    const int right = title_battery();
     gfx_text(hl->front_fb, 32, S(16), 36, "‹", 30);
-    gfx_text(hl->front_fb, TITLE_X, S(22), 30, title, W - 32 - TITLE_X);
+    gfx_text(hl->front_fb, TITLE_X, S(22), 30, title, right - TITLE_X);
     fill(32, S(70), W - 64, 2, BLACK);
     snprintf(s, sizeof(s), T("Trang %d / %d"), page + 1, pages);
     gfx_text(hl->front_fb, 32, H - S(44), 22, s, W - 64);
+    return right;
 }
 
 // ---------- Sách ưa thích: danh sách đường dẫn, lưu trên thẻ; gắn sao trong Thư viện hoặc trong menu khi đọc ----------
@@ -1023,7 +1093,7 @@ static void frame(int x, int y, int w, int h, int t) {
 static void plain_frame(const char *title, const char *hint) {
     epd_hl_set_all_white(hl);
     gfx_text(hl->front_fb, 32, S(16), 36, "‹", 30);
-    gfx_text(hl->front_fb, TITLE_X, S(22), 30, title, W - 32 - TITLE_X);
+    gfx_text(hl->front_fb, TITLE_X, S(22), 30, title, title_battery() - TITLE_X);
     fill(32, S(70), W - 64, 2, BLACK);
     (void)hint;  // dòng hướng dẫn ở đáy màn hình đã tắt theo yêu cầu của chủ máy (2026-12-18)
 }
@@ -1234,10 +1304,7 @@ static void show_home(void) {
     screen = SCR_HOME;
     recent_load();
     epd_hl_set_all_white(hl);
-    gfx_text(hl->front_fb, 32, S(22), 30, "Đọc gần đây", W - 64);
-    char battery[24];
-    battery_text(battery, sizeof(battery));
-    gfx_text(hl->front_fb, W - 32 - gfx_width(24, battery), S(28), 24, battery, 200);
+    gfx_text(hl->front_fb, 32, S(22), 30, "Đọc gần đây", title_battery() - 32);
     fill(32, S(70), W - 64, 2, BLACK);
     if (recent_count == 0) {
         text_wrap(32, HOME_BIG_Y + 20, 28, "Chưa đọc cuốn nào. Chạm Thư viện ở dưới để chọn sách.", W - 64, 3);
@@ -1417,10 +1484,10 @@ static bool files_in_subdir(void) { return strcmp(files_dir, SD_MOUNT_POINT) != 
 static void show_files(void) {
     screen = SCR_FILES;
     const int up = files_in_subdir();  // dòng đầu là "lên thư mục trên"
-    list_frame("Quản lý file", files_page, files_count + up, FILE_ROWS);
+    const int right = list_frame("Quản lý file", files_page, files_count + up, FILE_ROWS);
     const char *where = files_dir + sizeof(SD_MOUNT_POINT) - 1;
     const int where_x = TITLE_X + gfx_width(30, "Quản lý file") + 24;
-    gfx_text(hl->front_fb, where_x, S(30), 22, where[0] ? where : "/", W - 32 - where_x);
+    gfx_text(hl->front_fb, where_x, S(30), 22, where[0] ? where : "/", right - where_x);
     if (files_count == 0) {
         gfx_text(hl->front_fb, 32, LIST_TOP + (up ? FILE_ROW_H : 0) + S(24), 26, "Không có thư mục con hay sách (EPUB, TXT) ở đây.", W - 64);
     }
@@ -1442,12 +1509,12 @@ static void show_files(void) {
 
 // ---------- Menu khi đọc (chạm giữa trang), theo menu trong sách của CrossPoint ----------
 
-enum { MENU_TOC, MENU_MARKS, MENU_MARK, MENU_FAV, MENU_GOTO, MENU_LIGHT, MENU_CLEAN, MENU_SETTINGS, MENU_CACHE, MENU_HOME, MENU_COUNT };
+enum { MENU_TOC, MENU_MARKS, MENU_MARK, MENU_FAV, MENU_GOTO, MENU_LIGHT, MENU_CLEAN, MENU_SETTINGS, MENU_CACHE, MENU_COUNT };
 
 static void show_menu(void) {
     fav_load();
     const char *const labels[MENU_COUNT] = {"Mục lục", "Dấu trang", mark_on_page(shown_page) >= 0 ? "Bỏ dấu trang này" : "Đánh dấu trang này",
-                                            fav_find(book_path) >= 0 ? "Bỏ khỏi ưa thích" : "Thêm vào ưa thích", "Đi tới…", "Đèn", "Làm sạch màn hình", "Cài đặt", "Xoá bộ đệm cuốn này", "Màn hình chính"};
+                                            fav_find(book_path) >= 0 ? "Bỏ khỏi ưa thích" : "Thêm vào ưa thích", "Đi tới…", "Đèn", "Làm sạch màn hình", "Cài đặt", "Xoá bộ đệm cuốn này"};
     screen = SCR_MENU;
     plain_frame("Menu", "Chạm một dòng để chọn  ·  ‹ để quay lại trang sách");
     for (int i = 0; i < MENU_COUNT; ++i) {
@@ -1574,6 +1641,88 @@ static void show_popup(int i) {
     }
     refresh("popup", page_waveform(), MODE_GC16, true);
     ESP_LOGI(TAG, "popup shown: %s", settings[i].label);
+}
+
+// ---------- Màn hình trước khi ngủ ----------
+// Thức dậy thì máy vẽ lại đúng màn hình đang hiện lúc ngủ. Nếu máy tắt nguồn hẳn trong lúc ngủ, màn hình đó được ghi
+// vào NVS ngay trước khi tắt, rồi lấy lại (và xoá) ở lần bật máy sau.
+
+// Vẽ lại màn hình đang hiện. Kính đang hiện hình ngủ, nên lần vẽ đầu kéo mọi điểm ảnh bằng GC16 đầy đủ.
+static void screen_redraw(int page) {
+    if (!book_path[0] && (screen == SCR_READ || screen == SCR_TOC || screen == SCR_MENU)) screen = SCR_HOME;
+    panel_state_unknown = true;
+    switch (screen) {
+        case SCR_READ: show_page(page, true); break;
+        case SCR_HOME: show_home(); break;
+        case SCR_LIBRARY: show_library(); break;
+        case SCR_FILES: show_files(); break;
+        case SCR_TOC: show_toc(page); break;
+        case SCR_MENU:
+            shown_page = page;
+            show_menu();
+            break;
+        case SCR_SETTINGS: show_settings(); break;
+        case SCR_POPUP:
+            show_settings();
+            show_popup(popup_setting);
+            break;
+    }
+}
+
+typedef struct {
+    uint8_t screen, from, popup;
+    int8_t cat;
+    int16_t lib_page, toc_page, files_page, fav_page;
+    char files_dir[sizeof(files_dir)];
+} resume_t;
+
+static void resume_save(void) {
+    resume_t r = {.screen = (uint8_t)screen, .from = (uint8_t)settings_from, .popup = (uint8_t)popup_setting,
+                  .cat = (int8_t)settings_cat, .lib_page = (int16_t)lib_page, .toc_page = (int16_t)toc_page,
+                  .files_page = (int16_t)files_page, .fav_page = (int16_t)fav_page};
+    strcpy(r.files_dir, files_dir);
+    nvs_handle_t nvs;
+    if (nvs_open("ro", NVS_READWRITE, &nvs) != ESP_OK) return;
+    const esp_err_t err = nvs_set_blob(nvs, "resume", &r, sizeof(r));
+    nvs_commit(nvs);
+    nvs_close(nvs);
+    ESP_LOGI(TAG, "resume: saved screen %d: %s", (int)screen, esp_err_to_name(err));
+}
+
+// Lấy lại màn hình đã ghi; bản ghi chỉ dùng một lần. Gọi sau khi đã quét thư viện và mở cuốn đang đọc.
+// false = không có bản ghi, hoặc đó là trang sách: máy khởi động như thường.
+static bool resume_take(void) {
+    resume_t r;
+    size_t len = sizeof(r);
+    nvs_handle_t nvs;
+    if (nvs_open("ro", NVS_READWRITE, &nvs) != ESP_OK) return false;
+    const esp_err_t err = nvs_get_blob(nvs, "resume", &r, &len);
+    if (err != ESP_ERR_NVS_NOT_FOUND) {
+        nvs_erase_key(nvs, "resume");
+        nvs_commit(nvs);
+    }
+    nvs_close(nvs);
+    if (err != ESP_OK || len != sizeof(r)) return false;
+    r.files_dir[sizeof(r.files_dir) - 1] = 0;
+    // Bản ghi có thể do một bản firmware khác để lại: số nào ngoài khoảng thì bỏ cả bản ghi.
+    if (r.screen == SCR_READ || r.screen > SCR_POPUP || r.from > SCR_POPUP || r.popup >= SET_COUNT || r.cat < -1 || r.cat >= CAT_COUNT ||
+        r.lib_page < 0 || r.toc_page < 0 || r.files_page < 0 || r.fav_page < 0 ||
+        strncmp(r.files_dir, SD_MOUNT_POINT, sizeof(SD_MOUNT_POINT) - 1) != 0) {
+        return false;
+    }
+    screen = r.screen;
+    settings_from = r.from;
+    popup_setting = r.popup;
+    settings_cat = r.cat;
+    fav_page = r.fav_page;
+    // Thẻ nhớ có thể đã đổi trong lúc máy tắt: trang danh sách không còn thì về trang đầu.
+    lib_page = r.lib_page * LIB_ROWS < lib_count ? r.lib_page : 0;
+    toc_page = r.toc_page * TOC_ROWS < toc_count ? r.toc_page : 0;
+    strcpy(files_dir, r.files_dir);
+    files_scan();
+    files_page = r.files_page * FILE_ROWS < files_count + files_in_subdir() ? r.files_page : 0;
+    ESP_LOGI(TAG, "resume: back to screen %d", (int)screen);
+    return true;
 }
 
 // Hiện hộp "Đang mở sách…" rồi mở sách. Trả về trang đang đọc dở, hoặc 0 nếu không mở được.
@@ -1883,6 +2032,7 @@ static bool go_home;
 static int modal_input(void) {
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(POLL_MS));
+        battery_poll(true);  // màn hình nào chờ ở đây cũng có dòng tiêu đề
         const int ch = fgetc(stdin);
         if (ch > 0 && ch < 256) return ch;
         const char touch = touch_poll();
@@ -2351,7 +2501,10 @@ static void transfer_usb(void) {
                   5);
     text_wrap(32, y + 20, 24, "Trong lúc này máy dừng đọc sách và không dùng thẻ nhớ.", W - 64, 3);
     refresh("usb drive", page_waveform(), MODE_GC16, true);
-    for (char touch = 0; !usb_drive_ejected() && touch != 'H' && touch != 'R'; touch = touch_poll()) vTaskDelay(pdMS_TO_TICKS(POLL_MS));
+    for (char touch = 0; !usb_drive_ejected() && touch != 'H' && touch != 'R'; touch = touch_poll()) {
+        vTaskDelay(pdMS_TO_TICKS(POLL_MS));
+        battery_poll(true);  // cắm cáp là bắt đầu sạc: tia sét hiện lên
+    }
     transfer_notice("Chuyển file", "Đang ngắt ổ đĩa USB…", "", "");
     usb_drive_stop();
 }
@@ -2497,7 +2650,10 @@ void app_main(void) {
                   "AI hold = change clean interval, hold POWER 3 s = off, hold Vol+ and Vol- 3 s = crash test");
 
     int pattern = 1;
-    if (panel_ok && page > 0) {
+    const bool resumed = resume_take();  // lần trước máy tắt nguồn trong lúc ngủ: vào lại màn hình trước khi ngủ
+    if (panel_ok && resumed) {
+        screen_redraw(page);
+    } else if (panel_ok && page > 0) {
         show_page(page, true);
     } else if (panel_ok && lib_count > 0) {
         show_home();
@@ -2514,11 +2670,7 @@ void app_main(void) {
 
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(POLL_MS));
-        static int64_t battery_at;
-        if (esp_timer_get_time() >= battery_at) {
-            battery_read();
-            battery_at = esp_timer_get_time() + 60 * 1000000;
-        }
+        battery_poll(panel_ok && screen != SCR_READ);  // trang sách không có dòng tiêu đề
         // Sách mới mở: dàn tiếp các trang còn lại trong lúc rảnh.
         if (screen == SCR_READ && book_path[0]) reader_paginate(30);
 
@@ -2533,6 +2685,14 @@ void app_main(void) {
             show_pattern(pattern);
         }
         if (ch == 's' && sd_mount()) sd_list(SD_MOUNT_POINT);  // s = gắn thẻ nhớ (nếu chưa) và liệt kê
+        if (ch == 'Z') {
+            // Z = ghi màn hình đang hiện rồi khởi động lại, như khi máy tắt nguồn trong lúc ngủ (để thử).
+            resume_save();
+            reader_close();
+            zip_close();
+            sd_unmount();
+            esp_restart();
+        }
         int turn = ch == 'n' ? 1 : ch == 'p' ? -1 : 0;
         bool cycle_clean = ch == 'c';
         bool home = ch == 'h';
@@ -2647,6 +2807,7 @@ void app_main(void) {
             k_power.long_fired = false;
             if (!wake) {
                 ESP_LOGI(TAG, "sleep: powering off after %d minutes", set_sleep_off);
+                resume_save();
                 char reopen[sizeof(book_path)];
                 strcpy(reopen, book_path);
                 reader_close();
@@ -2665,12 +2826,8 @@ void app_main(void) {
             if (light_on) light_set(true);
             last_input_us = esp_timer_get_time();
             ESP_LOGI(TAG, "sleep: awake again");
-            if (book_path[0]) {
-                screen = SCR_READ;
-                show_page(page, true);
-            } else {
-                show_home();
-            }
+            battery_read();  // pin có thể đã đổi nhiều trong lúc ngủ
+            screen_redraw(page);
             continue;
         }
         if (touch == 'H') home = true;
@@ -2888,7 +3045,7 @@ void app_main(void) {
                     show_page(page, true);
                 }
                 last_input_us = esp_timer_get_time();
-            } else if (row == MENU_HOME || home) {
+            } else if (home) {
                 show_home();
             } else if (row == MENU_SETTINGS) {
                 settings_from = SCR_READ;

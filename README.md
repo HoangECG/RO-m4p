@@ -4,7 +4,7 @@ ROM chỉ để đọc sách cho máy **Metalio E-Ink 4 Plus** (chip ESP32-S31, 
 
 File này là bản tóm tắt để mang dự án sang máy tính khác và làm tiếp: cài gì, build và nạp thế nào, mã nằm ở đâu, sửa một thứ thì đụng vào chỗ nào. Lịch sử chi tiết từng việc (số đo, ngày thử, cái gì chưa thử) nằm ở [docs/PLAN.md](docs/PLAN.md).
 
-Cập nhật: 2026-12-18.
+Cập nhật: 2026-12-19.
 
 ## Mục lục
 
@@ -31,8 +31,8 @@ Máy đang chạy bản ROM này và dùng để đọc sách hằng ngày đư�
 - Thư viện (thư mục `books`), Quản lý file (duyệt cả thẻ).
 - Chuyển file: Wi-Fi (vào mạng có sẵn hoặc tự phát, trang web quản lý file, mã QR) và USB (thẻ nhớ hiện thành ổ đĩa).
 - Cài đặt năm nhóm, lưu trong flash; giao diện Tiếng Việt / English; cỡ và phông chữ giao diện; phông chữ đọc sách từ thẻ; đọc dọc hoặc ngang.
-- Ngủ / thức bằng phím nguồn, hình khi ngủ, tự ngủ, tự tắt nguồn.
-- Pin (phần trăm, đang sạc hay không).
+- Ngủ / thức bằng phím nguồn, hình khi ngủ, tự ngủ, tự tắt nguồn; thức dậy hoặc bật máy lại thì về đúng màn hình trước khi ngủ.
+- Pin: hình cục pin ở góc phải dòng tiêu đề của mọi màn hình (màn hình chính, Thư viện, Quản lý file, Cài đặt, Chuyển file…) và ở dòng trạng thái khi đọc, có tia sét khi đang sạc; số phần trăm bật tắt được.
 - Cập nhật firmware từ thẻ nhớ, không cần máy tính.
 - Chống lưu ảnh: lật trang bằng sóng 36 pha, cứ N trang làm sạch một lần bằng sóng 48 pha.
 
@@ -118,7 +118,7 @@ python ..\tools\capture_log.py COM3 15 out.txt          # ghi log 15 giây
 python ..\tools\capture_log.py COM3 15 out.txt reset    # khởi động lại máy rồi ghi
 ```
 
-Trên Mac / Linux: `idf.py -p <cổng> monitor` (thoát bằng `Ctrl+]`). Máy chỉ gửi log khi chương trình đọc cổng bật DTR. Lúc khởi động, log in toàn bộ cài đặt (`m1: setting <khoá> = <giá trị>`) và cuốn đang mở (`m1: book: <đường dẫn>, page N, …`).
+Trên Mac / Linux: `idf.py -p <cổng> monitor` (thoát bằng `Ctrl+]`); các script trong `tools/` cũng chạy được, thay `COM3` bằng tên cổng (ví dụ `/dev/cu.usbmodem1101`). Máy chỉ gửi log khi chương trình đọc cổng bật DTR. Lúc khởi động, log in toàn bộ cài đặt (`m1: setting <khoá> = <giá trị>`) và cuốn đang mở (`m1: book: <đường dẫn>, page N, …`).
 
 ## 4. Quay về firmware gốc
 
@@ -178,7 +178,7 @@ Tất cả trong [firmware/main/](firmware/main/).
 |---|---|
 | Bảng cài đặt và lưu NVS | `settings[]`, `setting_text`, `settings_load`, `setting_set` |
 | Phông chữ từ thẻ | `fonts_scan`, `font_apply` |
-| Pin | `gauge_read`, `battery_read`, `battery_text` |
+| Pin | `gauge_read`, `battery_read`, `battery_icon`, `battery_draw`, `title_battery`, `battery_poll` |
 | Dấu trang, bộ đệm sách | `marks_load`, `mark_toggle`, `cache_clear_dir` |
 | Mở sách, vẽ trang, dòng trạng thái | `open_book`, `show_page`, `status_line` |
 | Khung chung của màn hình con | `plain_frame`, `list_frame`, `LIST_TOP`, `LIST_BOTTOM`, macro `S()` |
@@ -189,6 +189,7 @@ Tất cả trong [firmware/main/](firmware/main/).
 | Màn hình ngủ | `show_sleep` |
 | Quản lý file, menu khi đọc | `show_files`, `MENU_*`, `show_menu` |
 | Cài đặt và pop-up | `show_settings`, `show_popup` |
+| Màn hình trước khi ngủ | `screen_redraw`, `resume_save`, `resume_take` |
 | Phím, cảm ứng | `DOUBLE_TAP_MS`, `key_event_t`, `IN_TAP`… |
 | Các màn hình tự có vòng lặp riêng | `bookmarks_modal`, `goto_modal`, bàn phím (`KB_*`), `show_wifi_list`, `transfer_modal` |
 | Khởi động và vòng lặp chính | `app_main` |
@@ -229,7 +230,7 @@ Màn hình đang hiện được giữ trong biến `screen` (`SCR_READ`, `SCR_H
 
 ### Menu khi đọc
 
-Mục lục · Dấu trang · Đánh dấu / Bỏ dấu trang này · Thêm vào / Bỏ khỏi ưa thích · Đi tới… · Đèn · Làm sạch màn hình · Cài đặt · Xoá bộ đệm cuốn này · Màn hình chính.
+Mục lục · Dấu trang · Đánh dấu / Bỏ dấu trang này · Thêm vào / Bỏ khỏi ưa thích · Đi tới… · Đèn · Làm sạch màn hình · Cài đặt · Xoá bộ đệm cuốn này. Về màn hình chính bằng phím HOME (menu không có dòng riêng cho việc này).
 
 ### Chuyển file
 
@@ -249,7 +250,7 @@ Mục lục · Dấu trang · Đánh dấu / Bỏ dấu trang này · Thêm vào
 | Hệ thống | Ngôn ngữ · Đảo Vol+ / Vol− · Xoá bộ đệm sách · Cập nhật firmware từ thẻ nhớ · Thông tin máy |
 | Đọc sách | Cỡ chữ · Phông chữ đọc sách · Giãn dòng · Lề · Căn đều hai bên · Hiện ảnh trong sách · Hướng đọc sách (Dọc / Ngang / Ngang đảo chiều) |
 | Dòng trạng thái | Hiện dòng trạng thái · Số trang · Phần trăm đã đọc · Tên ở giữa (không / tên sách / tên chương) · Thanh tiến trình (không / cả cuốn / chương) · Pin |
-| Hiển thị | Cỡ chữ giao diện (Nhỏ / Vừa / Lớn) · Phông chữ giao diện · Làm sạch màn hình sau N trang · Độ sáng đèn · Độ ấm đèn |
+| Hiển thị | Cỡ chữ giao diện (Nhỏ / Vừa / Lớn) · Phông chữ giao diện · Làm sạch màn hình sau N trang · Độ sáng đèn · Độ ấm đèn · Hiện phần trăm pin |
 | Màn hình ngủ | Tự ngủ sau · Tắt nguồn sau khi ngủ · Thức dậy bằng (phím nguồn / phím bất kỳ) · Hình khi ngủ · Cách hiện ảnh (cắt kín / hiện cả ảnh) · Thứ tự ảnh (ngẫu nhiên / lần lượt) |
 
 Mục bật-tắt là nút gạt; mục nhiều lựa chọn có mũi tên và mở pop-up.
@@ -291,7 +292,7 @@ Bốn thư mục đầu được tạo tự động lúc bật máy nếu chưa 
 | otadata (ngăn nào khởi động) | 0xC10000 | 8 KB |
 | coredump | 0xFF0000 | 64 KB |
 
-Cài đặt nằm trong NVS, namespace `ro`. Khoá: `book`, `font`, `line`, `margin`, `justify`, `images`, `orient`, `status`, `st_page`, `st_pct`, `st_title`, `st_bar`, `st_batt`, `ui_size`, `ui_font`, `read_font`, `clean_every`, `bright`, `warm`, `sleep_after`, `sleep_off`, `sleep_wake`, `sleep_img`, `sleep_fit`, `sleep_order`, `sleep_idx`, `lang`, `swap_vol`.
+Cài đặt nằm trong NVS, namespace `ro`. Khoá: `book`, `font`, `line`, `margin`, `justify`, `images`, `orient`, `status`, `st_page`, `st_pct`, `st_title`, `st_bar`, `st_batt`, `ui_size`, `ui_font`, `read_font`, `clean_every`, `bright`, `warm`, `sleep_after`, `sleep_off`, `sleep_wake`, `sleep_img`, `sleep_fit`, `sleep_order`, `sleep_idx`, `lang`, `swap_vol`, `batt_pct`. Khoá `resume` (màn hình trước khi ngủ) chỉ tồn tại từ lúc máy tắt nguồn trong khi ngủ tới lần bật máy kế tiếp.
 
 ## 10. Sửa những thứ hay sửa
 
@@ -336,6 +337,7 @@ Mỗi phần là `lệnh:số giây chờ`; log được ghi nối vào file.
 | `m` | Mở menu khi đọc |
 | `S` | Mở Cài đặt |
 | `z` | Ngủ; `z` lần nữa = thức |
+| `Z` | Ghi màn hình đang hiện rồi khởi động lại, như khi máy tắt nguồn trong lúc ngủ |
 | `c` | Đổi số trang giữa hai lần làm sạch |
 | `s` | Liệt kê thẻ nhớ |
 | `0`–`9` | Chạm mục thứ mấy của màn hình đang hiện |
@@ -361,7 +363,9 @@ Thử xong nên đưa máy về đúng cuốn, trang và cài đặt ban đầu 
 ### Viết xong nhưng chưa ai thử trên máy thật
 
 - Trang web chuyển file trên trình duyệt thật; vào mạng Wi-Fi có mật khẩu (máy tính phát triển không có Wi-Fi).
-- USB ổ đĩa trên Mac; thoát chế độ USB bằng phím HOME.
+- Thoát chế độ USB bằng phím HOME (USB ổ đĩa trên Mac đã thử 2026-12-19).
+- Hình cục pin bản mới (cao bằng chữ số, có ở mọi dòng tiêu đề) trên màn hình thật; tia sét hiện lên khi cắm cáp ở màn hình ổ đĩa USB.
+- Bật máy lại bằng phím nguồn sau khi máy tắt nguồn thật trong lúc ngủ (đã thử bằng lệnh `Z`).
 - Chữ tiếng Anh có bị tràn dòng không.
 - Chạm và vuốt khi đọc ngang.
 - Thức dậy bằng Vol / AI; hình ngủ "lần lượt" với nhiều ảnh; tự tắt nguồn sau khi ngủ.

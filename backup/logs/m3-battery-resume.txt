@@ -1,0 +1,1252 @@
+
+===== new-boot.txt =====
+I (445) esp_image: segment 1: paddr=00271658 vaddr=2e000000 sizeESP-ROM:esp32s31-20251218
+Build:Dec 18 2025
+rst:0x17 (CHIP_USB_UART_RESET),boot:0x58 (SPI_FAST_FLASH_BOOT)
+Core0 Saved PC:0x2f009af6
+Core1 Saved PC:0x2f009af6
+SPI mode:DIO, clock div:1
+load:0x2f0740c0,len:0x1720
+load:0x2f06a2b0,len:0xc30
+load:0x2f06cfb0,len:0x337c
+entry 0x2f06a2ba
+I (205) boot: ESP-IDF v6.1.0 2nd stage bootloader
+I (206) boot: compile time Dec 18 2026 17:41:55
+I (206) boot: Multicore bootloader
+I (208) boot: chip revision: v0.0
+I (208) boot: efuse block revision: v0.5
+I (208) boot.esp32s31: SPI Speed      : 80MHz
+I (209) boot.esp32s31: SPI Mode       : DIO
+I (209) boot.esp32s31: SPI Flash Size : 16MB
+I (209) boot: Enabling RNG early entropy source...
+I (210) boot: Partition Table:
+I (210) boot: ## Label            Usage          Type ST Offset   Length
+I (210) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (211) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (211) boot:  2 ota_0            OTA app          00 10 00010000 00600000
+I (212) boot:  3 ota_1            OTA app          00 11 00610000 00600000
+I (213) boot:  4 otadata          OTA data         01 00 00c10000 00002000
+I (213) boot:  5 coredump         Unknown data     01 03 00ff0000 00010000
+I (215) boot: End of partition table
+I (217) esp_image: segment 0: paddr=00010020 vaddr=40130020 size=261630h (2496048) map
+I (623) esp_image: segment 1: paddr=00271658 vaddr=2e000000 size=00024h (    36) load
+I (625) esp_image: segment 2: paddr=00271684 vaddr=2f000000 size=0e994h ( 59796) load
+I (638) esp_image: segment 3: paddr=00280020 vaddr=40000020 size=129f78h (1220472) map
+I (838) esp_image: segment 4: paddr=003a9fa0 vaddr=2f00e994 size=07298h ( 29336) load
+I (845) esp_image: segment 5: paddr=003b1240 vaddr=2f015c80 size=07f10h ( 32528) load
+I (858) boot: Loaded app from partition at offset 0x10000
+I (859) boot: Disabling RNG early entropy source...
+I (862) oct_psram: vendor id    : 0x0d (AP)
+I (863) oct_psram: Latency      : 0x01 (Fixed)
+I (863) oct_psram: DriveStr.    : 0x00 (25 Ohm)
+I (863) oct_psram: dev id       : 0x03 (generation 4)
+I (864) oct_psram: density      : 0x05 (128 Mbit)
+I (864) oct_psram: good-die     : 0x06 (Pass)
+I (864) oct_psram: SRF          : 0x02 (Slow Refresh)
+I (865) oct_psram: BurstType    : 0x00 ( Wrap)
+I (865) oct_psram: BurstLen     : 0x03 (2048 Byte)
+I (865) oct_psram: BitMode      : 0x00 (X8 Mode)
+I (866) oct_psram: Readlatency  : 0x04 (14 cycles@Fixed)
+I (866) oct_psram: DriveStrength: 0x00 (1/1)
+I (866) MSPI Timing: Enter psram timing tuning
+I (1013) esp_psram: Found 16MB PSRAM device
+I (1013) esp_psram: Speed: 200MHz
+I (1014) oct_psram: psram CS IO is dedicated
+I (1014) cpu_start: Multicore app
+I (1344) esp_psram: SPI SRAM memory test OK
+I (1353) cpu_start: Pro cpu start user code
+I (1353) cpu_start: cpu freq: 320000000 Hz
+I (1353) app_init: Application information:
+I (1353) app_init: Project name:     ro_m4p
+I (1353) app_init: App version:      9df81d6
+I (1354) app_init: Compile time:     Dec 19 2026 00:15:08
+I (1354) app_init: ELF file SHA256:  4c1325a26...
+I (1354) app_init: ESP-IDF:          v6.1
+I (1354) efuse_init: Min chip rev:     v0.0
+I (1354) efuse_init: Max chip rev:     v0.99 
+I (1355) efuse_init: Chip rev:         v0.0
+I (1355) heap_init: Initializing. RAM available for dynamic allocation:
+I (1355) heap_init: At 2F02FD20 len 0004B290 (300 KiB): RAM
+I (1355) heap_init: At 2F07AFB0 len 000041C0 (16 KiB): RAM
+I (1356) heap_init: At 2E000024 len 00007FC4 (31 KiB): RTCRAM
+I (1356) esp_psram: Adding pool of 16384K of PSRAM memory to heap allocator
+I (1357) spi_flash: detected chip: generic
+I (1357) spi_flash: flash io: dio
+I (1358) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1358) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1359) oct_psram: psram CS IO is dedicated
+I (1359) esp_core_dump_flash: Init core dump to flash
+I (1360) esp_core_dump_flash: Found partition 'coredump' @ ff0000 65536 bytes
+I (1361) main_task: Started on CPU0
+I (1361) esp_psram: Reserving pool of 64K of internal memory for DMA/internal allocations
+I (1361) main_task: Calling app_main()
+I (1361) m1: RO-m4p M1 panel + touch test, reset reason 11
+I (1361) m1: PSRAM free 16381 KB, internal free 298 KB
+I (1361) m1: core dump: none stored
+I (1361) EpdPanel: EPDiy init E0470A14-AF 34Pin VCOM=1200 mV
+I (1361) epd_eink4p: boot: released EPD/SD/I2C/FL gpio holds
+W (1361) i2c.common: GPIO 0 is not usable, maybe conflict with others
+W (1361) i2c.common: GPIO 1 is not usable, maybe conflict with others
+I (1361) I2cBus: new master I2C1 ready SDA=0 SCL=1 100kHz synchronous
+I (1361) epd_eink4p: TCA/PCA9555 ACK at 0x20
+I (1371) epd_eink4p: TPS↔TCA: VCOM=P0 PWRUP=P1 WAKE=P2 PG=P7 | P5/P12/P14 out P16=RTC_IN | P0=0x7F
+I (1451) epd_eink4p: I2C scan SDA=0 SCL=1 (probe only):
+I (1451) epd_eink4p:   found 0x19
+I (1451) epd_eink4p:   found 0x20
+I (1451) epd_eink4p:   found 0x38
+I (1461) epd_eink4p:   found 0x51
+I (1461) epd_eink4p:   found 0x55
+I (1461) epd_eink4p:   found 0x6B
+I (1461) epdiy: using resolution 304x684 (LCD clocks x lines; panel FB is 1216x684, line_bytes=304)
+W (1461) epd_dram: LCD bounce×2=4864 B (2432×2) + dma_desc=32 B (align=64) INTERNAL|DMA
+I (1461) epdiy: S31 data D0..D7 via IOMUX LCD_DATA0..7 (GPIO8..15)
+I (1461) epdiy: CKV RMT src=80000000Hz div=8 → 10000000Hz
+I (1461) epdiy: PCLK gate clk_en=1 sel=2 clkm_div=1 clkcnt_n=1 equ=0 hp_en=1 hp_div=3
+I (1461) epdiy: pclk freq: 20000000 Hz (requested 20000000)
+I (1461) epdiy: line width: 16.9us, 338 cycles
+I (1461) epdiy: PROBE bounce=8 always_on=1 d0_toggle=0 | expect EOF≈135us | scope: D0=GPIO8 XCL=GPIO16 XLE=GPIO17 CKV=GPIO40
+I (1471) epdiy: LCD init done.
+I (1471) epd_eink4p: init ok 1216x684 bus=8 pclk=20MHz I2C SDA=0 SCL=1 ioexp=ok addr=0x20
+I (1471) epd: Space used for waveform LUT: 1K
+I (1471) EpdStack: epd_prep x2 stack=4096B in SPIRAM
+I (1471) EpdStack: epd_prep core=0 min_free=3760/4096B (91%) used_peak=336B reserve=820B OK
+I (1471) EpdStack: epd_prep core=1 min_free=3768/4096B (91%) used_peak=328B reserve=820B OK
+W (1471) epd_dram: hl FB in PSRAM: front+back+diff=1624 KB; dirty_cols INTERNAL=608 B
+I (1481) EpdPanel: EPDiy DRAM base: INTERNAL used=29352 B (28 KB) DMA-cap used=29352 B (28 KB) | free INTERNAL 298→270 KB
+I (1481) EpdPanel: path: rotation=LANDSCAPE waveform=MY_WAVEFORM modes=3 hl.front=0x5006b640 VE_pack=REV
+I (1531) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (1541) EpdPanel: ready native=1216x684 (UI logical 684x1216)
+I (3361) m1: vcom attempt 1: 10 bytes: AT ERROR  
+I (4481) m1: vcom: chip version reply: 15 bytes: AT+GVER=V1.00  
+I (4481) m1: vcom: 1600 mV (medium level, record not read)
+I (4491) m1: setting font = 48
+I (4491) m1: setting line = 13
+I (4491) m1: setting margin = 32
+I (4491) m1: setting justify = 1
+I (4491) m1: setting images = 1
+I (4491) m1: setting orient = 0
+I (4491) m1: setting status = 1
+I (4491) m1: setting st_page = 1
+I (4491) m1: setting st_pct = 1
+I (4491) m1: setting st_title = 2
+I (4491) m1: setting st_bar = 0
+I (4491) m1: setting st_batt = 1
+I (4491) m1: setting ui_size = 115
+I (4491) m1: setting clean_every = 10
+I (4491) m1: setting bright = 10
+I (4491) m1: setting warm = 50
+I (4491) m1: setting batt_pct = 1
+I (4491) m1: setting sleep_after = 10
+I (4491) m1: setting sleep_off = 30
+I (4491) m1: setting sleep_wake = 0
+I (4491) m1: setting sleep_img = 1
+I (4491) m1: setting sleep_fit = 0
+I (4491) m1: setting sleep_order = 0
+I (4491) m1: setting lang = 0
+I (4491) m1: setting swap_vol = 0
+I (4491) m1: nvs: ESP_OK, clean every 10 pages (0 = off), page waveform: 36 phases
+I (4801) epd_eink4p: TP RST pulse on TCA P12 (io=10)
+I (4801) m1: touch: ok chip=0x64 fw=0x04
+I (4801) m1: battery: 100 %, 52 mA
+I (4801) SD_HOST: src_freq_hz: 400000000
+I (4831) sd: mounted: asdfg, 20000 kHz, 14995 MB total, 14528 MB free
+I (4831) sd:   [dir] System Volume Information (0 bytes)
+I (4831) sd:   [dir] .Spotlight-V100 (0 bytes)
+I (4831) sd:   [dir] .crosspoint (0 bytes)
+I (4831) sd:   [dir] .ro-m4p (0 bytes)
+I (4831) sd:   [dir] .fonts (0 bytes)
+I (4841) sd:   [dir] .dpreader (0 bytes)
+I (4841) sd:   [dir] waiting_screen (0 bytes)
+I (4841) sd:   [dir] sleep (0 bytes)
+I (4841) sd:   [dir] dictionaries (0 bytes)
+I (4841) sd:   [dir] bookshelf (0 bytes)
+I (4841) sd:   [dir] .Trashes (0 bytes)
+I (4841) sd:   [dir] voices (0 bytes)
+I (4841) sd:   [dir] fonts (0 bytes)
+I (4841) sd:   [dir] .fseventsd (0 bytes)
+I (4841) sd:   [dir] books (0 bytes)
+I (4841) sd: /sd: 15 entries
+I (4881) m1: fonts on card: 1, interface 0, reading 0
+I (4901) reader: opened /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub: 1226684 bytes, page index loaded in 6 ms
+I (5011) m1: book: /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub, page 9, 2269 pages known (all), 1 contents entries
+I (5011) m1: keys: Vol+/PREV = previous page, Vol-/NEXT = next page, HOME = library / back, tap left / middle / right third = previous / contents / next, AI short = light, AI hold = change clean interval, hold POWER 3 s = off, hold Vol+ and Vol- 3 s = crash test
+I (5181) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (5201) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (5201) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (5211) epdiy: suspect clk val=c0000201 cnt_n=1 equ=0 idle=0 edge=0 div=1 a=0 b=0 sel=2 en=1
+I (5211) epdiy: suspect hp src=1 en=1 div=3 num=0 den=2
+I (5211) epdiy: suspect user val=01002000 cmd=0 cmd2=0 dummy=0 dmy=0 dout_en=1 dout_len=0 always=1 byte=0 bit=0
+I (5211) epdiy: suspect misc val=04000008 rgb=1 wire=0 bk=1 vfk=0 vbk=0 next=0 conv=0 conv8=0 rgb888=0
+I (5211) epdiy: suspect rgb hsw=9 hb=12 ha=304 ht=338 va=683 vt=685
+I (5211) epdiy: suspect dma bb=2432 desc_size=2432 desc_len=2432 line_bytes=304 dummy_bytes=0 bounce=8
+I (5811) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (5811) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (5821) epdiy: full diff: 26ms, draw: 607ms, buffer update: 9ms, total: 642ms
+I (5831) m1: refresh page clean GC16-48: phases=48 full resync poweron=44 ms draw=642 ms (13 ms/phase) err=0x0
+I (5831) m1: page 9 shown, clean, clean in 10
+
+===== t-sleep-settings.txt =====
+I (34351) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (34371) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (34371) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (34841) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (34851) m1: refresh settings: phases=36 full poweron=45 ms draw=489 ms (13 ms/phase) err=0x0
+I (34851) m1: settings shown: categories
+I (38411) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (38431) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (38431) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (38901) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (38911) m1: refresh settings: phases=36 full poweron=49 ms draw=489 ms (13 ms/phase) err=0x0
+I (38911) m1: settings shown: Hiển thị
+I (42371) m1: sleep: test command
+I (44551) image: cover.jpeg: JPEG 1110x1500 -> 1110x1500, decoded in 2132 ms
+I (45001) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (45021) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (45021) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (45641) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (45651) m1: refresh sleep image: phases=48 full poweron=43 ms draw=640 ms (13 ms/phase) err=0x0
+I (45651) m1: light off, brightness 10%, warmth 50%
+I (49501) m1: sleep: awake again
+I (49561) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (49581) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (49581) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (50201) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (50211) m1: refresh settings: phases=48 full resync poweron=46 ms draw=640 ms (13 ms/phase) err=0x0
+I (50211) m1: settings shown: Hiển thị
+I (54741) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (54761) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (54761) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (55231) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (55241) m1: refresh popup: phases=36 full poweron=44 ms draw=489 ms (13 ms/phase) err=0x0
+I (55241) m1: popup shown: Cỡ chữ giao diện
+I (58681) m1: sleep: test command
+I (60851) image: cover.jpeg: JPEG 1110x1500 -> 1110x1500, decoded in 2128 ms
+I (61301) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (61321) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (61321) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (61931) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (61931) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (61941) epdiy: full diff: 26ms, draw: 606ms, buffer update: 9ms, total: 641ms
+I (61951) m1: refresh sleep image: phases=48 full poweron=44 ms draw=641 ms (13 ms/phase) err=0x0
+I (61951) m1: light off, brightness 10%, warmth 50%
+I (65851) m1: sleep: awake again
+I (65911) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (65931) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (65931) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (66551) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (66561) m1: refresh settings: phases=48 full resync poweron=46 ms draw=640 ms (13 ms/phase) err=0x0
+I (66561) m1: settings shown: Hiển thị
+I (66681) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (66701) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (66701) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (67171) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (67181) m1: refresh popup: phases=36 full poweron=40 ms draw=489 ms (13 ms/phase) err=0x0
+I (67181) m1: popup shown: Cỡ chữ giao diện
+I (72001) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (72021) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (72021) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (72491) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (72501) m1: refresh settings: phases=36 full poweron=49 ms draw=489 ms (13 ms/phase) err=0x0
+I (72501) m1: settings shown: Hiển thị
+
+===== t-toggle.txt =====
+I (84981) m1: setting batt_pct = 0
+I (85041) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (85061) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (85061) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (85531) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (85541) m1: refresh settings: phases=36 full poweron=47 ms draw=489 ms (13 ms/phase) err=0x0
+I (85541) m1: settings shown: Hiển thị
+I (89091) m1: setting batt_pct = 1
+I (89151) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (89171) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (89171) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (89641) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (89651) m1: refresh settings: phases=36 full poweron=49 ms draw=489 ms (13 ms/phase) err=0x0
+I (89651) m1: settings shown: Hiển thị
+
+===== t-resume-settings.txt =====
+I (93191) m1: resume: saved screen 6: ESP_OK
+I (93191) sd: unmounted: ESP_OK
+ESP-ROM:esp32s31-20251218
+Build:Dec 18 2025
+rst:0xc (SW_CPU_RESET),boot:0x58 (SPI_FAST_FLASH_BOOT)
+Core0 Saved PC:0x2f000b34
+Core1 Saved PC:0x2f009af6
+SPI mode:DIO, clock div:1
+load:0x2f0740c0,len:0x1720
+load:0x2f06a2b0,len:0xc30
+load:0x2f06cfb0,len:0x337c
+entry 0x2f06a2ba
+I (27) boot: ESP-IDF v6.1.0 2nd stage bootloader
+I (27) boot: compile time Dec 18 2026 17:41:55
+I (27) boot: Multicore bootloader
+I (29) boot: chip revision: v0.0
+I (29) boot: efuse block revision: v0.5
+I (30) boot.esp32s31: SPI Speed      : 80MHz
+I (30) boot.esp32s31: SPI Mode       : DIO
+I (30) boot.esp32s31: SPI Flash Size : 16MB
+I (30) boot: Enabling RNG early entropy source...
+I (31) boot: Partition Table:
+I (31) boot: ## Label            Usage          Type ST Offset   Length
+I (31) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (32) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (32) boot:  2 ota_0            OTA app          00 10 00010000 00600000
+I (33) boot:  3 ota_1            OTA app          00 11 00610000 00600000
+I (34) boot:  4 otadata          OTA data         01 00 00c10000 00002000
+I (34) boot:  5 coredump         Unknown data     01 03 00ff0000 00010000
+I (36) boot: End of partition table
+I (38) esp_image: segment 0: paddr=00010020 vaddr=40130020 size=261630h (2496048) map
+I (371) esp_image: segment 1: paddr=00271658 vaddr=2e000000 size=00024h (    36) load
+I (373) esp_image: segment 2: paddr=00271684 vaddr=2f000000 size=0e994h ( 59796) load
+I (384) esp_image: segment 3: paddr=00280020 vaddr=40000020 size=129f78h (1220472) map
+I (548) esp_image: segment 4: paddr=003a9fa0 vaddr=2f00e994 size=07298h ( 29336) load
+I (554) esp_image: segment 5: paddr=003b1240 vaddr=2f015c80 size=07f10h ( 32528) load
+I (567) boot: Loaded app from partition at offset 0x10000
+I (567) boot: Disabling RNG early entropy source...
+I (571) oct_psram: vendor id    : 0x0d (AP)
+I (571) oct_psram: Latency      : 0x01 (Fixed)
+I (571) oct_psram: DriveStr.    : 0x00 (25 Ohm)
+I (572) oct_psram: dev id       : 0x03 (generation 4)
+I (572) oct_psram: density      : 0x05 (128 Mbit)
+I (572) oct_psram: good-die     : 0x06 (Pass)
+I (573) oct_psram: SRF          : 0x02 (Slow Refresh)
+I (573) oct_psram: BurstType    : 0x00 ( Wrap)
+I (573) oct_psram: BurstLen     : 0x03 (2048 Byte)
+I (574) oct_psram: BitMode      : 0x00 (X8 Mode)
+I (574) oct_psram: Readlatency  : 0x04 (14 cycles@Fixed)
+I (574) oct_psram: DriveStrength: 0x00 (1/1)
+I (575) MSPI Timing: Enter psram timing tuning
+I (722) esp_psram: Found 16MB PSRAM device
+I (722) esp_psram: Speed: 200MHz
+I (722) oct_psram: psram CS IO is dedicated
+I (723) cpu_start: Multicore app
+I (1053) esp_psram: SPI SRAM memory test OK
+I (1061) cpu_start: Pro cpu start user code
+I (1061) cpu_start: cpu freq: 320000000 Hz
+I (1062) app_init: Application information:
+I (1062) app_init: Project name:     ro_m4p
+I (1062) app_init: App version:      9df81d6
+I (1062) app_init: Compile time:     Dec 19 2026 00:15:08
+I (1062) app_init: ELF file SHA256:  4c1325a26...
+I (1063) app_init: ESP-IDF:          v6.1
+I (1063) efuse_init: Min chip rev:     v0.0
+I (1063) efuse_init: Max chip rev:     v0.99 
+I (1063) efuse_init: Chip rev:         v0.0
+I (1063) heap_init: Initializing. RAM available for dynamic allocation:
+I (1064) heap_init: At 2F02FD20 len 0004B290 (300 KiB): RAM
+I (1064) heap_init: At 2F07AFB0 len 000041C0 (16 KiB): RAM
+I (1064) heap_init: At 2E000024 len 00007FC4 (31 KiB): RTCRAM
+I (1065) esp_psram: Adding pool of 16384K of PSRAM memory to heap allocator
+I (1066) spi_flash: detected chip: generic
+I (1066) spi_flash: flash io: dio
+I (1066) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1067) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1067) oct_psram: psram CS IO is dedicated
+I (1068) esp_core_dump_flash: Init core dump to flash
+I (1068) esp_core_dump_flash: Found partition 'coredump' @ ff0000 65536 bytes
+I (1070) main_task: Started on CPU0
+I (1070) esp_psram: Reserving pool of 64K of internal memory for DMA/internal allocations
+I (1070) main_task: Calling app_main()
+I (1070) m1: RO-m4p M1 panel + touch test, reset reason 3
+I (1070) m1: PSRAM free 16381 KB, internal free 298 KB
+I (1070) m1: core dump: none stored
+I (1070) EpdPanel: EPDiy init E0470A14-AF 34Pin VCOM=1200 mV
+W (1070) epd_eink4p: boot: cleared retained GPIO interrupt mask=0x4
+I (1070) epd_eink4p: boot: released EPD/SD/I2C/FL gpio holds
+W (1070) i2c.common: GPIO 0 is not usable, maybe conflict with others
+W (1070) i2c.common: GPIO 1 is not usable, maybe conflict with others
+I (1070) I2cBus: new master I2C1 ready SDA=0 SCL=1 100kHz synchronous
+I (1070) epd_eink4p: TCA/PCA9555 ACK at 0x20
+I (1080) epd_eink4p: TPS↔TCA: VCOM=P0 PWRUP=P1 WAKE=P2 PG=P7 | P5/P12/P14 out P16=RTC_IN | P0=0x7F
+I (1160) epd_eink4p: I2C scan SDA=0 SCL=1 (probe only):
+I (1160) epd_eink4p:   found 0x19
+I (1160) epd_eink4p:   found 0x20
+I (1160) epd_eink4p:   found 0x38
+I (1170) epd_eink4p:   found 0x51
+I (1170) epd_eink4p:   found 0x55
+I (1170) epd_eink4p:   found 0x6B
+I (1170) epdiy: using resolution 304x684 (LCD clocks x lines; panel FB is 1216x684, line_bytes=304)
+W (1170) epd_dram: LCD bounce×2=4864 B (2432×2) + dma_desc=32 B (align=64) INTERNAL|DMA
+I (1170) epdiy: S31 data D0..D7 via IOMUX LCD_DATA0..7 (GPIO8..15)
+I (1170) epdiy: CKV RMT src=80000000Hz div=8 → 10000000Hz
+I (1170) epdiy: PCLK gate clk_en=1 sel=2 clkm_div=1 clkcnt_n=1 equ=0 hp_en=1 hp_div=3
+I (1170) epdiy: pclk freq: 20000000 Hz (requested 20000000)
+I (1170) epdiy: line width: 16.9us, 338 cycles
+I (1170) epdiy: PROBE bounce=8 always_on=1 d0_toggle=0 | expect EOF≈135us | scope: D0=GPIO8 XCL=GPIO16 XLE=GPIO17 CKV=GPIO40
+I (1180) epdiy: LCD init done.
+I (1180) epd_eink4p: init ok 1216x684 bus=8 pclk=20MHz I2C SDA=0 SCL=1 ioexp=ok addr=0x20
+I (1180) epd: Space used for waveform LUT: 1K
+I (1180) EpdStack: epd_prep x2 stack=4096B in SPIRAM
+I (1180) EpdStack: epd_prep core=0 min_free=3760/4096B (91%) used_peak=336B reserve=820B OK
+I (1180) EpdStack: epd_prep core=1 min_free=3768/4096B (91%) used_peak=328B reserve=820B OK
+W (1180) epd_dram: hl FB in PSRAM: front+back+diff=1624 KB; dirty_cols INTERNAL=608 B
+I (1190) EpdPanel: EPDiy DRAM base: INTERNAL used=29352 B (28 KB) DMA-cap used=29352 B (28 KB) | free INTERNAL 298→270 KB
+I (1190) EpdPanel: path: rotation=LANDSCAPE waveform=MY_WAVEFORM modes=3 hl.front=0x5006b640 VE_pack=REV
+I (1240) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (1250) EpdPanel: ready native=1216x684 (UI logical 684x1216)
+I (3070) m1: vcom attempt 1: 10 bytes: AT ERROR  
+I (4190) m1: vcom: chip version reply: 15 bytes: AT+GVER=V1.00  
+I (4190) m1: vcom: 1600 mV (medium level, record not read)
+I (4200) m1: setting font = 48
+I (4200) m1: setting line = 13
+I (4200) m1: setting margin = 32
+I (4200) m1: setting justify = 1
+I (4200) m1: setting images = 1
+I (4200) m1: setting orient = 0
+I (4200) m1: setting status = 1
+I (4200) m1: setting st_page = 1
+I (4200) m1: setting st_pct = 1
+I (4200) m1: setting st_title = 2
+I (4200) m1: setting st_bar = 0
+I (4200) m1: setting st_batt = 1
+I (4200) m1: setting ui_size = 115
+I (4200) m1: setting clean_every = 10
+I (4200) m1: setting bright = 10
+I (4200) m1: setting warm = 50
+I (4200) m1: setting batt_pct = 1
+I (4200) m1: setting sleep_after = 10
+I (4200) m1: setting sleep_off = 30
+I (4200) m1: setting sleep_wake = 0
+I (4200) m1: setting sleep_img = 1
+I (4200) m1: setting sleep_fit = 0
+I (4200) m1: setting sleep_order = 0
+I (4200) m1: setting lang = 0
+I (4200) m1: setting swap_vol = 0
+I (4200) m1: nvs: ESP_OK, clean every 10 pages (0 = off), page waveform: 36 phases
+I (4510) epd_eink4p: TP RST pulse on TCA P12 (io=10)
+I (4510) m1: touch: ok chip=0x64 fw=0x04
+I (4510) m1: battery: 100 %, 44 mA
+I (4510) SD_HOST: src_freq_hz: 400000000
+I (4540) sd: mounted: asdfg, 20000 kHz, 14995 MB total, 14528 MB free
+I (4540) sd:   [dir] System Volume Information (0 bytes)
+I (4540) sd:   [dir] .Spotlight-V100 (0 bytes)
+I (4540) sd:   [dir] .crosspoint (0 bytes)
+I (4540) sd:   [dir] .ro-m4p (0 bytes)
+I (4540) sd:   [dir] .fonts (0 bytes)
+I (4550) sd:   [dir] .dpreader (0 bytes)
+I (4550) sd:   [dir] waiting_screen (0 bytes)
+I (4550) sd:   [dir] sleep (0 bytes)
+I (4550) sd:   [dir] dictionaries (0 bytes)
+I (4550) sd:   [dir] bookshelf (0 bytes)
+I (4550) sd:   [dir] .Trashes (0 bytes)
+I (4550) sd:   [dir] voices (0 bytes)
+I (4550) sd:   [dir] fonts (0 bytes)
+I (4550) sd:   [dir] .fseventsd (0 bytes)
+I (4550) sd:   [dir] books (0 bytes)
+I (4550) sd: /sd: 15 entries
+I (4590) m1: fonts on card: 1, interface 0, reading 0
+I (4610) reader: opened /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub: 1226684 bytes, page index loaded in 6 ms
+I (4720) m1: book: /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub, page 9, 2269 pages known (all), 1 contents entries
+I (4720) m1: keys: Vol+/PREV = previous page, Vol-/NEXT = next page, HOME = library / back, tap left / middle / right third = previous / contents / next, AI short = light, AI hold = change clean interval, hold POWER 3 s = off, hold Vol+ and Vol- 3 s = crash test
+I (4730) m1: resume: back to screen 6
+I (4850) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (4870) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (4870) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (4880) epdiy: suspect clk val=c0000201 cnt_n=1 equ=0 idle=0 edge=0 div=1 a=0 b=0 sel=2 en=1
+I (4880) epdiy: suspect hp src=1 en=1 div=3 num=0 den=2
+I (4880) epdiy: suspect user val=01002000 cmd=0 cmd2=0 dummy=0 dmy=0 dout_en=1 dout_len=0 always=1 byte=0 bit=0
+I (4880) epdiy: suspect misc val=04000008 rgb=1 wire=0 bk=1 vfk=0 vbk=0 next=0 conv=0 conv8=0 rgb888=0
+I (4880) epdiy: suspect rgb hsw=9 hb=12 ha=304 ht=338 va=683 vt=685
+I (4880) epdiy: suspect dma bb=2432 desc_size=2432 desc_len=2432 line_bytes=304 dummy_bytes=0 bounce=8
+I (5480) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (5480) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (5490) epdiy: full diff: 26ms, draw: 607ms, buffer update: 9ms, total: 642ms
+I (5500) m1: refresh settings: phases=48 full resync poweron=50 ms draw=642 ms (13 ms/phase) err=0x0
+I (5500) m1: settings shown: Hiển thị
+
+===== t-after-resume.txt =====
+I (24400) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (24420) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (24420) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (24890) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (24900) m1: refresh settings: phases=36 full poweron=49 ms draw=489 ms (13 ms/phase) err=0x0
+I (24900) m1: settings shown: categories
+I (28520) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (28540) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (28540) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (29160) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (29170) m1: refresh page clean GC16-48: phases=48 full poweron=47 ms draw=640 ms (13 ms/phase) err=0x0
+I (29170) m1: page 9 shown, clean, clean in 10
+
+===== t-reboot-plain.txt =====
+ESP-ROM:esp32s31-20251218
+Build:Dec 18 2025
+rst:0x17 (CHIP_USB_UART_RESET),boot:0x58 (SPI_FAST_FLASH_BOOT)
+Core0 Saved PC:0x2f009af6
+Core1 Saved PC:0x2f009af6
+SPI mode:DIO, clock div:1
+load:0x2f0740c0,len:0x1720
+load:0x2f06a2b0,len:0xc30
+load:0x2f06cfb0,len:0x337c
+entry 0x2f06a2ba
+I (205) boot: ESP-IDF v6.1.0 2nd stage bootloader
+I (206) boot: compile time Dec 18 2026 17:41:55
+I (206) boot: Multicore bootloader
+I (208) boot: chip revision: v0.0
+I (208) boot: efuse block revision: v0.5
+I (208) boot.esp32s31: SPI Speed      : 80MHz
+I (209) boot.esp32s31: SPI Mode       : DIO
+I (209) boot.esp32s31: SPI Flash Size : 16MB
+I (209) boot: Enabling RNG early entropy source...
+I (210) boot: Partition Table:
+I (210) boot: ## Label            Usage          Type ST Offset   Length
+I (210) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (211) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (211) boot:  2 ota_0            OTA app          00 10 00010000 00600000
+I (212) boot:  3 ota_1            OTA app          00 11 00610000 00600000
+I (213) boot:  4 otadata          OTA data         01 00 00c10000 00002000
+I (213) boot:  5 coredump         Unknown data     01 03 00ff0000 00010000
+I (215) boot: End of partition table
+I (217) esp_image: segment 0: paddr=00010020 vaddr=40130020 size=261630h (2496048) map
+I (623) esp_image: segment 1: paddr=00271658 vaddr=2e000000 size=00024h (    36) load
+I (625) esp_image: segment 2: paddr=00271684 vaddr=2f000000 size=0e994h ( 59796) load
+I (638) esp_image: segment 3: paddr=00280020 vaddr=40000020 size=129f78h (1220472) map
+I (838) esp_image: segment 4: paddr=003a9fa0 vaddr=2f00e994 size=07298h ( 29336) load
+I (845) esp_image: segment 5: paddr=003b1240 vaddr=2f015c80 size=07f10h ( 32528) load
+I (858) boot: Loaded app from partition at offset 0x10000
+I (859) boot: Disabling RNG early entropy source...
+I (862) oct_psram: vendor id    : 0x0d (AP)
+I (863) oct_psram: Latency      : 0x01 (Fixed)
+I (863) oct_psram: DriveStr.    : 0x00 (25 Ohm)
+I (863) oct_psram: dev id       : 0x03 (generation 4)
+I (864) oct_psram: density      : 0x05 (128 Mbit)
+I (864) oct_psram: good-die     : 0x06 (Pass)
+I (864) oct_psram: SRF          : 0x02 (Slow Refresh)
+I (865) oct_psram: BurstType    : 0x00 ( Wrap)
+I (865) oct_psram: BurstLen     : 0x03 (2048 Byte)
+I (865) oct_psram: BitMode      : 0x00 (X8 Mode)
+I (866) oct_psram: Readlatency  : 0x04 (14 cycles@Fixed)
+I (866) oct_psram: DriveStrength: 0x00 (1/1)
+I (866) MSPI Timing: Enter psram timing tuning
+I (1013) esp_psram: Found 16MB PSRAM device
+I (1013) esp_psram: Speed: 200MHz
+I (1014) oct_psram: psram CS IO is dedicated
+I (1014) cpu_start: Multicore app
+I (1344) esp_psram: SPI SRAM memory test OK
+I (1353) cpu_start: Pro cpu start user code
+I (1353) cpu_start: cpu freq: 320000000 Hz
+I (1353) app_init: Application information:
+I (1353) app_init: Project name:     ro_m4p
+I (1354) app_init: App version:      9df81d6
+I (1354) app_init: Compile time:     Dec 19 2026 00:15:08
+I (1354) app_init: ELF file SHA256:  4c1325a26...
+I (1354) app_init: ESP-IDF:          v6.1
+I (1354) efuse_init: Min chip rev:     v0.0
+I (1355) efuse_init: Max chip rev:     v0.99 
+I (1355) efuse_init: Chip rev:         v0.0
+I (1355) heap_init: Initializing. RAM available for dynamic allocation:
+I (1355) heap_init: At 2F02FD20 len 0004B290 (300 KiB): RAM
+I (1356) heap_init: At 2F07AFB0 len 000041C0 (16 KiB): RAM
+I (1356) heap_init: At 2E000024 len 00007FC4 (31 KiB): RTCRAM
+I (1356) esp_psram: Adding pool of 16384K of PSRAM memory to heap allocator
+I (1357) spi_flash: detected chip: generic
+I (1358) spi_flash: flash io: dio
+I (1358) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1359) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1359) oct_psram: psram CS IO is dedicated
+I (1359) esp_core_dump_flash: Init core dump to flash
+I (1360) esp_core_dump_flash: Found partition 'coredump' @ ff0000 65536 bytes
+I (1361) main_task: Started on CPU0
+I (1361) esp_psram: Reserving pool of 64K of internal memory for DMA/internal allocations
+I (1361) main_task: Calling app_main()
+I (1361) m1: RO-m4p M1 panel + touch test, reset reason 11
+I (1361) m1: PSRAM free 16381 KB, internal free 298 KB
+I (1361) m1: core dump: none stored
+I (1361) EpdPanel: EPDiy init E0470A14-AF 34Pin VCOM=1200 mV
+I (1361) epd_eink4p: boot: released EPD/SD/I2C/FL gpio holds
+W (1361) i2c.common: GPIO 0 is not usable, maybe conflict with others
+W (1361) i2c.common: GPIO 1 is not usable, maybe conflict with others
+I (1361) I2cBus: new master I2C1 ready SDA=0 SCL=1 100kHz synchronous
+I (1361) epd_eink4p: TCA/PCA9555 ACK at 0x20
+I (1371) epd_eink4p: TPS↔TCA: VCOM=P0 PWRUP=P1 WAKE=P2 PG=P7 | P5/P12/P14 out P16=RTC_IN | P0=0x7F
+I (1451) epd_eink4p: I2C scan SDA=0 SCL=1 (probe only):
+I (1451) epd_eink4p:   found 0x19
+I (1451) epd_eink4p:   found 0x20
+I (1451) epd_eink4p:   found 0x38
+I (1461) epd_eink4p:   found 0x51
+I (1461) epd_eink4p:   found 0x55
+I (1461) epd_eink4p:   found 0x6B
+I (1461) epdiy: using resolution 304x684 (LCD clocks x lines; panel FB is 1216x684, line_bytes=304)
+W (1461) epd_dram: LCD bounce×2=4864 B (2432×2) + dma_desc=32 B (align=64) INTERNAL|DMA
+I (1461) epdiy: S31 data D0..D7 via IOMUX LCD_DATA0..7 (GPIO8..15)
+I (1461) epdiy: CKV RMT src=80000000Hz div=8 → 10000000Hz
+I (1461) epdiy: PCLK gate clk_en=1 sel=2 clkm_div=1 clkcnt_n=1 equ=0 hp_en=1 hp_div=3
+I (1461) epdiy: pclk freq: 20000000 Hz (requested 20000000)
+I (1461) epdiy: line width: 16.9us, 338 cycles
+I (1461) epdiy: PROBE bounce=8 always_on=1 d0_toggle=0 | expect EOF≈135us | scope: D0=GPIO8 XCL=GPIO16 XLE=GPIO17 CKV=GPIO40
+I (1471) epdiy: LCD init done.
+I (1471) epd_eink4p: init ok 1216x684 bus=8 pclk=20MHz I2C SDA=0 SCL=1 ioexp=ok addr=0x20
+I (1471) epd: Space used for waveform LUT: 1K
+I (1471) EpdStack: epd_prep x2 stack=4096B in SPIRAM
+I (1471) EpdStack: epd_prep core=0 min_free=3760/4096B (91%) used_peak=336B reserve=820B OK
+I (1471) EpdStack: epd_prep core=1 min_free=3768/4096B (91%) used_peak=328B reserve=820B OK
+W (1471) epd_dram: hl FB in PSRAM: front+back+diff=1624 KB; dirty_cols INTERNAL=608 B
+I (1481) EpdPanel: EPDiy DRAM base: INTERNAL used=29352 B (28 KB) DMA-cap used=29352 B (28 KB) | free INTERNAL 298→270 KB
+I (1481) EpdPanel: path: rotation=LANDSCAPE waveform=MY_WAVEFORM modes=3 hl.front=0x5006b640 VE_pack=REV
+I (1531) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (1541) EpdPanel: ready native=1216x684 (UI logical 684x1216)
+I (3361) m1: vcom attempt 1: 10 bytes: AT ERROR  
+I (4481) m1: vcom: chip version reply: 15 bytes: AT+GVER=V1.00  
+I (4481) m1: vcom: 1600 mV (medium level, record not read)
+I (4491) m1: setting font = 48
+I (4491) m1: setting line = 13
+I (4491) m1: setting margin = 32
+I (4491) m1: setting justify = 1
+I (4491) m1: setting images = 1
+I (4491) m1: setting orient = 0
+I (4491) m1: setting status = 1
+I (4491) m1: setting st_page = 1
+I (4491) m1: setting st_pct = 1
+I (4491) m1: setting st_title = 2
+I (4491) m1: setting st_bar = 0
+I (4491) m1: setting st_batt = 1
+I (4491) m1: setting ui_size = 115
+I (4491) m1: setting clean_every = 10
+I (4491) m1: setting bright = 10
+I (4491) m1: setting warm = 50
+I (4491) m1: setting batt_pct = 1
+I (4491) m1: setting sleep_after = 10
+I (4491) m1: setting sleep_off = 30
+I (4491) m1: setting sleep_wake = 0
+I (4491) m1: setting sleep_img = 1
+I (4491) m1: setting sleep_fit = 0
+I (4491) m1: setting sleep_order = 0
+I (4491) m1: setting lang = 0
+I (4491) m1: setting swap_vol = 0
+I (4491) m1: nvs: ESP_OK, clean every 10 pages (0 = off), page waveform: 36 phases
+I (4801) epd_eink4p: TP RST pulse on TCA P12 (io=10)
+I (4801) m1: touch: ok chip=0x64 fw=0x04
+I (4801) m1: battery: 100 %, 43 mA
+I (4801) SD_HOST: src_freq_hz: 400000000
+I (4831) sd: mounted: asdfg, 20000 kHz, 14995 MB total, 14528 MB free
+I (4831) sd:   [dir] System Volume Information (0 bytes)
+I (4831) sd:   [dir] .Spotlight-V100 (0 bytes)
+I (4831) sd:   [dir] .crosspoint (0 bytes)
+I (4831) sd:   [dir] .ro-m4p (0 bytes)
+I (4831) sd:   [dir] .fonts (0 bytes)
+I (4841) sd:   [dir] .dpreader (0 bytes)
+I (4841) sd:   [dir] waiting_screen (0 bytes)
+I (4841) sd:   [dir] sleep (0 bytes)
+I (4841) sd:   [dir] dictionaries (0 bytes)
+I (4841) sd:   [dir] bookshelf (0 bytes)
+I (4841) sd:   [dir] .Trashes (0 bytes)
+I (4841) sd:   [dir] voices (0 bytes)
+I (4841) sd:   [dir] fonts (0 bytes)
+I (4841) sd:   [dir] .fseventsd (0 bytes)
+I (4841) sd:   [dir] books (0 bytes)
+I (4841) sd: /sd: 15 entries
+I (4881) m1: fonts on card: 1, interface 0, reading 0
+I (4901) reader: opened /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub: 1226684 bytes, page index loaded in 6 ms
+I (5011) m1: book: /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub, page 9, 2269 pages known (all), 1 contents entries
+I (5011) m1: keys: Vol+/PREV = previous page, Vol-/NEXT = next page, HOME = library / back, tap left / middle / right third = previous / contents / next, AI short = light, AI hold = change clean interval, hold POWER 3 s = off, hold Vol+ and Vol- 3 s = crash test
+I (5181) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (5201) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (5201) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (5211) epdiy: suspect clk val=c0000201 cnt_n=1 equ=0 idle=0 edge=0 div=1 a=0 b=0 sel=2 en=1
+I (5211) epdiy: suspect hp src=1 en=1 div=3 num=0 den=2
+I (5211) epdiy: suspect user val=01002000 cmd=0 cmd2=0 dummy=0 dmy=0 dout_en=1 dout_len=0 always=1 byte=0 bit=0
+I (5211) epdiy: suspect misc val=04000008 rgb=1 wire=0 bk=1 vfk=0 vbk=0 next=0 conv=0 conv8=0 rgb888=0
+I (5211) epdiy: suspect rgb hsw=9 hb=12 ha=304 ht=338 va=683 vt=685
+I (5211) epdiy: suspect dma bb=2432 desc_size=2432 desc_len=2432 line_bytes=304 dummy_bytes=0 bounce=8
+I (5811) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (5811) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (5821) epdiy: full diff: 26ms, draw: 607ms, buffer update: 9ms, total: 642ms
+I (5831) m1: refresh page clean GC16-48: phases=48 full resync poweron=43 ms draw=642 ms (13 ms/phase) err=0x0
+I (5831) m1: page 9 shown, clean, clean in 10
+
+===== t-wake-screens.txt =====
+I (23921) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (23941) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (23941) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (24561) epdiy: full diff: 26ms, draw: 606ms, buffer update: 8ms, total: 640ms
+I (24571) m1: refresh home: phases=48 full poweron=43 ms draw=640 ms (13 ms/phase) err=0x0
+I (24571) m1: home: 5 recent books
+I (28471) m1: sleep: test command
+I (30641) image: cover.jpeg: JPEG 1110x1500 -> 1110x1500, decoded in 2126 ms
+I (31101) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (31121) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (31121) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (31741) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (31751) m1: refresh sleep image: phases=48 full poweron=48 ms draw=640 ms (13 ms/phase) err=0x0
+I (31751) m1: light off, brightness 10%, warmth 50%
+I (35651) m1: sleep: awake again
+I (36111) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (36131) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (36131) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (36751) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (36761) m1: refresh home: phases=48 full resync poweron=45 ms draw=640 ms (13 ms/phase) err=0x0
+I (36761) m1: home: 5 recent books
+I (41161) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (41181) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (41181) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (41651) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (41661) m1: refresh library: phases=36 full poweron=50 ms draw=489 ms (13 ms/phase) err=0x0
+I (41661) m1: library: page 1, 58 books
+I (46221) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (46241) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (46241) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (46711) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (46721) m1: refresh library: phases=36 full poweron=44 ms draw=489 ms (13 ms/phase) err=0x0
+I (46721) m1: library: page 2, 58 books
+I (49901) m1: sleep: test command
+I (52071) image: cover.jpeg: JPEG 1110x1500 -> 1110x1500, decoded in 2125 ms
+I (52531) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (52551) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (52551) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (53171) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (53181) m1: refresh sleep image: phases=48 full poweron=49 ms draw=640 ms (13 ms/phase) err=0x0
+I (53181) m1: light off, brightness 10%, warmth 50%
+I (57031) m1: sleep: awake again
+I (57391) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (57411) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (57411) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (58031) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (58041) m1: refresh library: phases=48 full resync poweron=42 ms draw=640 ms (13 ms/phase) err=0x0
+I (58041) m1: library: page 2, 58 books
+I (62541) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (62561) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (62561) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (63171) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (63171) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (63181) epdiy: full diff: 26ms, draw: 606ms, buffer update: 9ms, total: 641ms
+I (63191) m1: refresh home: phases=48 full poweron=46 ms draw=641 ms (13 ms/phase) err=0x0
+I (63191) m1: home: 5 recent books
+I (67271) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (67291) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (67291) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (67761) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (67771) m1: refresh files: phases=36 full poweron=41 ms draw=489 ms (13 ms/phase) err=0x0
+I (67771) m1: files: /sd, page 1, 7 entries
+I (72411) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (72431) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (72431) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (72901) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (72911) m1: refresh files: phases=36 full poweron=42 ms draw=489 ms (13 ms/phase) err=0x0
+I (72911) m1: files: /sd/books, page 1, 58 entries
+I (76451) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (76471) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (76471) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (76941) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (76951) m1: refresh files: phases=36 full poweron=44 ms draw=489 ms (13 ms/phase) err=0x0
+I (76951) m1: files: /sd/books, page 2, 58 entries
+I (80471) m1: sleep: test command
+I (82651) image: cover.jpeg: JPEG 1110x1500 -> 1110x1500, decoded in 2129 ms
+I (83101) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (83121) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (83121) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (83741) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (83751) m1: refresh sleep image: phases=48 full poweron=45 ms draw=640 ms (13 ms/phase) err=0x0
+I (83751) m1: light off, brightness 10%, warmth 50%
+I (87601) m1: sleep: awake again
+I (87671) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (87691) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (87691) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (88311) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (88321) m1: refresh files: phases=48 full resync poweron=49 ms draw=640 ms (13 ms/phase) err=0x0
+I (88321) m1: files: /sd/books, page 2, 58 entries
+I (93141) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (93161) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (93161) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (93781) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (93791) m1: refresh home: phases=48 full poweron=44 ms draw=640 ms (13 ms/phase) err=0x0
+I (93791) m1: home: 5 recent books
+I (97861) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (97881) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (97881) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (98501) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (98511) m1: refresh page clean GC16-48: phases=48 full poweron=44 ms draw=640 ms (13 ms/phase) err=0x0
+I (98511) m1: page 9 shown, clean, clean in 10
+I (103011) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (103031) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (103031) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (103501) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (103511) m1: refresh menu: phases=36 full poweron=49 ms draw=489 ms (13 ms/phase) err=0x0
+I (103511) m1: menu shown
+I (106951) m1: sleep: test command
+I (109121) image: cover.jpeg: JPEG 1110x1500 -> 1110x1500, decoded in 2127 ms
+I (109581) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (109601) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (109601) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (110221) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (110231) m1: refresh sleep image: phases=48 full poweron=48 ms draw=640 ms (13 ms/phase) err=0x0
+I (110231) m1: light off, brightness 10%, warmth 50%
+I (114081) m1: sleep: awake again
+I (114171) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (114191) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (114191) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (114811) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (114821) m1: refresh menu: phases=48 full resync poweron=47 ms draw=640 ms (13 ms/phase) err=0x0
+I (114821) m1: menu shown
+I (119231) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (119251) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (119251) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (119721) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (119731) m1: refresh contents: phases=36 full poweron=43 ms draw=489 ms (13 ms/phase) err=0x0
+I (119731) m1: contents: page 1, 1 entries, current 0
+I (123271) m1: sleep: test command
+I (125441) image: cover.jpeg: JPEG 1110x1500 -> 1110x1500, decoded in 2126 ms
+I (125901) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (125921) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (125921) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (126531) EpdStack: epd_prep core=0 min_free=3536/4096B (86%) used_peak=560B reserve=820B OK
+I (126531) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (126541) epdiy: full diff: 26ms, draw: 606ms, buffer update: 9ms, total: 641ms
+I (126551) m1: refresh sleep image: phases=48 full poweron=48 ms draw=641 ms (13 ms/phase) err=0x0
+I (126551) m1: light off, brightness 10%, warmth 50%
+I (130401) m1: sleep: awake again
+I (130451) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (130471) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (130471) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (131091) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (131101) m1: refresh contents: phases=48 full resync poweron=43 ms draw=640 ms (13 ms/phase) err=0x0
+I (131101) m1: contents: page 1, 1 entries, current 0
+I (135591) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (135611) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (135611) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (136081) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (136091) m1: refresh page turn GC16-36: phases=36 full poweron=44 ms draw=489 ms (13 ms/phase) err=0x0
+I (136091) m1: page 9 shown, turn, clean in 9
+
+===== t-z-lib.txt =====
+I (150091) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (150111) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (150111) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (150731) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (150741) m1: refresh home: phases=48 full poweron=47 ms draw=640 ms (13 ms/phase) err=0x0
+I (150741) m1: home: 5 recent books
+I (155091) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (155111) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (155111) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (155581) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (155591) m1: refresh library: phases=36 full poweron=41 ms draw=489 ms (13 ms/phase) err=0x0
+I (155591) m1: library: page 1, 58 books
+I (160201) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (160221) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (160221) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (160691) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (160701) m1: refresh library: phases=36 full poweron=49 ms draw=489 ms (13 ms/phase) err=0x0
+I (160701) m1: library: page 2, 58 books
+I (163961) m1: resume: saved screen 2: ESP_OK
+I (163961) sd: unmounted: ESP_OK
+ESP-ROM:esp32s31-20251218
+Build:Dec 18 2025
+rst:0xc (SW_CPU_RESET),boot:0x58 (SPI_FAST_FLASH_BOOT)
+Core0 Saved PC:0x2f000b34
+Core1 Saved PC:0x2f009af6
+SPI mode:DIO, clock div:1
+load:0x2f0740c0,len:0x1720
+load:0x2f06a2b0,len:0xc30
+load:0x2f06cfb0,len:0x337c
+entry 0x2f06a2ba
+I (27) boot: ESP-IDF v6.1.0 2nd stage bootloader
+I (27) boot: compile time Dec 18 2026 17:41:55
+I (27) boot: Multicore bootloader
+I (29) boot: chip revision: v0.0
+I (29) boot: efuse block revision: v0.5
+I (30) boot.esp32s31: SPI Speed      : 80MHz
+I (30) boot.esp32s31: SPI Mode       : DIO
+I (30) boot.esp32s31: SPI Flash Size : 16MB
+I (30) boot: Enabling RNG early entropy source...
+I (31) boot: Partition Table:
+I (31) boot: ## Label            Usage          Type ST Offset   Length
+I (31) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (32) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (32) boot:  2 ota_0            OTA app          00 10 00010000 00600000
+I (33) boot:  3 ota_1            OTA app          00 11 00610000 00600000
+I (34) boot:  4 otadata          OTA data         01 00 00c10000 00002000
+I (34) boot:  5 coredump         Unknown data     01 03 00ff0000 00010000
+I (36) boot: End of partition table
+I (38) esp_image: segment 0: paddr=00010020 vaddr=40130020 size=261630h (2496048) map
+I (371) esp_image: segment 1: paddr=00271658 vaddr=2e000000 size=00024h (    36) load
+I (373) esp_image: segment 2: paddr=00271684 vaddr=2f000000 size=0e994h ( 59796) load
+I (384) esp_image: segment 3: paddr=00280020 vaddr=40000020 size=129f78h (1220472) map
+I (548) esp_image: segment 4: paddr=003a9fa0 vaddr=2f00e994 size=07298h ( 29336) load
+I (554) esp_image: segment 5: paddr=003b1240 vaddr=2f015c80 size=07f10h ( 32528) load
+I (567) boot: Loaded app from partition at offset 0x10000
+I (567) boot: Disabling RNG early entropy source...
+I (571) oct_psram: vendor id    : 0x0d (AP)
+I (571) oct_psram: Latency      : 0x01 (Fixed)
+I (571) oct_psram: DriveStr.    : 0x00 (25 Ohm)
+I (572) oct_psram: dev id       : 0x03 (generation 4)
+I (572) oct_psram: density      : 0x05 (128 Mbit)
+I (572) oct_psram: good-die     : 0x06 (Pass)
+I (573) oct_psram: SRF          : 0x02 (Slow Refresh)
+I (573) oct_psram: BurstType    : 0x00 ( Wrap)
+I (573) oct_psram: BurstLen     : 0x03 (2048 Byte)
+I (574) oct_psram: BitMode      : 0x00 (X8 Mode)
+I (574) oct_psram: Readlatency  : 0x04 (14 cycles@Fixed)
+I (574) oct_psram: DriveStrength: 0x00 (1/1)
+I (575) MSPI Timing: Enter psram timing tuning
+I (722) esp_psram: Found 16MB PSRAM device
+I (722) esp_psram: Speed: 200MHz
+I (722) oct_psram: psram CS IO is dedicated
+I (723) cpu_start: Multicore app
+I (1053) esp_psram: SPI SRAM memory test OK
+I (1061) cpu_start: Pro cpu start user code
+I (1061) cpu_start: cpu freq: 320000000 Hz
+I (1062) app_init: Application information:
+I (1062) app_init: Project name:     ro_m4p
+I (1062) app_init: App version:      9df81d6
+I (1062) app_init: Compile time:     Dec 19 2026 00:15:08
+I (1062) app_init: ELF file SHA256:  4c1325a26...
+I (1063) app_init: ESP-IDF:          v6.1
+I (1063) efuse_init: Min chip rev:     v0.0
+I (1063) efuse_init: Max chip rev:     v0.99 
+I (1063) efuse_init: Chip rev:         v0.0
+I (1063) heap_init: Initializing. RAM available for dynamic allocation:
+I (1064) heap_init: At 2F02FD20 len 0004B290 (300 KiB): RAM
+I (1064) heap_init: At 2F07AFB0 len 000041C0 (16 KiB): RAM
+I (1064) heap_init: At 2E000024 len 00007FC4 (31 KiB): RTCRAM
+I (1065) esp_psram: Adding pool of 16384K of PSRAM memory to heap allocator
+I (1066) spi_flash: detected chip: generic
+I (1066) spi_flash: flash io: dio
+I (1066) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1067) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1067) oct_psram: psram CS IO is dedicated
+I (1068) esp_core_dump_flash: Init core dump to flash
+I (1068) esp_core_dump_flash: Found partition 'coredump' @ ff0000 65536 bytes
+I (1069) main_task: Started on CPU0
+I (1069) esp_psram: Reserving pool of 64K of internal memory for DMA/internal allocations
+I (1069) main_task: Calling app_main()
+I (1069) m1: RO-m4p M1 panel + touch test, reset reason 3
+I (1069) m1: PSRAM free 16381 KB, internal free 298 KB
+I (1069) m1: core dump: none stored
+I (1069) EpdPanel: EPDiy init E0470A14-AF 34Pin VCOM=1200 mV
+W (1069) epd_eink4p: boot: cleared retained GPIO interrupt mask=0x4
+I (1069) epd_eink4p: boot: released EPD/SD/I2C/FL gpio holds
+W (1069) i2c.common: GPIO 0 is not usable, maybe conflict with others
+W (1069) i2c.common: GPIO 1 is not usable, maybe conflict with others
+I (1069) I2cBus: new master I2C1 ready SDA=0 SCL=1 100kHz synchronous
+I (1069) epd_eink4p: TCA/PCA9555 ACK at 0x20
+I (1079) epd_eink4p: TPS↔TCA: VCOM=P0 PWRUP=P1 WAKE=P2 PG=P7 | P5/P12/P14 out P16=RTC_IN | P0=0x7F
+I (1159) epd_eink4p: I2C scan SDA=0 SCL=1 (probe only):
+I (1159) epd_eink4p:   found 0x19
+I (1159) epd_eink4p:   found 0x20
+I (1159) epd_eink4p:   found 0x38
+I (1169) epd_eink4p:   found 0x51
+I (1169) epd_eink4p:   found 0x55
+I (1169) epd_eink4p:   found 0x6B
+I (1169) epdiy: using resolution 304x684 (LCD clocks x lines; panel FB is 1216x684, line_bytes=304)
+W (1169) epd_dram: LCD bounce×2=4864 B (2432×2) + dma_desc=32 B (align=64) INTERNAL|DMA
+I (1169) epdiy: S31 data D0..D7 via IOMUX LCD_DATA0..7 (GPIO8..15)
+I (1169) epdiy: CKV RMT src=80000000Hz div=8 → 10000000Hz
+I (1169) epdiy: PCLK gate clk_en=1 sel=2 clkm_div=1 clkcnt_n=1 equ=0 hp_en=1 hp_div=3
+I (1169) epdiy: pclk freq: 20000000 Hz (requested 20000000)
+I (1169) epdiy: line width: 16.9us, 338 cycles
+I (1169) epdiy: PROBE bounce=8 always_on=1 d0_toggle=0 | expect EOF≈135us | scope: D0=GPIO8 XCL=GPIO16 XLE=GPIO17 CKV=GPIO40
+I (1179) epdiy: LCD init done.
+I (1179) epd_eink4p: init ok 1216x684 bus=8 pclk=20MHz I2C SDA=0 SCL=1 ioexp=ok addr=0x20
+I (1179) epd: Space used for waveform LUT: 1K
+I (1179) EpdStack: epd_prep x2 stack=4096B in SPIRAM
+I (1179) EpdStack: epd_prep core=0 min_free=3760/4096B (91%) used_peak=336B reserve=820B OK
+I (1179) EpdStack: epd_prep core=1 min_free=3768/4096B (91%) used_peak=328B reserve=820B OK
+W (1179) epd_dram: hl FB in PSRAM: front+back+diff=1624 KB; dirty_cols INTERNAL=608 B
+I (1189) EpdPanel: EPDiy DRAM base: INTERNAL used=29352 B (28 KB) DMA-cap used=29352 B (28 KB) | free INTERNAL 298→270 KB
+I (1189) EpdPanel: path: rotation=LANDSCAPE waveform=MY_WAVEFORM modes=3 hl.front=0x5006b640 VE_pack=REV
+I (1239) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (1249) EpdPanel: ready native=1216x684 (UI logical 684x1216)
+I (3069) m1: vcom attempt 1: 10 bytes: AT ERROR  
+I (4189) m1: vcom: chip version reply: 15 bytes: AT+GVER=V1.00  
+I (4189) m1: vcom: 1600 mV (medium level, record not read)
+I (4199) m1: setting font = 48
+I (4199) m1: setting line = 13
+I (4199) m1: setting margin = 32
+I (4199) m1: setting justify = 1
+I (4199) m1: setting images = 1
+I (4199) m1: setting orient = 0
+I (4199) m1: setting status = 1
+I (4199) m1: setting st_page = 1
+I (4199) m1: setting st_pct = 1
+I (4199) m1: setting st_title = 2
+I (4199) m1: setting st_bar = 0
+I (4199) m1: setting st_batt = 1
+I (4199) m1: setting ui_size = 115
+I (4199) m1: setting clean_every = 10
+I (4199) m1: setting bright = 10
+I (4199) m1: setting warm = 50
+I (4199) m1: setting batt_pct = 1
+I (4199) m1: setting sleep_after = 10
+I (4199) m1: setting sleep_off = 30
+I (4199) m1: setting sleep_wake = 0
+I (4199) m1: setting sleep_img = 1
+I (4199) m1: setting sleep_fit = 0
+I (4199) m1: setting sleep_order = 0
+I (4199) m1: setting lang = 0
+I (4199) m1: setting swap_vol = 0
+I (4199) m1: nvs: ESP_OK, clean every 10 pages (0 = off), page waveform: 36 phases
+I (4509) epd_eink4p: TP RST pulse on TCA P12 (io=10)
+I (4509) m1: touch: ok chip=0x64 fw=0x04
+I (4509) m1: battery: 100 %, 39 mA
+I (4509) SD_HOST: src_freq_hz: 400000000
+I (4539) sd: mounted: asdfg, 20000 kHz, 14995 MB total, 14528 MB free
+I (4539) sd:   [dir] System Volume Information (0 bytes)
+I (4539) sd:   [dir] .Spotlight-V100 (0 bytes)
+I (4539) sd:   [dir] .crosspoint (0 bytes)
+I (4539) sd:   [dir] .ro-m4p (0 bytes)
+I (4539) sd:   [dir] .fonts (0 bytes)
+I (4549) sd:   [dir] .dpreader (0 bytes)
+I (4549) sd:   [dir] waiting_screen (0 bytes)
+I (4549) sd:   [dir] sleep (0 bytes)
+I (4549) sd:   [dir] dictionaries (0 bytes)
+I (4549) sd:   [dir] bookshelf (0 bytes)
+I (4549) sd:   [dir] .Trashes (0 bytes)
+I (4549) sd:   [dir] voices (0 bytes)
+I (4549) sd:   [dir] fonts (0 bytes)
+I (4549) sd:   [dir] .fseventsd (0 bytes)
+I (4549) sd:   [dir] books (0 bytes)
+I (4549) sd: /sd: 15 entries
+I (4589) m1: fonts on card: 1, interface 0, reading 0
+I (4609) reader: opened /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub: 1226684 bytes, page index loaded in 6 ms
+I (4719) m1: book: /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub, page 9, 2269 pages known (all), 1 contents entries
+I (4719) m1: keys: Vol+/PREV = previous page, Vol-/NEXT = next page, HOME = library / back, tap left / middle / right third = previous / contents / next, AI short = light, AI hold = change clean interval, hold POWER 3 s = off, hold Vol+ and Vol- 3 s = crash test
+I (4749) m1: resume: back to screen 2
+I (5219) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (5239) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (5239) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (5249) epdiy: suspect clk val=c0000201 cnt_n=1 equ=0 idle=0 edge=0 div=1 a=0 b=0 sel=2 en=1
+I (5249) epdiy: suspect hp src=1 en=1 div=3 num=0 den=2
+I (5249) epdiy: suspect user val=01002000 cmd=0 cmd2=0 dummy=0 dmy=0 dout_en=1 dout_len=0 always=1 byte=0 bit=0
+I (5249) epdiy: suspect misc val=04000008 rgb=1 wire=0 bk=1 vfk=0 vbk=0 next=0 conv=0 conv8=0 rgb888=0
+I (5249) epdiy: suspect rgb hsw=9 hb=12 ha=304 ht=338 va=683 vt=685
+I (5249) epdiy: suspect dma bb=2432 desc_size=2432 desc_len=2432 line_bytes=304 dummy_bytes=0 bounce=8
+I (5849) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (5849) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (5859) epdiy: full diff: 26ms, draw: 607ms, buffer update: 9ms, total: 642ms
+I (5869) m1: refresh library: phases=48 full resync poweron=50 ms draw=642 ms (13 ms/phase) err=0x0
+I (5869) m1: library: page 2, 58 books
+
+===== t-z-files.txt =====
+I (14649) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (14669) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (14669) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (15289) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (15299) m1: refresh home: phases=48 full poweron=43 ms draw=640 ms (13 ms/phase) err=0x0
+I (15299) m1: home: 5 recent books
+I (19359) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (19379) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (19379) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (19849) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (19859) m1: refresh files: phases=36 full poweron=46 ms draw=489 ms (13 ms/phase) err=0x0
+I (19859) m1: files: /sd/books, page 1, 58 entries
+I (20939) m1: battery: 100 %, 0 mA
+I (24399) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (24419) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (24419) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (24889) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (24899) m1: refresh files: phases=36 full poweron=43 ms draw=489 ms (13 ms/phase) err=0x0
+I (24899) m1: files: /sd/books, page 2, 58 entries
+I (28399) m1: resume: saved screen 3: ESP_OK
+I (28399) sd: unmounted: ESP_OK
+ESP-ROM:esp32s31-20251218
+Build:Dec 18 2025
+rst:0xc (SW_CPU_RESET),boot:0x58 (SPI_FAST_FLASH_BOOT)
+Core0 Saved PC:0x2f000b34
+Core1 Saved PC:0x2f009af6
+SPI mode:DIO, clock div:1
+load:0x2f0740c0,len:0x1720
+load:0x2f06a2b0,len:0xc30
+load:0x2f06cfb0,len:0x337c
+entry 0x2f06a2ba
+I (27) boot: ESP-IDF v6.1.0 2nd stage bootloader
+I (27) boot: compile time Dec 18 2026 17:41:55
+I (27) boot: Multicore bootloader
+I (29) boot: chip revision: v0.0
+I (29) boot: efuse block revision: v0.5
+I (30) boot.esp32s31: SPI Speed      : 80MHz
+I (30) boot.esp32s31: SPI Mode       : DIO
+I (30) boot.esp32s31: SPI Flash Size : 16MB
+I (30) boot: Enabling RNG early entropy source...
+I (31) boot: Partition Table:
+I (31) boot: ## Label            Usage          Type ST Offset   Length
+I (31) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (32) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (33) boot:  2 ota_0            OTA app          00 10 00010000 00600000
+I (33) boot:  3 ota_1            OTA app          00 11 00610000 00600000
+I (34) boot:  4 otadata          OTA data         01 00 00c10000 00002000
+I (34) boot:  5 coredump         Unknown data     01 03 00ff0000 00010000
+I (36) boot: End of partition table
+I (38) esp_image: segment 0: paddr=00010020 vaddr=40130020 size=261630h (2496048) map
+I (371) esp_image: segment 1: paddr=00271658 vaddr=2e000000 size=00024h (    36) load
+I (373) esp_image: segment 2: paddr=00271684 vaddr=2f000000 size=0e994h ( 59796) load
+I (384) esp_image: segment 3: paddr=00280020 vaddr=40000020 size=129f78h (1220472) map
+I (548) esp_image: segment 4: paddr=003a9fa0 vaddr=2f00e994 size=07298h ( 29336) load
+I (554) esp_image: segment 5: paddr=003b1240 vaddr=2f015c80 size=07f10h ( 32528) load
+I (567) boot: Loaded app from partition at offset 0x10000
+I (567) boot: Disabling RNG early entropy source...
+I (571) oct_psram: vendor id    : 0x0d (AP)
+I (571) oct_psram: Latency      : 0x01 (Fixed)
+I (572) oct_psram: DriveStr.    : 0x00 (25 Ohm)
+I (572) oct_psram: dev id       : 0x03 (generation 4)
+I (572) oct_psram: density      : 0x05 (128 Mbit)
+I (573) oct_psram: good-die     : 0x06 (Pass)
+I (573) oct_psram: SRF          : 0x02 (Slow Refresh)
+I (573) oct_psram: BurstType    : 0x00 ( Wrap)
+I (574) oct_psram: BurstLen     : 0x03 (2048 Byte)
+I (574) oct_psram: BitMode      : 0x00 (X8 Mode)
+I (574) oct_psram: Readlatency  : 0x04 (14 cycles@Fixed)
+I (575) oct_psram: DriveStrength: 0x00 (1/1)
+I (575) MSPI Timing: Enter psram timing tuning
+I (722) esp_psram: Found 16MB PSRAM device
+I (722) esp_psram: Speed: 200MHz
+I (723) oct_psram: psram CS IO is dedicated
+I (723) cpu_start: Multicore app
+I (1053) esp_psram: SPI SRAM memory test OK
+I (1062) cpu_start: Pro cpu start user code
+I (1062) cpu_start: cpu freq: 320000000 Hz
+I (1062) app_init: Application information:
+I (1062) app_init: Project name:     ro_m4p
+I (1062) app_init: App version:      9df81d6
+I (1063) app_init: Compile time:     Dec 19 2026 00:15:08
+I (1063) app_init: ELF file SHA256:  4c1325a26...
+I (1063) app_init: ESP-IDF:          v6.1
+I (1063) efuse_init: Min chip rev:     v0.0
+I (1063) efuse_init: Max chip rev:     v0.99 
+I (1064) efuse_init: Chip rev:         v0.0
+I (1064) heap_init: Initializing. RAM available for dynamic allocation:
+I (1064) heap_init: At 2F02FD20 len 0004B290 (300 KiB): RAM
+I (1064) heap_init: At 2F07AFB0 len 000041C0 (16 KiB): RAM
+I (1065) heap_init: At 2E000024 len 00007FC4 (31 KiB): RTCRAM
+I (1065) esp_psram: Adding pool of 16384K of PSRAM memory to heap allocator
+I (1066) spi_flash: detected chip: generic
+I (1066) spi_flash: flash io: dio
+I (1067) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1068) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1068) oct_psram: psram CS IO is dedicated
+I (1068) esp_core_dump_flash: Init core dump to flash
+I (1069) esp_core_dump_flash: Found partition 'coredump' @ ff0000 65536 bytes
+I (1070) main_task: Started on CPU0
+I (1070) esp_psram: Reserving pool of 64K of internal memory for DMA/internal allocations
+I (1070) main_task: Calling app_main()
+I (1070) m1: RO-m4p M1 panel + touch test, reset reason 3
+I (1070) m1: PSRAM free 16381 KB, internal free 298 KB
+I (1070) m1: core dump: none stored
+I (1070) EpdPanel: EPDiy init E0470A14-AF 34Pin VCOM=1200 mV
+W (1070) epd_eink4p: boot: cleared retained GPIO interrupt mask=0x4
+I (1070) epd_eink4p: boot: released EPD/SD/I2C/FL gpio holds
+W (1070) i2c.common: GPIO 0 is not usable, maybe conflict with others
+W (1070) i2c.common: GPIO 1 is not usable, maybe conflict with others
+I (1070) I2cBus: new master I2C1 ready SDA=0 SCL=1 100kHz synchronous
+I (1070) epd_eink4p: TCA/PCA9555 ACK at 0x20
+I (1080) epd_eink4p: TPS↔TCA: VCOM=P0 PWRUP=P1 WAKE=P2 PG=P7 | P5/P12/P14 out P16=RTC_IN | P0=0x7F
+I (1160) epd_eink4p: I2C scan SDA=0 SCL=1 (probe only):
+I (1160) epd_eink4p:   found 0x19
+I (1160) epd_eink4p:   found 0x20
+I (1160) epd_eink4p:   found 0x38
+I (1170) epd_eink4p:   found 0x51
+I (1170) epd_eink4p:   found 0x55
+I (1170) epd_eink4p:   found 0x6B
+I (1170) epdiy: using resolution 304x684 (LCD clocks x lines; panel FB is 1216x684, line_bytes=304)
+W (1170) epd_dram: LCD bounce×2=4864 B (2432×2) + dma_desc=32 B (align=64) INTERNAL|DMA
+I (1170) epdiy: S31 data D0..D7 via IOMUX LCD_DATA0..7 (GPIO8..15)
+I (1170) epdiy: CKV RMT src=80000000Hz div=8 → 10000000Hz
+I (1170) epdiy: PCLK gate clk_en=1 sel=2 clkm_div=1 clkcnt_n=1 equ=0 hp_en=1 hp_div=3
+I (1170) epdiy: pclk freq: 20000000 Hz (requested 20000000)
+I (1170) epdiy: line width: 16.9us, 338 cycles
+I (1170) epdiy: PROBE bounce=8 always_on=1 d0_toggle=0 | expect EOF≈135us | scope: D0=GPIO8 XCL=GPIO16 XLE=GPIO17 CKV=GPIO40
+I (1180) epdiy: LCD init done.
+I (1180) epd_eink4p: init ok 1216x684 bus=8 pclk=20MHz I2C SDA=0 SCL=1 ioexp=ok addr=0x20
+I (1180) epd: Space used for waveform LUT: 1K
+I (1180) EpdStack: epd_prep x2 stack=4096B in SPIRAM
+I (1180) EpdStack: epd_prep core=0 min_free=3760/4096B (91%) used_peak=336B reserve=820B OK
+I (1180) EpdStack: epd_prep core=1 min_free=3768/4096B (91%) used_peak=328B reserve=820B OK
+W (1180) epd_dram: hl FB in PSRAM: front+back+diff=1624 KB; dirty_cols INTERNAL=608 B
+I (1190) EpdPanel: EPDiy DRAM base: INTERNAL used=29352 B (28 KB) DMA-cap used=29352 B (28 KB) | free INTERNAL 298→270 KB
+I (1190) EpdPanel: path: rotation=LANDSCAPE waveform=MY_WAVEFORM modes=3 hl.front=0x5006b640 VE_pack=REV
+I (1240) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (1250) EpdPanel: ready native=1216x684 (UI logical 684x1216)
+I (3070) m1: vcom attempt 1: 10 bytes: AT ERROR  
+I (4190) m1: vcom: chip version reply: 15 bytes: AT+GVER=V1.00  
+I (4190) m1: vcom: 1600 mV (medium level, record not read)
+I (4200) m1: setting font = 48
+I (4200) m1: setting line = 13
+I (4200) m1: setting margin = 32
+I (4200) m1: setting justify = 1
+I (4200) m1: setting images = 1
+I (4200) m1: setting orient = 0
+I (4200) m1: setting status = 1
+I (4200) m1: setting st_page = 1
+I (4200) m1: setting st_pct = 1
+I (4200) m1: setting st_title = 2
+I (4200) m1: setting st_bar = 0
+I (4200) m1: setting st_batt = 1
+I (4200) m1: setting ui_size = 115
+I (4200) m1: setting clean_every = 10
+I (4200) m1: setting bright = 10
+I (4200) m1: setting warm = 50
+I (4200) m1: setting batt_pct = 1
+I (4200) m1: setting sleep_after = 10
+I (4200) m1: setting sleep_off = 30
+I (4200) m1: setting sleep_wake = 0
+I (4200) m1: setting sleep_img = 1
+I (4200) m1: setting sleep_fit = 0
+I (4200) m1: setting sleep_order = 0
+I (4200) m1: setting lang = 0
+I (4200) m1: setting swap_vol = 0
+I (4200) m1: nvs: ESP_OK, clean every 10 pages (0 = off), page waveform: 36 phases
+I (4510) epd_eink4p: TP RST pulse on TCA P12 (io=10)
+I (4510) m1: touch: ok chip=0x64 fw=0x04
+I (4510) m1: battery: 100 %, 0 mA
+I (4510) SD_HOST: src_freq_hz: 400000000
+I (4540) sd: mounted: asdfg, 20000 kHz, 14995 MB total, 14528 MB free
+I (4540) sd:   [dir] System Volume Information (0 bytes)
+I (4540) sd:   [dir] .Spotlight-V100 (0 bytes)
+I (4540) sd:   [dir] .crosspoint (0 bytes)
+I (4540) sd:   [dir] .ro-m4p (0 bytes)
+I (4540) sd:   [dir] .fonts (0 bytes)
+I (4550) sd:   [dir] .dpreader (0 bytes)
+I (4550) sd:   [dir] waiting_screen (0 bytes)
+I (4550) sd:   [dir] sleep (0 bytes)
+I (4550) sd:   [dir] dictionaries (0 bytes)
+I (4550) sd:   [dir] bookshelf (0 bytes)
+I (4550) sd:   [dir] .Trashes (0 bytes)
+I (4550) sd:   [dir] voices (0 bytes)
+I (4550) sd:   [dir] fonts (0 bytes)
+I (4550) sd:   [dir] .fseventsd (0 bytes)
+I (4550) sd:   [dir] books (0 bytes)
+I (4550) sd: /sd: 15 entries
+I (4590) m1: fonts on card: 1, interface 0, reading 0
+I (4610) reader: opened /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub: 1226684 bytes, page index loaded in 6 ms
+I (4720) m1: book: /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub, page 9, 2269 pages known (all), 1 contents entries
+I (4720) m1: keys: Vol+/PREV = previous page, Vol-/NEXT = next page, HOME = library / back, tap left / middle / right third = previous / contents / next, AI short = light, AI hold = change clean interval, hold POWER 3 s = off, hold Vol+ and Vol- 3 s = crash test
+I (4760) m1: resume: back to screen 3
+I (4890) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (4910) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (4910) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (4920) epdiy: suspect clk val=c0000201 cnt_n=1 equ=0 idle=0 edge=0 div=1 a=0 b=0 sel=2 en=1
+I (4920) epdiy: suspect hp src=1 en=1 div=3 num=0 den=2
+I (4920) epdiy: suspect user val=01002000 cmd=0 cmd2=0 dummy=0 dmy=0 dout_en=1 dout_len=0 always=1 byte=0 bit=0
+I (4920) epdiy: suspect misc val=04000008 rgb=1 wire=0 bk=1 vfk=0 vbk=0 next=0 conv=0 conv8=0 rgb888=0
+I (4920) epdiy: suspect rgb hsw=9 hb=12 ha=304 ht=338 va=683 vt=685
+I (4920) epdiy: suspect dma bb=2432 desc_size=2432 desc_len=2432 line_bytes=304 dummy_bytes=0 bounce=8
+I (5520) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (5520) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (5530) epdiy: full diff: 26ms, draw: 607ms, buffer update: 9ms, total: 642ms
+I (5540) m1: refresh files: phases=48 full resync poweron=45 ms draw=642 ms (13 ms/phase) err=0x0
+I (5540) m1: files: /sd/books, page 2, 58 entries
+
+===== t-z-after.txt =====
+I (14250) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (14270) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (14270) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (14740) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (14750) m1: refresh files: phases=36 full poweron=50 ms draw=489 ms (13 ms/phase) err=0x0
+I (14750) m1: files: /sd/books, page 1, 58 entries
+I (18320) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (18340) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (18340) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (18810) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (18820) m1: refresh files: phases=36 full poweron=49 ms draw=489 ms (13 ms/phase) err=0x0
+I (18820) m1: files: /sd, page 1, 7 entries
+I (22870) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (22890) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (22890) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (23510) epdiy: full diff: 26ms, draw: 606ms, buffer update: 8ms, total: 640ms
+I (23520) m1: refresh home: phases=48 full poweron=50 ms draw=640 ms (13 ms/phase) err=0x0
+I (23520) m1: home: 5 recent books
+I (27600) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (27620) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (27620) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (28240) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (28250) m1: refresh page clean GC16-48: phases=48 full poweron=49 ms draw=640 ms (13 ms/phase) err=0x0
+I (28250) m1: page 9 shown, clean, clean in 10
