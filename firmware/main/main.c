@@ -17,6 +17,8 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "nvs.h"
+#include "nvs_flash.h"
 
 #include "boards/common/bus/i2c/shared_i2c_bus.h"
 #include "config.h"
@@ -39,6 +41,8 @@
 #define FL_DUTY_MAX (1023 * BOARD_FRONTLIGHT_MAX_OUTPUT_PERCENT / 100)
 #define POLL_MS 20
 #define PATTERN_COUNT 4
+// Không đọc được bản ghi hiệu chỉnh thì dùng mức "trung bình" trong ba mức 1200 / 1600 / 2000 mV của hãng.
+#define VCOM_DEFAULT_MV 1600
 
 static const char *TAG = "m1";
 static EpdiyHighlevelState *hl;
@@ -72,13 +76,13 @@ static void draw_bars(void) {
     }
 }
 
-static void draw_text_page(int variant) {
+static void draw_text_page(int variant, const char *title) {
     static const char *lines[] = {
         "The quick brown fox jumps",  "over the lazy dog. 0123456789",
         "Sphinx of black quartz,",    "judge my vow. RO-m4p M1 test.",
         "Pack my box with five dozen", "liquor jugs! (iI lL 1 oO 0)",
     };
-    text(24, 16, 3, variant ? "PAGE B  [top of screen]" : "PAGE A  [top of screen]");
+    text(24, 16, 3, title ? title : variant ? "PAGE B  [top of screen]" : "PAGE A  [top of screen]");
     for (int i = 0; i < 30; ++i) text(24, 64 + i * 30, 3, lines[(i + variant) % 6]);
     for (int i = 0; i < 12; ++i) text(24, 980 + i * 18, 2, lines[(i + variant * 3) % 6]);
 }
@@ -106,7 +110,7 @@ static void draw_alignment(void) {
 static void draw_pattern(int pattern, int variant) {
     epd_hl_set_all_white(hl);
     if (pattern == 1) draw_bars();
-    if (pattern == 2) draw_text_page(variant);
+    if (pattern == 2) draw_text_page(variant, NULL);
     if (pattern == 3) draw_alignment();
 }
 
@@ -119,15 +123,74 @@ static int phases_of(const EpdWaveform *wf, int mode) {
     return -1;
 }
 
+// Sóng lật trang của CrossPoint: bảng GC16 rút gọn 36 pha của hãng, sửa theo gc16_reinforce_same_color và
+// gc16_adjust_endpoint_transitions trong Free-Ink/epdiy (nhánh esp32s31, commit 76d3793, LGPL-3.0).
+// Điểm ảnh đổi màu đi theo bảng rút gọn; điểm ảnh giữ nguyên không chớp, riêng trắng và đen được ấn thêm
+// hai pha cùng màu để theo kịp phần vừa vẽ lại.
+static EpdWaveformPhases page_phases;
+static const EpdWaveformPhases *page_ranges[] = {&page_phases};
+static const EpdWaveformMode page_mode = {.type = 2, .temp_ranges = 1, .range_data = page_ranges};
+static const EpdWaveformMode *page_modes[] = {&page_mode};
+static EpdWaveform page_wf = {.num_modes = 1, .num_temp_ranges = 1, .mode_data = page_modes};
+
+// Bảng: [pha][màu đích][màu nguồn / 4], hai bit mỗi màu nguồn, nguồn chia hết cho 4 nằm ở hai bit cao.
+// 1 = đẩy về đen, 2 = đẩy về trắng. Màu 0 = đen, 15 = trắng.
+static void page_wf_build(void) {
+    const EpdWaveform *fast = my_waveform_fast();
+    if (fast == NULL) return;
+    const EpdWaveformPhases *src = fast->mode_data[1]->range_data[0];
+    const int n = src->phases;
+    uint8_t (*d)[16][4] = heap_caps_malloc((size_t)n * 64, MALLOC_CAP_SPIRAM);
+    if (d == NULL) return;
+    memcpy(d, src->luts, (size_t)n * 64);
+    for (int f = 0; f < n; ++f) {
+        for (int gray = 0; gray < 16; ++gray) d[f][gray][gray / 4] &= (uint8_t)~(3u << (6 - 2 * (gray % 4)));
+    }
+    for (int f = n - 3; f <= n - 2; ++f) {
+        d[f][0][0] |= 1 << 6;  // đen giữ đen
+        d[f][15][3] |= 2;      // trắng giữ trắng
+    }
+    // Trắng sang đen bớt một pha đẩy đen, đen sang trắng thêm một pha đẩy trắng.
+    for (int f = n - 2; f >= 0; --f) {
+        if ((d[f][0][3] & 3) == 1) {
+            d[f][0][3] &= (uint8_t)~3u;
+            break;
+        }
+    }
+    for (int f = n - 3; f >= 0; --f) {
+        if ((d[f][15][0] >> 6) == 2 && (d[f + 1][15][0] >> 6) == 0) {
+            d[f + 1][15][0] |= 2 << 6;
+            break;
+        }
+    }
+    page_phases.phases = n;
+    page_phases.luts = (const uint8_t *)d;
+    page_wf.temp_intervals = fast->temp_intervals;
+}
+
+static const EpdWaveform *page_waveform(void) { return page_phases.luts ? &page_wf : &MY_WAVEFORM; }
+
+static bool clear_next;  // chỉ bản thử lưu ảnh dùng: chạy 3 chu kỳ đen/trắng của hãng trước lần vẽ kế tiếp
+
 // Vẽ front_fb ra kính và ghi thời gian. full = vẽ mọi điểm ảnh; ngược lại chỉ điểm ảnh thay đổi.
 static void refresh(const char *name, const EpdWaveform *wf, enum EpdDrawMode mode, bool full) {
+    // Như CrossPoint: khung đầu tiên sau khi bật máy, và khung sau một lần vẽ lỗi, kéo mọi điểm ảnh bằng GC16
+    // đầy đủ. Bảng này đưa cả điểm ảnh giữ nguyên qua màu đối diện rồi về lại, nên không cần pha xoá riêng.
+    const bool resync = panel_state_unknown;
+    if (resync) {
+        wf = &MY_WAVEFORM;
+        mode = MODE_GC16;
+        full = true;
+    }
+    const bool clear = clear_next;
+    clear_next = false;
     epd_hl_waveform(hl, wf);
     const int64_t t0 = esp_timer_get_time();
     epd_poweron();
     const int64_t t1 = esp_timer_get_time();
     enum EpdDrawError err = EPD_DRAW_EMPTY_LINE_QUEUE;
     if (epd_board_adapter_tps_ok()) {
-        if (panel_state_unknown) {
+        if (clear) {
             err = epd_clear_checked();
             if (err == EPD_DRAW_SUCCESS) err = epd_hl_update_screen_from_white(hl, mode, 25);
         } else if (full) {
@@ -138,13 +201,63 @@ static void refresh(const char *name, const EpdWaveform *wf, enum EpdDrawMode mo
     }
     const int64_t t2 = esp_timer_get_time();
     epd_poweroff();
-    const bool was_unknown = panel_state_unknown;
     panel_state_unknown = err != EPD_DRAW_SUCCESS;
     const int phases = phases_of(wf, mode);
     const int draw_ms = (int)((t2 - t1) / 1000);
-    ESP_LOGI(TAG, "refresh %s: phases=%d %s%s poweron=%d ms draw=%d ms (%d ms/phase) err=0x%x", name, phases,
-             full ? "full" : "changed-only", was_unknown ? " after-clear" : "", (int)((t1 - t0) / 1000), draw_ms,
-             phases > 0 && !was_unknown ? draw_ms / phases : 0, (unsigned)err);
+    ESP_LOGI(TAG, "refresh %s: phases=%d %s%s%s poweron=%d ms draw=%d ms (%d ms/phase) err=0x%x", name, phases,
+             full ? "full" : "changed-only", resync ? " resync" : "", clear ? " after-clear" : "",
+             (int)((t1 - t0) / 1000), draw_ms, phases > 0 && !clear ? draw_ms / phases : 0, (unsigned)err);
+}
+
+// ---------- Lật trang và làm sạch định kỳ ----------
+
+// Số trang giữa hai lần làm sạch; 0 = tắt. Lưu trong NVS.
+static const int clean_choices[] = {0, 1, 5, 10, 15, 20, 30, 40};
+static int clean_every = 15;
+static int pages_until_clean;
+
+static void clean_every_load(void) {
+    nvs_handle_t nvs;
+    if (nvs_open("ro", NVS_READONLY, &nvs) != ESP_OK) return;
+    int32_t v;
+    if (nvs_get_i32(nvs, "clean_every", &v) == ESP_OK && v >= 0 && v <= 40) clean_every = (int)v;
+    nvs_close(nvs);
+}
+
+static void clean_every_cycle(void) {
+    size_t i = 0;
+    const size_t count = sizeof(clean_choices) / sizeof(clean_choices[0]);
+    while (i < count && clean_choices[i] != clean_every) ++i;
+    clean_every = clean_choices[(i + 1) % count];
+    nvs_handle_t nvs;
+    esp_err_t err = nvs_open("ro", NVS_READWRITE, &nvs);
+    if (err == ESP_OK) {
+        err = nvs_set_i32(nvs, "clean_every", clean_every);
+        if (err == ESP_OK) err = nvs_commit(nvs);
+        nvs_close(nvs);
+    }
+    ESP_LOGI(TAG, "clean every %d pages (0 = off), saved: %s", clean_every, esp_err_to_name(err));
+}
+
+// Lật trang như CrossPoint: sóng lật trang không chớp, cứ clean_every trang thì một lần GC16 đầy đủ.
+static void show_page(int page, bool force_clean) {
+    const bool clean = force_clean || (clean_every > 0 && pages_until_clean <= 1);
+    char title[40];
+    if (clean_every > 0) {
+        snprintf(title, sizeof(title), "PAGE %d  CLEAN EVERY %d", page, clean_every);
+    } else {
+        snprintf(title, sizeof(title), "PAGE %d  CLEAN OFF", page);
+    }
+    epd_hl_set_all_white(hl);
+    draw_text_page(page % 6, title);
+    if (clean) {
+        refresh("page clean GC16-48", &MY_WAVEFORM, MODE_GC16, true);
+        pages_until_clean = clean_every;
+    } else {
+        refresh("page turn GC16-36", page_waveform(), MODE_GC16, true);
+        if (pages_until_clean > 1) --pages_until_clean;
+    }
+    ESP_LOGI(TAG, "page %d shown, %s, clean in %d", page, clean ? "clean" : "turn", pages_until_clean);
 }
 
 static void show_pattern(int pattern) {
@@ -152,6 +265,7 @@ static void show_pattern(int pattern) {
     ESP_LOGI(TAG, "pattern %d: %s", pattern, names[pattern]);
     draw_pattern(pattern, 0);
     refresh("GC16", &MY_WAVEFORM, MODE_GC16, true);
+    pages_until_clean = clean_every;
 }
 
 // Đổi qua lại giữa hai trang chữ bằng từng waveform của hãng để lấy số đo cho M3.
@@ -186,7 +300,7 @@ static void benchmark(void) {
 
 // Thử lưu ảnh: với từng cách, vẽ trang chữ rồi xoá về trang trắng và dừng lại để nhìn.
 // Trang trắng có số thứ tự của cách ở cuối màn hình; chữ mờ còn sót lại phía trên là ảnh lưu.
-static int base_vcom_mv = EPD_VCOM_MV;
+static int base_vcom_mv = VCOM_DEFAULT_MV;
 
 static void ghost_test(void) {
     const struct {
@@ -198,12 +312,12 @@ static void ghost_test(void) {
         int vcom_mv;       // 0 = giữ VCOM đang dùng
     } steps[] = {
         {"1 GC16-48", &MY_WAVEFORM, MODE_GC16, true, false, 0},
-        {"2 GC16-36", my_waveform_fast(), MODE_GC16, true, false, 0},
+        {"2 PAGE-36", page_waveform(), MODE_GC16, true, false, 0},
         {"3 CLEAR+GC16", &MY_WAVEFORM, MODE_GC16, true, true, 0},
         {"4 GL16-48", &MY_WAVEFORM, MODE_GL16, false, false, 0},
         {"5 DU-20", &MY_WAVEFORM, MODE_DU, false, false, 0},
         {"6 DU-14", my_waveform_fast_du(), MODE_DU, false, false, 0},
-        {"7 GC16 VCOM1600", &MY_WAVEFORM, MODE_GC16, true, false, 1600},
+        {"7 GC16 VCOM1200", &MY_WAVEFORM, MODE_GC16, true, false, 1200},
         {"8 GC16 VCOM2000", &MY_WAVEFORM, MODE_GC16, true, false, 2000},
     };
     ESP_LOGI(TAG, "ghost test start");
@@ -212,16 +326,17 @@ static void ghost_test(void) {
         epd_set_vcom(steps[i].vcom_mv ? steps[i].vcom_mv : base_vcom_mv);
         // Trang chữ luôn được vẽ bằng đường sạch nhất, để mỗi cách bắt đầu từ cùng một trạng thái.
         draw_pattern(2, 0);
-        panel_state_unknown = true;
+        clear_next = true;
         refresh("ghost: text page", &MY_WAVEFORM, MODE_GC16, true);
         vTaskDelay(pdMS_TO_TICKS(2000));
         epd_hl_set_all_white(hl);
         text(40, H - 120, 5, steps[i].label);
-        panel_state_unknown = steps[i].clear_first;
+        clear_next = steps[i].clear_first;
         refresh(steps[i].label, steps[i].wf, steps[i].mode, steps[i].full);
         vTaskDelay(pdMS_TO_TICKS(7000));
     }
     epd_set_vcom(base_vcom_mv);
+    pages_until_clean = 1;  // màn hình vừa qua nhiều cách vẽ: trang kế tiếp làm sạch
     ESP_LOGI(TAG, "ghost test done");
 }
 
@@ -433,16 +548,28 @@ void app_main(void) {
     const bool panel_ok = EpdPanel_IsReady();
 
     const int vcom = read_vcom_mv();
-    ESP_LOGI(TAG, "vcom: %d mV (%s)", vcom ? vcom : EPD_VCOM_MV, vcom ? "from panel calibration record" : "DEFAULT, record not read");
-    base_vcom_mv = vcom ? vcom : EPD_VCOM_MV;
+    base_vcom_mv = vcom ? vcom : VCOM_DEFAULT_MV;
+    ESP_LOGI(TAG, "vcom: %d mV (%s)", base_vcom_mv, vcom ? "from panel calibration record" : "medium level, record not read");
     epd_set_vcom(base_vcom_mv);
+
+    esp_err_t nvs_err = nvs_flash_init();
+    if (nvs_err == ESP_ERR_NVS_NO_FREE_PAGES || nvs_err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        nvs_flash_erase();
+        nvs_err = nvs_flash_init();
+    }
+    clean_every_load();
+    page_wf_build();
+    ESP_LOGI(TAG, "nvs: %s, clean every %d pages (0 = off), page waveform: %d phases%s", esp_err_to_name(nvs_err),
+             clean_every, phases_of(page_waveform(), MODE_GC16), page_phases.luts ? "" : " (FALLBACK to full GC16)");
 
     touch_init();
     light_init();
-    ESP_LOGI(TAG, "keys: Vol+/Vol- = next/previous pattern, AI short = light, AI hold = refresh benchmark, "
-                  "POWER short = ghost test, hold POWER 3 s = off, hold Vol+ and Vol- 3 s = crash test");
+    ESP_LOGI(TAG, "keys: Vol+/Vol-/NEXT/PREV = turn page, HOME = next test pattern, AI short = light, "
+                  "AI hold = change clean interval, POWER short = ghost test, hold POWER 3 s = off, "
+                  "hold Vol+ and Vol- 3 s = crash test");
 
     int pattern = 1;
+    int page = 1;
     if (panel_ok) show_pattern(pattern);
 
     btn_t k_ai = {.name = "AI", .long_ms = BOARD_BOOT_LONG_PRESS_MS};
@@ -455,7 +582,8 @@ void app_main(void) {
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(POLL_MS));
 
-        // Điều khiển từ máy tính qua cổng log: b = đo các waveform, g = thử lưu ảnh, + / - = đổi hình thử.
+        // Điều khiển từ máy tính qua cổng log: b = đo các waveform, g = thử lưu ảnh, + / - = đổi hình thử,
+        // n / p = lật trang, c = đổi số trang giữa hai lần làm sạch.
         const int ch = fgetc(stdin);
         if (panel_ok && ch == 'b') benchmark();
         if (panel_ok && ch == 'g') ghost_test();
@@ -463,13 +591,19 @@ void app_main(void) {
             pattern = (pattern + (ch == '+' ? 1 : PATTERN_COUNT - 1)) % PATTERN_COUNT;
             show_pattern(pattern);
         }
+        int turn = ch == 'n' ? 1 : ch == 'p' ? -1 : 0;
+        bool cycle_clean = ch == 'c';
 
         const key_event_t ai = key_update(&k_ai, gpio_get_level(BOOT_BUTTON_GPIO) == 0);
         if (ai == KEY_SHORT) {
             light_on = !light_on;
             light_set(light_on);
         }
-        if (ai == KEY_LONG && panel_ok) benchmark();
+        if (ai == KEY_LONG) cycle_clean = true;
+        if (cycle_clean && panel_ok) {
+            clean_every_cycle();
+            show_page(page, true);
+        }
 
         uint8_t in[2];
         if (!epd_board_adapter_ioexp_read_inputs(in)) continue;
@@ -481,10 +615,8 @@ void app_main(void) {
         }
         const key_event_t e_up = key_update(&k_up, up && !down);
         const key_event_t e_down = key_update(&k_down, down && !up);
-        if ((e_up == KEY_SHORT || e_down == KEY_SHORT) && panel_ok) {
-            pattern = (pattern + (e_up == KEY_SHORT ? 1 : PATTERN_COUNT - 1)) % PATTERN_COUNT;
-            show_pattern(pattern);
-        }
+        if (e_up == KEY_SHORT) turn = 1;
+        if (e_down == KEY_SHORT) turn = -1;
         const key_event_t power = key_update(&k_power, !(in[1] & P1_POWER));
         if (power == KEY_SHORT && panel_ok) ghost_test();
         if (power == KEY_LONG) {
@@ -494,11 +626,17 @@ void app_main(void) {
             ESP_LOGW(TAG, "still powered (USB connected?)");
         }
 
-        // Phím viền: NEXT / PREV đổi hình thử, HOME về trang trắng.
+        // Phím viền: NEXT / PREV lật trang, HOME sang hình thử kế tiếp.
         const char bezel = panel_ok ? touch_poll() : 0;
-        if (bezel) {
-            pattern = bezel == 'H' ? 0 : (pattern + (bezel == 'N' ? 1 : PATTERN_COUNT - 1)) % PATTERN_COUNT;
+        if (bezel == 'H') {
+            pattern = (pattern + 1) % PATTERN_COUNT;
             show_pattern(pattern);
+        }
+        if (bezel == 'N') turn = 1;
+        if (bezel == 'P') turn = -1;
+        if (turn && panel_ok && page + turn >= 1) {
+            page += turn;
+            show_page(page, false);
         }
     }
 }

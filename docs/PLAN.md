@@ -12,8 +12,8 @@ File này là bản tổng hợp đầy đủ để bắt đầu viết ROM. Th�
 | Môi trường build | Đã cài: ESP-IDF 6.1 tại `~/esp/esp-idf-v6.1`, công cụ tại `~/.espressif` (khoảng 4,3 GB) |
 | M0 (bản chẩn đoán) | **Đạt trên máy thật ngày 2026-12-18** (build và ghi từ Windows, cổng COM3) |
 | Sao lưu flash gốc | Xong ngày 2026-12-18: 16.777.216 byte, SHA-256 `33F7F982B8A6B5BC1D3EC616F5E8993BFC3C60B564252CD6D6E55F3E1A21B2B4`, lưu ở `backup/metalio-backup-16MB.bin` trong thư mục dự án (log M0 ở `backup/logs/`) |
-| Lưu ảnh (bóng chữ) | Chủ máy báo màn hình còn lưu ảnh chữ. Đang so sánh 8 cách xoá bằng phép thử trong bản M1 (bấm ngắn POWER); chờ chủ máy cho biết cách nào sạch |
-| Việc kế tiếp | Chốt cách hạn chế lưu ảnh, rồi M2 (bộ đọc) làm thẳng trên máy thật |
+| Lưu ảnh (bóng chữ) | Chủ máy báo màn hình còn lưu ảnh chữ. Đã làm theo CrossPoint (mục 7.4): sóng lật trang 36 pha, cứ N trang một lần GC16 đầy đủ 48 pha trên mọi điểm ảnh, VCOM mức trung bình 1600 mV. Đã chạy trên máy (lật trang 489 ms, làm sạch 640 ms, không lỗi; N lưu qua lần khởi động lại); chờ chủ máy nhìn và xác nhận hết bóng chữ |
+| Việc kế tiếp | M2 (bộ đọc) làm thẳng trên máy thật |
 | M1 (panel và cảm ứng) | **Đạt ngày 2026-12-18**: hình thử đúng, cảm ứng và phím viền đúng toạ độ, có số đo waveform, core dump chạy |
 | Việc kế tiếp cần máy | M2: thẻ nhớ (5.9); M3: lật trang nhanh |
 
@@ -135,7 +135,7 @@ Nguồn chuẩn cho mọi con số: `config.h` và tài liệu nguồn của hã
 | 5.2 | Phím | BOOT (GPIO61), Vol+, Vol−, POWER qua bộ mở rộng IO, có ngắt GPIO2; chống dội 30 ms; phân biệt bấm ngắn / giữ (BOOT 500 ms, POWER 3 s) | M0, M1 |
 | 5.3 | Cảm ứng | FT6336U: reset qua P1.2 (thấp 10 ms, chờ 300 ms); đọc 2 điểm; đổi toạ độ sang màn hình dọc; chạm, vuốt, giữ; 3 phím viền HOME/PREV/NEXT (y ≈ 1600, x = 100/200/300, sai số 30). Chỉ đọc và ghi log phiên bản firmware cảm ứng, không tự nâng cấp | M1 |
 | 5.4 | Panel | Đưa mã hãng vào: EPDiy, TPS65185, waveform. Bốn kiểu làm mới: nhanh (DU), nét (GL16 rút gọn), sạch (GC16 toàn màn hình), theo vùng cho giao diện. Ghi thời gian chép / bật nguồn / vẽ của mỗi khung hình | M1 |
-| 5.5 | VCOM | Đọc hiệu chỉnh của tấm panel từ chip Bluetooth audio (UART1 TX39/RX38, 115200, `AT+RDATA=470`, bản ghi `V1\|-mV\|panel`); hợp lệ trong 1000–3000 mV; không đọc được thì dùng 1200 mV | M1 |
+| 5.5 | VCOM | Đọc hiệu chỉnh của tấm panel từ chip Bluetooth audio (UART1 TX39/RX38, 115200, `AT+RDATA=470`, bản ghi `V1\|-mV\|panel`); hợp lệ trong 1000–3000 mV; không đọc được thì dùng 1600 mV, mức "trung bình" trong ba mức 1200 / 1600 / 2000 của hãng (chủ máy chọn; CrossPoint dùng 1200) | M1 |
 | 5.6 | Đèn nền | PWM 20 kHz 10-bit trên GPIO6 (lạnh) và GPIO7 (ấm); trần 10% duty mỗi kênh; đường cong độ sáng theo cảm nhận; trộn lạnh/ấm; tắt trước khi cắt nguồn, bật lại sau khi khung hình vẽ xong | M0, M4 |
 | 5.7 | Pin và sạc | BQ27220: điện áp, dòng; phần trăm tính theo đường cong xả của hãng; CX25601N: trạng thái sạc, có cắm USB hay không, dòng sạc 1000 mA như hãng; tự tắt khi pin cạn | M0, M6 |
 | 5.8 | Đồng hồ | PCF8563: đọc/ghi giờ. Đặt giờ tự động từ trình duyệt khi tải sách lên, không cần máy chủ giờ | M5 |
@@ -218,7 +218,7 @@ Lưu trong flash của máy (NVS), không mất khi đổi thẻ.
 | | Lề | Hẹp / Vừa / Rộng (16 / 32 / 48 px) | Vừa |
 | | Căn đều | Bật / Tắt | Bật |
 | Màn hình | Lật trang | Nhanh / Nét | Nhanh |
-| | Làm sạch sau | Tắt / 10 / 20 / 40 trang | 20 |
+| | Làm sạch sau | Tắt / 1 / 5 / 10 / 15 / 20 / 30 / 40 trang | 15 (như CrossPoint) |
 | | Dòng trạng thái | Bật / Tắt | Bật |
 | Đèn | Profile Ngày | Sáng 0–100, ấm 0–100 | 60 / 20 |
 | | Profile Tối | như trên | 40 / 60 |
@@ -242,9 +242,12 @@ Các con số mặc định ở trên là điểm khởi đầu, sẽ chỉnh l�
 |---|---|
 | Lật trang, chế độ Nhanh | DU đen/trắng, chỉ điểm ảnh thay đổi |
 | Lật trang, chế độ Nét | GL16 rút gọn, chữ khử răng cưa |
-| Sau N trang; khi vào hoặc ra khỏi sách; khi làm sạch bằng tay | GC16 toàn màn hình |
+| Lật trang, kiểu CrossPoint (đang dùng trong bản thử, đã chạy trên máy) | GC16 rút gọn 36 pha của hãng, sửa như CrossPoint: điểm ảnh đổi màu đi theo bảng, điểm ảnh giữ nguyên không chớp, trắng và đen giữ nguyên được ấn thêm hai pha cùng màu. 489 ms |
+| Sau N trang; khung đầu tiên sau khi bật máy; sau một lần vẽ lỗi; khi vào hoặc ra khỏi sách; khi làm sạch bằng tay | GC16 đầy đủ 48 pha trên mọi điểm ảnh, kể cả điểm ảnh không đổi (640 ms). Bảng này đưa điểm ảnh giữ nguyên qua màu đối diện rồi về lại, nên không chạy pha xoá đen/trắng riêng |
 | Menu, bảng nhanh, bàn phím | DU theo vùng thay đổi |
 | Ảnh và bìa sách | GC16 |
+
+Hai dòng CrossPoint lấy từ `EpdiyDriver.cpp` của `maxvoltar/freeink-sdk` (nhánh `kaft`, commit f51e4f3) và bản EPDiy của nó (`Free-Ink/epdiy`, nhánh `esp32s31`, commit 76d3793). CrossPoint ghi rằng vẽ lại chỉ các điểm ảnh thay đổi để lại vết của khung trước, và DU để lại bóng khi thay đổi quá một phần tư màn hình. M3 vẫn đo chế độ Nhanh (DU) và Nét (GL16); nếu chúng để lại bóng chữ thì giữ kiểu CrossPoint làm mặc định.
 
 Số pha của DU (20 theo hãng; thử 14, 10, 8) chọn ở M3 theo số đo và mắt nhìn.
 
@@ -293,7 +296,7 @@ Kết quả đo ngày 2026-12-18: 6/6 chip I2C; pin 4337–4345 mV khi cắm s�
 
 - [x] Đưa mã hãng vào `vendor_epd/`, giữ nguyên, kèm giấy phép; ghi rõ commit nguồn (`firmware/components/vendor_epd/README.md`).
 - [x] Bật PSRAM (octal, 200 MHz).
-- [x] Khởi tạo panel theo trình tự của hãng; đọc VCOM (5.5). Máy này không có bản ghi hiệu chỉnh nên dùng 1200 mV.
+- [x] Khởi tạo panel theo trình tự của hãng; đọc VCOM (5.5). Máy này không có bản ghi hiệu chỉnh nên dùng mức mặc định (1600 mV từ 2026-12-18).
 - [x] Hình thử: xoá trắng, 16 dải xám, một trang chữ, viền 2 px. Chủ máy xác nhận ngày 2026-12-18: đủ 16 mức xám, chữ đúng chiều, hình căn chỉnh đúng, dấu chạm đúng chỗ.
 - [x] Ghi log cho từng kiểu làm mới: số pha, thời gian bật nguồn, thời gian vẽ.
 - [x] Driver cảm ứng và phím viền; in toạ độ ra log và vẽ dấu tại điểm chạm. Chủ máy đã chạm thử: bốn góc, giữa và ba phím viền (HOME 100, PREV 200, NEXT 300 tại y = 1600) đều đúng toạ độ.
@@ -429,7 +432,7 @@ Giả lập không thay được: tốc độ và bóng mờ thật của e-ink,
 |---|---|---|
 | Thẻ định dạng exFAT | ESP-IDF 6.1 không có sẵn tuỳ chọn; bản đầu chỉ hỗ trợ FAT32 | M2 |
 | Firmware chip cảm ứng khác bản 0x04 | Đã chốt: máy này đúng bản 0x04 | M1 |
-| Chip Bluetooth audio không trả VCOM | Đã chốt: chip trả lời (`AT+GVER=V1.00`) nhưng báo `AT ERROR` cho slot 470, tức máy này không có bản ghi; dùng 1200 mV như hãng | M1 |
+| Chip Bluetooth audio không trả VCOM | Đã chốt: chip trả lời (`AT+GVER=V1.00`) nhưng báo `AT ERROR` cho slot 470, tức máy này không có bản ghi; dùng 1600 mV (mục 5.5) | M1 |
 | Khử răng cưa ở chế độ Nét có đáng thời gian vẽ thêm | Đo ở M3 | M3 |
 | Ảnh trong sách ở chế độ Nhanh | Dither đen/trắng; trang có ảnh lớn dùng GC16 | M3 |
 | Giấy phép bản Roboto nhúng | Ghi rõ bản và giấy phép khi đưa font vào | M2 |
