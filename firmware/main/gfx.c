@@ -16,8 +16,8 @@ static void put(uint8_t *fb, int x, int y, uint8_t gray) {
     }
 }
 
-int gfx_char(uint8_t *fb, int x, int baseline, int px, uint32_t cp) {
-    const glyph_t *g = font_glyph(px, cp);
+int gfx_char(uint8_t *fb, int x, int baseline, int px, int style, uint32_t cp) {
+    const glyph_t *g = font_glyph(px, style, cp);
     if (g == NULL) return 0;
     for (int gy = 0; gy < g->h; ++gy) {
         for (int gx = 0; gx < g->w; ++gx) {
@@ -28,8 +28,8 @@ int gfx_char(uint8_t *fb, int x, int baseline, int px, uint32_t cp) {
     return g->advance;
 }
 
-int gfx_advance(int px, uint32_t cp) {
-    const glyph_t *g = font_glyph(px, cp);
+int gfx_advance(int px, int style, uint32_t cp) {
+    const glyph_t *g = font_glyph(px, style, cp);
     return g ? g->advance : 0;
 }
 
@@ -47,22 +47,22 @@ static uint32_t next_cp(const char **s) {
 
 int gfx_text(uint8_t *fb, int x, int y, int px, const char *utf8, int max_w) {
     const int baseline = y + font_ascent(px);
-    const int dots = gfx_advance(px, 0x2026);
+    const int dots = gfx_advance(px, 0, 0x2026);
     // Bề rộng cả chuỗi quyết định có cần dấu ba chấm không.
     int total = 0;
     for (const char *s = utf8; total <= max_w;) {
         const uint32_t cp = next_cp(&s);
         if (cp == 0) break;
-        total += gfx_advance(px, cp);
+        total += gfx_advance(px, 0, cp);
     }
     const int limit = total > max_w ? max_w - dots : max_w;
     int w = 0;
     for (uint32_t cp; (cp = next_cp(&utf8)) != 0;) {
-        if (w + gfx_advance(px, cp) > limit) {
-            w += gfx_char(fb, x + w, baseline, px, 0x2026);
+        if (w + gfx_advance(px, 0, cp) > limit) {
+            w += gfx_char(fb, x + w, baseline, px, 0, 0x2026);
             break;
         }
-        w += gfx_char(fb, x + w, baseline, px, cp);
+        w += gfx_char(fb, x + w, baseline, px, 0, cp);
     }
     return w;
 }

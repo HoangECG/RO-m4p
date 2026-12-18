@@ -8,6 +8,7 @@
 
 #include "esp_log.h"
 
+#include "reader.h"
 #include "zip.h"
 
 static const char *TAG = "epub";
@@ -89,6 +90,8 @@ static struct {
     char entity[10];
     int entity_len;
     bool line_start, pending_space;
+    int bold, italic;  // số thẻ đậm / nghiêng đang mở
+    int n_head, n_bold, n_italic;  // số tiêu đề và số quãng đậm / nghiêng đã ghi, để ghi log
     bool failed;
     char buf[4096];
     size_t buf_len;
@@ -168,8 +171,8 @@ static void entity_done(void) {
 }
 
 static void tag_done(void) {
-    static const char *const blocks[] = {"p",  "div", "br", "h1", "h2",         "h3",      "h4",      "h5",    "h6",   "li",
-                                         "tr", "hr",  "dt", "dd", "blockquote", "section", "article", "table", "body", "pre"};
+    static const char *const blocks[] = {"p",  "div", "br", "li",         "tr",      "hr",      "dt",
+                                         "dd", "pre", "blockquote", "section", "article", "table", "body"};
     h.name[h.name_len] = 0;
     if (h.skip[0]) {
         if (h.closing && strcmp(h.name, h.skip) == 0) h.skip[0] = 0;
@@ -178,6 +181,31 @@ static void tag_done(void) {
     if (!h.closing && !h.self_closing &&
         (strcmp(h.name, "head") == 0 || strcmp(h.name, "style") == 0 || strcmp(h.name, "script") == 0)) {
         strcpy(h.skip, h.name);
+        return;
+    }
+    // Tiêu đề: một đoạn riêng, mở đầu bằng mã tiêu đề; kiểu tiêu đề hết ở ký tự xuống dòng.
+    if (h.name[0] == 'h' && h.name[1] >= '1' && h.name[1] <= '6' && h.name[2] == 0) {
+        if (h.closing) {
+            out_byte('\n');
+            h.line_start = true;
+            h.pending_space = false;
+        } else {
+            newline();
+            out_byte(h.name[1] <= '2' ? TEXT_HEAD_BIG : TEXT_HEAD_SMALL);
+            ++h.n_head;
+        }
+        return;
+    }
+    // Đậm và nghiêng lồng nhau được đếm, chỉ ghi mã khi bật lần đầu và tắt lần cuối.
+    const bool bold = strcmp(h.name, "b") == 0 || strcmp(h.name, "strong") == 0;
+    if (bold || strcmp(h.name, "i") == 0 || strcmp(h.name, "em") == 0 || strcmp(h.name, "cite") == 0) {
+        int *depth = bold ? &h.bold : &h.italic;
+        if (h.self_closing) return;
+        if (!h.closing && (*depth)++ == 0) {
+            out_byte(bold ? TEXT_BOLD_ON : TEXT_ITALIC_ON);
+            ++*(bold ? &h.n_bold : &h.n_italic);
+        }
+        if (h.closing && *depth > 0 && --*depth == 0) out_byte(bold ? TEXT_BOLD_OFF : TEXT_ITALIC_OFF);
         return;
     }
     for (size_t i = 0; i < sizeof(blocks) / sizeof(blocks[0]); ++i) {
@@ -382,6 +410,7 @@ bool epub_to_text(const char *epub_path, const char *out_path, const char *toc_p
         h.skip[0] = 0;
         h.line_start = true;
         h.pending_space = false;
+        h.bold = h.italic = 0;
         if (spine != NULL && spine_count < MAX_SPINE && (spine[spine_count].path = strdup(path)) != NULL) {
             spine[spine_count++].offset = h.total;
         }
@@ -397,8 +426,8 @@ bool epub_to_text(const char *epub_path, const char *out_path, const char *toc_p
     const long written = ftell(h.out);
     if (fclose(h.out) != 0) h.failed = true;
     ok = chapters > 0 && !h.failed;
-    ESP_LOGI(TAG, "%s: %d chapters, %d missing, %ld bytes of text%s", epub_path, chapters, missing, written,
-             h.failed ? ", WRITE FAILED" : "");
+    ESP_LOGI(TAG, "%s: %d chapters, %d missing, %ld bytes of text, %d headings, %d bold, %d italic%s", epub_path, chapters,
+             missing, written, h.n_head, h.n_bold, h.n_italic, h.failed ? ", WRITE FAILED" : "");
     if (ok) write_toc(opf, opf_path, toc_path);
 done:
     for (int i = 0; i < spine_count; ++i) free(spine[i].path);

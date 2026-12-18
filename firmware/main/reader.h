@@ -4,6 +4,15 @@
 #include <stdint.h>
 #include <stdio.h>
 
+// Mã kiểu chữ trong file chữ (bộ chuyển EPUB ghi ra, bộ đọc hiểu). Đậm và nghiêng giữ tới mã tắt;
+// tiêu đề áp dụng cho đoạn chứa nó, tới ký tự xuống dòng. Ký tự sang trang (\f) xoá mọi kiểu.
+#define TEXT_BOLD_ON '\x01'
+#define TEXT_BOLD_OFF '\x02'
+#define TEXT_ITALIC_ON '\x03'
+#define TEXT_ITALIC_OFF '\x04'
+#define TEXT_HEAD_BIG '\x05'    // h1, h2
+#define TEXT_HEAD_SMALL '\x06'  // h3 trở xuống
+
 // Nhận một file TXT UTF-8 đã mở (bộ đọc giữ và tự đóng) và dàn trang; path chỉ để ghi log.
 // index_path (có thể NULL): nơi lưu bảng trang, để lần mở sau khỏi dàn trang lại.
 // Trả về false nếu f là NULL hoặc file không phải UTF-8.

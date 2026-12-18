@@ -251,7 +251,7 @@ static void clean_every_cycle(void) {
 #define BOOKS_DIR SD_MOUNT_POINT "/books"
 #define DATA_DIR SD_MOUNT_POINT "/.ro-m4p"
 #define SAMPLE "(sample)"
-#define BOOK_TEXT "text-v2.txt"  // bản chữ của một cuốn EPUB trong thư mục dữ liệu của nó
+#define BOOK_TEXT "text-v3.txt"  // bản chữ của một cuốn EPUB trong thư mục dữ liệu của nó
 
 static char book_path[300];  // rỗng = không có sách, lật trang hiện trang chữ thử
 static char book_dir[64];    // thư mục dữ liệu của sách trên thẻ (PLAN mục 7.5); rỗng với văn bản mẫu
@@ -318,8 +318,11 @@ static FILE *open_book_file(const char *path) {
     if (stat(text_path, &st) != 0) {
         const int64_t t0 = esp_timer_get_time();
         if (!epub_to_text(path, tmp_path, toc_path) || rename(tmp_path, text_path) != 0) return NULL;
-        snprintf(old_path, sizeof(old_path), "%s/text-v1.txt", book_dir);
-        remove(old_path);  // bản chữ của phiên bản trước, chưa có mục lục
+        // Bản chữ của các phiên bản trước (chưa có mục lục, chưa có kiểu chữ).
+        for (int v = 1; v <= 2; ++v) {
+            snprintf(old_path, sizeof(old_path), "%s/text-v%d.txt", book_dir, v);
+            remove(old_path);
+        }
         ESP_LOGI(TAG, "book: converted to text in %d ms", (int)((esp_timer_get_time() - t0) / 1000));
     }
     return fopen(text_path, "rb");
@@ -871,6 +874,20 @@ void app_main(void) {
         int turn = ch == 'n' ? 1 : ch == 'p' ? -1 : 0;
         bool cycle_clean = ch == 'c';
         bool home = ch == 'h';
+        // "=N." = tới trang N của cuốn đang đọc (để thử, và để trả lại trang sau khi thử).
+        static int goto_page = -1;
+        if (ch == '=') {
+            goto_page = 0;
+        } else if (goto_page >= 0 && ch >= '0' && ch <= '9') {
+            goto_page = goto_page * 10 + (ch - '0');
+            continue;
+        } else if (goto_page >= 0 && ch == '.') {
+            if (panel_ok && screen == SCR_READ && book_path[0] && goto_page >= 1 && goto_page <= reader_page_count()) {
+                page = goto_page;
+                show_page(page, false);
+            }
+            goto_page = -1;
+        }
         bool tap = ch == 'm' || (ch >= '0' && ch <= '9');
         if (ch == 'm') {
             tap_x = W / 2;

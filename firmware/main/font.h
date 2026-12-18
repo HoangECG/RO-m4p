@@ -10,7 +10,11 @@ typedef struct {
     uint8_t *gray;      // w*h byte, mỗi byte là mức xám của panel: 0 = đen .. 15 = trắng
 } glyph_t;
 
-// Nét chữ ở cỡ px. Ký tự font không có trả về ô vuông của font. NULL khi hết bộ nhớ hoặc bộ đệm đầy.
-const glyph_t *font_glyph(int px, uint32_t codepoint);
+#define FONT_BOLD 1
+#define FONT_ITALIC 2
+
+// Nét chữ ở cỡ px, kiểu = 0 hoặc FONT_BOLD | FONT_ITALIC. Ký tự font không có trả về ô vuông của font.
+// NULL khi hết bộ nhớ hoặc bộ đệm đầy.
+const glyph_t *font_glyph(int px, int style, uint32_t codepoint);
 
 int font_ascent(int px);  // px từ đỉnh dòng tới đường chân chữ

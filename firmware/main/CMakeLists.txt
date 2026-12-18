@@ -1,6 +1,6 @@
 idf_component_register(
     SRCS "main.c" "sdcard.c" "font.c" "gfx.c" "reader.c" "zip.c" "epub.c"
-    EMBED_FILES "fonts/Roboto-Regular.ttf" "sample_vi.txt"
+    EMBED_FILES "fonts/Roboto-Regular.ttf" "fonts/Roboto-Bold.ttf" "fonts/Roboto-Italic.ttf" "fonts/Roboto-BoldItalic.ttf" "sample_vi.txt"
     INCLUDE_DIRS "."
     PRIV_REQUIRES vendor_epd esp_driver_gpio esp_driver_ledc esp_driver_uart esp_driver_i2c esp_timer espcoredump nvs_flash fatfs sdmmc esp_driver_sdmmc esp_mm
 )
