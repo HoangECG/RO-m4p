@@ -931,25 +931,32 @@ static void fav_toggle(const char *path) {
 
 // Ngôi sao năm cánh tâm (cx, cy), bán kính r: tô đen (đã gắn sao) hoặc chỉ viền.
 static void star(int cx, int cy, int r, bool filled) {
+    // Cánh mềm: ngôi sao nhỏ hơn được nới đều ra `soft` điểm ảnh nên đầu cánh bo tròn.
+    const float soft = (float)r * 0.24f, stroke = 2.5f, size = (float)r - soft;
     float vx[10], vy[10];
-    for (int pass = 0; pass < (filled ? 1 : 2); ++pass) {
-        const float size = pass ? (float)r - 5.5f : (float)r;
-        for (int i = 0; i < 10; ++i) {
-            const float a = (float)(i * 36 - 90) * 3.14159265f / 180, rad = i & 1 ? size * 0.42f : size;
-            vx[i] = (float)cx + rad * cosf(a);
-            vy[i] = (float)cy + rad * sinf(a);
-        }
-        for (int y = cy - r; y <= cy + r; ++y) {
-            for (int x = cx - r; x <= cx + r; ++x) {
-                bool inside = false;
-                for (int i = 0, j = 9; i < 10; j = i++) {
-                    if ((vy[i] > (float)y) != (vy[j] > (float)y) &&
-                        (float)x < (vx[j] - vx[i]) * ((float)y - vy[i]) / (vy[j] - vy[i]) + vx[i]) {
-                        inside = !inside;
-                    }
+    for (int i = 0; i < 10; ++i) {
+        const float a = (float)(i * 36 - 90) * 3.14159265f / 180, rad = i & 1 ? size * 0.5f : size;
+        vx[i] = (float)cx + rad * cosf(a);
+        vy[i] = (float)cy + rad * sinf(a);
+    }
+    for (int y = cy - r; y <= cy + r; ++y) {
+        for (int x = cx - r; x <= cx + r; ++x) {
+            bool inside = false;
+            float best = 1e9f;   // bình phương khoảng cách tới cạnh gần nhất
+            for (int i = 0, j = 9; i < 10; j = i++) {
+                if ((vy[i] > (float)y) != (vy[j] > (float)y) &&
+                    (float)x < (vx[j] - vx[i]) * ((float)y - vy[i]) / (vy[j] - vy[i]) + vx[i]) {
+                    inside = !inside;
                 }
-                if (inside) fill(x, y, 1, 1, pass ? WHITE : BLACK);
+                const float ex = vx[j] - vx[i], ey = vy[j] - vy[i], px = (float)x - vx[i], py = (float)y - vy[i];
+                float t = (px * ex + py * ey) / (ex * ex + ey * ey);
+                t = t < 0 ? 0 : t > 1 ? 1 : t;
+                const float dx = px - t * ex, dy = py - t * ey;
+                if (dx * dx + dy * dy < best) best = dx * dx + dy * dy;
             }
+            const float in = soft - stroke;
+            if (!inside && best > soft * soft) continue;
+            fill(x, y, 1, 1, filled || (!inside && best > in * in) ? BLACK : WHITE);
         }
     }
 }
