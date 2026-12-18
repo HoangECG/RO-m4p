@@ -13,7 +13,7 @@ File này là bản tổng hợp đầy đủ để bắt đầu viết ROM. Th�
 | M0 (bản chẩn đoán) | **Đạt trên máy thật ngày 2026-12-18** (build và ghi từ Windows, cổng COM3) |
 | Sao lưu flash gốc | Xong ngày 2026-12-18: 16.777.216 byte, SHA-256 `33F7F982B8A6B5BC1D3EC616F5E8993BFC3C60B564252CD6D6E55F3E1A21B2B4`, lưu ở `backup/metalio-backup-16MB.bin` trong thư mục dự án (log M0 ở `backup/logs/`) |
 | Lưu ảnh (bóng chữ) | Chủ máy báo màn hình còn lưu ảnh chữ. Đã làm theo CrossPoint (mục 7.4): sóng lật trang 36 pha, cứ N trang một lần GC16 đầy đủ 48 pha trên mọi điểm ảnh, VCOM mức trung bình 1600 mV. Đã chạy trên máy (lật trang 489 ms, làm sạch 640 ms, không lỗi; N lưu qua lần khởi động lại); chờ chủ máy nhìn và xác nhận hết bóng chữ |
-| Việc kế tiếp | M2 (bộ đọc) làm thẳng trên máy thật |
+| M2 | Đang làm, thẳng trên máy thật. Xong: gắn thẻ nhớ. Kế tiếp: vẽ chữ tiếng Việt bằng FreeType + Roboto, rồi TXT |
 | M1 (panel và cảm ứng) | **Đạt ngày 2026-12-18**: hình thử đúng, cảm ứng và phím viền đúng toạ độ, có số đo waveform, core dump chạy |
 | Việc kế tiếp cần máy | M2: thẻ nhớ (5.9); M3: lật trang nhanh |
 
@@ -330,7 +330,8 @@ Một pha mất khoảng 12,6 ms. Mỗi lần vẽ cộng thêm 26 ms tính đi�
 - [ ] **[SIM]** Ngắt dòng, dàn trang, vẽ trang (6.10–6.12).
 - [ ] **[SIM]** Vị trí đọc và điều hướng (6.13, 6.14).
 - [ ] **[SIM]** Test: sách mẫu sinh bằng script (tiếng Việt, chương dài, ảnh, EPUB lỗi); so ảnh trang với ảnh chuẩn.
-- [ ] **[MÁY]** Thẻ nhớ (5.9); mở một cuốn EPUB cố định; lật trang bằng phím và chạm.
+- [x] **[MÁY]** Thẻ nhớ (5.9): `firmware/main/sdcard.c`. Thẻ 16 GB của chủ máy gắn được ở 4-bit, 20 MHz, tên file dài UTF-8; thư mục gốc có `books`, `bookshelf`, `fonts` (log `backup/logs/m2-sd-boot.txt`). Chưa làm: unmount và kéo chân về 0 trước khi ngủ (làm cùng M6).
+- [ ] **[MÁY]** Mở một cuốn EPUB cố định; lật trang bằng phím và chạm.
 
 Đạt khi: test trên Mac qua hết; trên máy đọc được EPUB và TXT tiếng Việt, tắt/bật vẫn đúng trang.
 

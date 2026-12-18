@@ -28,6 +28,7 @@
 #include "epdiy.h"
 #include "font8x8_basic.h"
 #include "my_waveform.h"
+#include "sdcard.h"
 
 #define W DISPLAY_WIDTH   // 684, màn hình dọc
 #define H DISPLAY_HEIGHT  // 1216
@@ -564,6 +565,7 @@ void app_main(void) {
 
     touch_init();
     light_init();
+    if (sd_mount()) sd_list(SD_MOUNT_POINT);
     ESP_LOGI(TAG, "keys: Vol+/Vol-/NEXT/PREV = turn page, HOME = next test pattern, AI short = light, "
                   "AI hold = change clean interval, POWER short = ghost test, hold POWER 3 s = off, "
                   "hold Vol+ and Vol- 3 s = crash test");
@@ -591,6 +593,7 @@ void app_main(void) {
             pattern = (pattern + (ch == '+' ? 1 : PATTERN_COUNT - 1)) % PATTERN_COUNT;
             show_pattern(pattern);
         }
+        if (ch == 's' && sd_mount()) sd_list(SD_MOUNT_POINT);  // s = gắn thẻ nhớ (nếu chưa) và liệt kê
         int turn = ch == 'n' ? 1 : ch == 'p' ? -1 : 0;
         bool cycle_clean = ch == 'c';
 
