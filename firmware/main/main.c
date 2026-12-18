@@ -1,128 +1,301 @@
-// M0: bản chẩn đoán phần cứng cho Metalio E-Ink 4 Plus.
-// Kiểm tra bus I2C, bộ mở rộng IO, phím, pin và đèn nền. KHÔNG điều khiển panel e-ink.
-// Chân và mức điện lấy từ config.h và epd_board_adapter.c của hãng (xem docs/metalio-4plus.yaml).
+// M1: bản thử panel và cảm ứng cho Metalio E-Ink 4 Plus.
+// Panel, bus I2C và bộ mở rộng IO do mã của hãng (components/vendor_epd) điều khiển;
+// file này chỉ gọi vào đó theo đúng trình tự hãng dùng trong epd_refresh.cc.
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "driver/gpio.h"
-#include "driver/i2c_master.h"
 #include "driver/ledc.h"
+#include "driver/uart.h"
+#include "esp_core_dump.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_system.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
-#define PIN_I2C_SDA 0
-#define PIN_I2C_SCL 1
-#define PIN_FL_COOL 6
-#define PIN_FL_WARM 7
-#define PIN_USB_ANA_SW 36  // cao = cổng USB-C nối vào USB Serial/JTAG
-#define PIN_BOOT 61        // nút AI, nhấn = mức thấp
+#include "boards/common/bus/i2c/shared_i2c_bus.h"
+#include "config.h"
+#include "epd_board_adapter.h"
+#include "epd_highlevel.h"
+#include "epd_panel.h"
+#include "epdiy.h"
+#include "font8x8_basic.h"
+#include "my_waveform.h"
 
-#define ADDR_EXPANDER 0x20  // TCA9555
-#define ADDR_GAUGE 0x55     // BQ27220
+#define W DISPLAY_WIDTH   // 684, màn hình dọc
+#define H DISPLAY_HEIGHT  // 1216
+#define WHITE 0xF0
+#define BLACK 0x00
 
-// Thanh ghi TCA9555: mỗi thanh ghi là một cặp (Port0, Port1)
-#define TCA_REG_INPUT 0x00
-#define TCA_REG_OUTPUT 0x02
-#define TCA_REG_CONFIG 0x06  // bit 1 = chân vào
-
-// Port0: bit5 = nguồn màn hình/camera (bật). Các chân điều khiển TPS65185, rung, loa giữ ở 0.
-#define P0_OUTPUT 0x20
-#define P0_INPUTS 0xC0
-// Port1: bit2 = reset cảm ứng (cao = chạy), bit4 = nguồn chung (bật), bit3 = xung tắt nguồn (thấp).
-#define P1_OUTPUT 0x14
-#define P1_INPUTS 0xE3
 #define P1_VOL_UP 0x01
 #define P1_VOL_DOWN 0x02
-#define P1_PWR_PULSE 0x08
 #define P1_POWER 0x80
 
-#define FL_DUTY_MAX (1023 * 10 / 100)  // hãng giới hạn mỗi kênh ở 10% duty
-#define POWER_OFF_HOLD_MS 3000
+#define FL_DUTY_MAX (1023 * BOARD_FRONTLIGHT_MAX_OUTPUT_PERCENT / 100)
 #define POLL_MS 20
+#define PATTERN_COUNT 4
 
-static const char *TAG = "m0";
-static i2c_master_bus_handle_t bus;
-static i2c_master_dev_handle_t expander;
-static i2c_master_dev_handle_t gauge;
+static const char *TAG = "m1";
+static EpdiyHighlevelState *hl;
+static bool panel_state_unknown = true;  // chưa biết trên kính đang có hình gì
 
-static i2c_master_dev_handle_t add_device(uint8_t addr) {
-    const i2c_device_config_t cfg = {
-        .dev_addr_length = I2C_ADDR_BIT_LEN_7,
-        .device_address = addr,
-        .scl_speed_hz = 100000,
-    };
-    i2c_master_dev_handle_t dev = NULL;
-    ESP_ERROR_CHECK(i2c_master_bus_add_device(bus, &cfg, &dev));
-    return dev;
+// ---------- Vẽ theo toạ độ màn hình dọc ----------
+
+// Dọc -> ngang gốc của panel, giống epd_logical_to_physical của hãng.
+static void fill(int x, int y, int w, int h, uint8_t color) {
+    const EpdRect r = {.x = y, .y = W - x - w, .width = h, .height = w};
+    epd_fill_rect(r, color, hl->front_fb);
 }
 
-static esp_err_t expander_write(uint8_t reg, uint8_t port0, uint8_t port1) {
-    const uint8_t data[3] = {reg, port0, port1};
-    return i2c_master_transmit(expander, data, sizeof(data), 100);
-}
-
-// Trả về mức Port1, hoặc -1 nếu đọc lỗi. Đọc cả hai port cũng xoá ngắt của TCA9555.
-static int expander_read_port1(void) {
-    const uint8_t reg = TCA_REG_INPUT;
-    uint8_t in[2];
-    if (i2c_master_transmit_receive(expander, &reg, 1, in, 2, 100) != ESP_OK) return -1;
-    return in[1];
-}
-
-static bool expander_init(void) {
-    // Ghi mức ra trước rồi mới đổi hướng, để không chân nào bật nhầm khi chuyển thành chân ra.
-    if (expander_write(TCA_REG_OUTPUT, P0_OUTPUT, P1_OUTPUT) != ESP_OK) return false;
-    if (expander_write(TCA_REG_CONFIG, P0_INPUTS, P1_INPUTS) != ESP_OK) return false;
-    return expander_read_port1() >= 0;
-}
-
-static const char *device_name(uint8_t addr) {
-    switch (addr) {
-        case 0x18:
-        case 0x19: return "SC7A20H accelerometer";
-        case 0x20: return "TCA9555 IO expander";
-        case 0x38: return "FT6336U touch";
-        case 0x51: return "PCF8563 RTC";
-        case 0x55: return "BQ27220 fuel gauge";
-        case 0x68: return "TPS65185 panel PMIC";
-        case 0x6B: return "CX25601N charger";
-        default: return "unknown";
-    }
-}
-
-// Chỉ thăm dò địa chỉ, không đọc thanh ghi: hãng ghi chú đọc mù có thể làm treo BQ27220.
-static void scan_bus(void) {
-    static const uint8_t expected[] = {0x19, 0x20, 0x38, 0x51, 0x55, 0x6B};
-    uint8_t found_expected = 0;
-    for (uint8_t addr = 0x08; addr < 0x78; ++addr) {
-        if (i2c_master_probe(bus, addr, 50) != ESP_OK) continue;
-        ESP_LOGI(TAG, "I2C 0x%02X %s", addr, device_name(addr));
-        for (size_t i = 0; i < sizeof(expected); ++i) {
-            if (expected[i] == addr) ++found_expected;
+static void text(int x, int y, int scale, const char *s) {
+    for (; *s; ++s, x += 8 * scale) {
+        const char *glyph = font8x8_basic[(unsigned char)*s & 0x7F];
+        for (int row = 0; row < 8; ++row) {
+            for (int col = 0; col < 8; ++col) {
+                if (glyph[row] & (1 << col)) fill(x + col * scale, y + row * scale, scale, scale, BLACK);
+            }
         }
     }
-    // TPS65185 (0x68) đang ngủ nên thường không trả lời ở bước này.
-    ESP_LOGI(TAG, "I2C scan: %u of %u expected devices found", found_expected, (unsigned)sizeof(expected));
 }
 
-static int gauge_read(uint8_t reg) {
-    uint8_t v[2];
-    if (i2c_master_transmit_receive(gauge, &reg, 1, v, 2, 100) != ESP_OK) return -1;
-    return v[0] | (v[1] << 8);
+static void draw_bars(void) {
+    for (int g = 0; g < 16; ++g) {
+        fill(0, g * (H / 16), W, H / 16, (uint8_t)(g << 4));
+        char label[4] = {(char)('0' + g / 10), (char)('0' + g % 10), 0, 0};
+        fill(8, g * (H / 16) + 8, 56, 32, WHITE);
+        text(12, g * (H / 16) + 12, 3, label);
+    }
 }
 
-static void log_battery(void) {
-    const int mv = gauge_read(0x08);
-    const int ma = gauge_read(0x0C);
-    const int soc = gauge_read(0x2C);
-    if (mv < 0 || ma < 0 || soc < 0) {
-        ESP_LOGW(TAG, "battery: gauge read failed");
+static void draw_text_page(int variant) {
+    static const char *lines[] = {
+        "The quick brown fox jumps",  "over the lazy dog. 0123456789",
+        "Sphinx of black quartz,",    "judge my vow. RO-m4p M1 test.",
+        "Pack my box with five dozen", "liquor jugs! (iI lL 1 oO 0)",
+    };
+    text(24, 16, 3, variant ? "PAGE B  [top of screen]" : "PAGE A  [top of screen]");
+    for (int i = 0; i < 30; ++i) text(24, 64 + i * 30, 3, lines[(i + variant) % 6]);
+    for (int i = 0; i < 12; ++i) text(24, 980 + i * 18, 2, lines[(i + variant * 3) % 6]);
+}
+
+static void draw_alignment(void) {
+    fill(0, 0, W, 2, BLACK);
+    fill(0, H - 2, W, 2, BLACK);
+    fill(0, 0, 2, H, BLACK);
+    fill(W - 2, 0, 2, H, BLACK);
+    for (int x = 100; x < W; x += 100) fill(x, 0, 1, H, BLACK);
+    for (int y = 100; y < H; y += 100) fill(0, y, W, 1, BLACK);
+    // Ô caro 1 px ở bốn góc và giữa: lộ ra sọc hoặc lệch cột.
+    static const int spots[5][2] = {{10, 10}, {W - 74, 10}, {10, H - 74}, {W - 74, H - 74}, {W / 2 - 32, H / 2 - 32}};
+    for (int s = 0; s < 5; ++s) {
+        for (int y = 0; y < 64; ++y) {
+            for (int x = y & 1; x < 64; x += 2) fill(spots[s][0] + x, spots[s][1] + y, 1, 1, BLACK);
+        }
+    }
+    fill(110, 30, 330, 40, WHITE);
+    text(116, 38, 3, "TOP-LEFT 684x1216");
+    fill(110, H - 70, 290, 40, WHITE);
+    text(116, H - 62, 3, "BOTTOM-LEFT");
+}
+
+static void draw_pattern(int pattern, int variant) {
+    epd_hl_set_all_white(hl);
+    if (pattern == 1) draw_bars();
+    if (pattern == 2) draw_text_page(variant);
+    if (pattern == 3) draw_alignment();
+}
+
+// ---------- Làm mới màn hình ----------
+
+static int phases_of(const EpdWaveform *wf, int mode) {
+    for (int i = 0; i < wf->num_modes; ++i) {
+        if (wf->mode_data[i]->type == mode) return wf->mode_data[i]->range_data[0]->phases;
+    }
+    return -1;
+}
+
+// Vẽ front_fb ra kính và ghi thời gian. full = vẽ mọi điểm ảnh; ngược lại chỉ điểm ảnh thay đổi.
+static void refresh(const char *name, const EpdWaveform *wf, enum EpdDrawMode mode, bool full) {
+    epd_hl_waveform(hl, wf);
+    const int64_t t0 = esp_timer_get_time();
+    epd_poweron();
+    const int64_t t1 = esp_timer_get_time();
+    enum EpdDrawError err = EPD_DRAW_EMPTY_LINE_QUEUE;
+    if (epd_board_adapter_tps_ok()) {
+        if (panel_state_unknown) {
+            err = epd_clear_checked();
+            if (err == EPD_DRAW_SUCCESS) err = epd_hl_update_screen_from_white(hl, mode, 25);
+        } else if (full) {
+            err = epd_hl_update_screen_full(hl, mode, 25);
+        } else {
+            err = epd_hl_update_screen(hl, (enum EpdDrawMode)(mode | MODE_EQUALIZE_BLACK), 25);
+        }
+    }
+    const int64_t t2 = esp_timer_get_time();
+    epd_poweroff();
+    const bool was_unknown = panel_state_unknown;
+    panel_state_unknown = err != EPD_DRAW_SUCCESS;
+    const int phases = phases_of(wf, mode);
+    const int draw_ms = (int)((t2 - t1) / 1000);
+    ESP_LOGI(TAG, "refresh %s: phases=%d %s%s poweron=%d ms draw=%d ms (%d ms/phase) err=0x%x", name, phases,
+             full ? "full" : "changed-only", was_unknown ? " after-clear" : "", (int)((t1 - t0) / 1000), draw_ms,
+             phases > 0 && !was_unknown ? draw_ms / phases : 0, (unsigned)err);
+}
+
+static void show_pattern(int pattern) {
+    static const char *names[PATTERN_COUNT] = {"white", "16-gray-bars", "text-page", "alignment"};
+    ESP_LOGI(TAG, "pattern %d: %s", pattern, names[pattern]);
+    draw_pattern(pattern, 0);
+    refresh("GC16", &MY_WAVEFORM, MODE_GC16, true);
+}
+
+// Đổi qua lại giữa hai trang chữ bằng từng waveform của hãng để lấy số đo cho M3.
+static void benchmark(void) {
+    const struct {
+        const char *name;
+        const EpdWaveform *wf;
+        enum EpdDrawMode mode;
+        bool full;
+    } steps[] = {
+        {"GC16-48 full", &MY_WAVEFORM, MODE_GC16, true},
+        {"DU-20", &MY_WAVEFORM, MODE_DU, false},
+        {"DU-14", my_waveform_fast_du(), MODE_DU, false},
+        {"DU-8", my_waveform_short_du(), MODE_DU, false},
+        {"GL16-48", &MY_WAVEFORM, MODE_GL16, false},
+        {"GL16-37", my_waveform_fast(), MODE_GL16, false},
+        {"GL16-gray8-30", my_waveform_gray8(), MODE_GL16, false},
+        {"GC16-36 full", my_waveform_fast(), MODE_GC16, true},
+    };
+    ESP_LOGI(TAG, "benchmark start");
+    for (size_t i = 0; i < sizeof(steps) / sizeof(steps[0]); ++i) {
+        if (steps[i].wf == NULL) {
+            ESP_LOGW(TAG, "refresh %s: waveform not available", steps[i].name);
+            continue;
+        }
+        draw_pattern(2, (int)(i & 1));
+        refresh(steps[i].name, steps[i].wf, steps[i].mode, steps[i].full);
+        vTaskDelay(pdMS_TO_TICKS(1500));
+    }
+    ESP_LOGI(TAG, "benchmark done");
+}
+
+// ---------- VCOM từ chip Bluetooth audio ----------
+
+// Trả về VCOM (mV, số dương) đọc từ bản ghi "V1|-mV|panel" ở slot 470, hoặc 0 nếu không đọc được.
+static int read_vcom_mv(void) {
+    const uart_config_t cfg = {
+        .baud_rate = 115200,
+        .data_bits = UART_DATA_8_BITS,
+        .parity = UART_PARITY_DISABLE,
+        .stop_bits = UART_STOP_BITS_1,
+        .flow_ctrl = UART_HW_FLOWCTRL_DISABLE,
+    };
+    if (uart_driver_install(UART_NUM_1, 1024, 0, 0, NULL, 0) != ESP_OK) return 0;
+    uart_param_config(UART_NUM_1, &cfg);
+    uart_set_pin(UART_NUM_1, BT_AUDIO_TX_PIN, BT_AUDIO_RX_PIN, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE);
+
+    int result = 0;
+    static char buf[512];
+    for (int attempt = 1; attempt <= 6 && result == 0; ++attempt) {
+        static const char cmd[] = "AT+RDATA=470\r\n";
+        uart_flush_input(UART_NUM_1);
+        uart_write_bytes(UART_NUM_1, cmd, sizeof(cmd) - 1);
+        int len = 0;
+        const int64_t deadline = esp_timer_get_time() + 1800000;
+        const char *record = NULL;
+        while (esp_timer_get_time() < deadline && record == NULL) {
+            const int n = uart_read_bytes(UART_NUM_1, buf + len, sizeof(buf) - 1 - len, pdMS_TO_TICKS(50));
+            if (n > 0) len += n;
+            buf[len] = 0;
+            record = strstr(buf, "AT+RDATA=470,V1|");
+            if (record && !strchr(record, '\n')) record = NULL;  // chờ đủ dòng
+            if (len >= (int)sizeof(buf) - 1) break;
+        }
+        for (int i = 0; i < len; ++i) {
+            if (buf[i] == '\r' || buf[i] == '\n') buf[i] = ' ';
+        }
+        ESP_LOGI(TAG, "vcom attempt %d: %d bytes: %s", attempt, len, buf);
+        if (strstr(buf, "ERROR")) break;  // chip đã trả lời: không có bản ghi, thử lại cũng vậy
+        if (record) {
+            const int mv = -atoi(record + 16);
+            if (mv >= EPD_VCOM_MIN_MV && mv <= EPD_VCOM_MAX_MV && mv % 10 == 0) result = mv;
+        }
+    }
+    if (result == 0) {
+        // Phân biệt "chip không trả lời" với "chưa có bản ghi hiệu chỉnh": hỏi phiên bản chip.
+        static const char ver[] = "AT+GVER=1\r\n";
+        uart_flush_input(UART_NUM_1);
+        uart_write_bytes(UART_NUM_1, ver, sizeof(ver) - 1);
+        const int n = uart_read_bytes(UART_NUM_1, buf, sizeof(buf) - 1, pdMS_TO_TICKS(1000));
+        buf[n > 0 ? n : 0] = 0;
+        for (int i = 0; i < n; ++i) {
+            if (buf[i] == '\r' || buf[i] == '\n') buf[i] = ' ';
+        }
+        ESP_LOGI(TAG, "vcom: chip version reply: %d bytes: %s", n, buf);
+    }
+    uart_driver_delete(UART_NUM_1);
+    return result;
+}
+
+// ---------- Cảm ứng FT6336U ----------
+
+static bool touch_read(uint8_t reg, uint8_t *out, size_t n) {
+    if (!shared_i2c_bus_lock(100)) return false;
+    const esp_err_t err = shared_i2c_bus_transmit_receive_locked(I2C_NUM_1, TOUCH_I2C_ADDR, &reg, 1, out, n, 50);
+    shared_i2c_bus_unlock();
+    return err == ESP_OK;
+}
+
+static void touch_init(void) {
+    epd_board_adapter_tp_reset();
+    gpio_set_direction(TOUCH_INT_PIN, GPIO_MODE_INPUT);
+    gpio_set_pull_mode(TOUCH_INT_PIN, GPIO_PULLUP_ONLY);
+    uint8_t chip = 0, fw = 0;
+    const bool ok = touch_read(0xA3, &chip, 1) && touch_read(0xA6, &fw, 1);
+    ESP_LOGI(TAG, "touch: %s chip=0x%02X fw=0x%02X%s", ok ? "ok" : "FAILED", chip, fw,
+             ok && fw != 0x04 ? " (vendor expects fw 0x04)" : "");
+}
+
+// Gọi mỗi vòng lặp. Ghi toạ độ lúc chạm và lúc nhả; vẽ dấu cộng tại điểm chạm.
+static void touch_poll(void) {
+    static bool down;
+    static int last_x, last_y;
+    uint8_t b[5];
+    if (!down && gpio_get_level(TOUCH_INT_PIN) != 0) return;
+    if (!touch_read(0x02, b, sizeof(b))) return;
+    const int count = b[0] & 0x0F;
+    const int event = b[1] >> 6;  // 0 = chạm, 1 = nhả, 2 = đang giữ
+    if (count == 0 || count > 2 || event == 1) {
+        if (down) ESP_LOGI(TAG, "touch up at raw x=%d y=%d", last_x, last_y);
+        down = false;
         return;
     }
-    ESP_LOGI(TAG, "battery: %d mV, %d mA, %d %%", mv, (int16_t)ma, soc);
+    last_x = ((b[1] & 0x0F) << 8) | b[2];
+    last_y = ((b[3] & 0x0F) << 8) | b[4];
+    if (down) return;
+    down = true;
+    if (last_y > H) {
+        const char *key = abs(last_x - TOUCH_VK_HOME_X) <= TOUCH_VK_TOL   ? "HOME"
+                          : abs(last_x - TOUCH_VK_PREV_X) <= TOUCH_VK_TOL ? "PREV"
+                          : abs(last_x - TOUCH_VK_NEXT_X) <= TOUCH_VK_TOL ? "NEXT"
+                                                                          : "?";
+        ESP_LOGI(TAG, "touch down bezel %s raw x=%d y=%d", key, last_x, last_y);
+        return;
+    }
+    ESP_LOGI(TAG, "touch down raw x=%d y=%d points=%d", last_x, last_y, count);
+    const int x = last_x < 20 ? 20 : last_x > W - 21 ? W - 21 : last_x;
+    const int y = last_y < 20 ? 20 : last_y > H - 21 ? H - 21 : last_y;
+    fill(x - 20, y - 1, 41, 3, BLACK);
+    fill(x - 1, y - 20, 3, 41, BLACK);
+    refresh("DU-14 touch mark", my_waveform_fast_du(), MODE_DU, false);
 }
+
+// ---------- Đèn nền ----------
 
 static void light_init(void) {
     const ledc_timer_config_t timer = {
@@ -133,7 +306,7 @@ static void light_init(void) {
         .clk_cfg = LEDC_AUTO_CLK,
     };
     ESP_ERROR_CHECK(ledc_timer_config(&timer));
-    const int pins[2] = {PIN_FL_COOL, PIN_FL_WARM};
+    const int pins[2] = {FL_COOL_PIN, FL_WARM_PIN};
     for (int ch = 0; ch < 2; ++ch) {
         const ledc_channel_config_t channel = {
             .gpio_num = pins[ch],
@@ -146,101 +319,127 @@ static void light_init(void) {
     }
 }
 
-// percent: 0..100 của mức tối đa hãng cho phép; hai kênh lạnh và ấm bằng nhau.
-static void light_set(int percent) {
-    const uint32_t duty = FL_DUTY_MAX * percent / 100;
+static void light_set(bool on) {
+    const uint32_t duty = on ? FL_DUTY_MAX * 60 / 100 : 0;
     for (int ch = 0; ch < 2; ++ch) {
         ledc_set_duty(LEDC_LOW_SPEED_MODE, (ledc_channel_t)ch, duty);
         ledc_update_duty(LEDC_LOW_SPEED_MODE, (ledc_channel_t)ch);
     }
-    ESP_LOGI(TAG, "light: %d %% (duty %u of 1023)", percent, (unsigned)duty);
+    ESP_LOGI(TAG, "light %s", on ? "on" : "off");
 }
 
-// Trình tự tắt nguồn của hãng: 15 xung trên P1.3, mỗi mức 100 ms.
-static void power_off(void) {
-    ESP_LOGI(TAG, "power off");
-    light_set(0);
-    for (int i = 0; i < 15; ++i) {
-        expander_write(TCA_REG_OUTPUT, P0_OUTPUT, P1_OUTPUT | P1_PWR_PULSE);
-        vTaskDelay(pdMS_TO_TICKS(100));
-        expander_write(TCA_REG_OUTPUT, P0_OUTPUT, P1_OUTPUT);
-        vTaskDelay(pdMS_TO_TICKS(100));
+// ---------- Phím ----------
+
+typedef struct {
+    const char *name;
+    int long_ms;
+    int held_ms;
+    bool armed;       // đã thấy phím nhả ít nhất một lần kể từ khi bật máy
+    bool long_fired;
+} btn_t;
+
+typedef enum { KEY_NONE, KEY_SHORT, KEY_LONG } key_event_t;
+
+// Bấm ngắn báo lúc nhả; giữ báo ngay khi đủ thời gian.
+static key_event_t key_update(btn_t *k, bool pressed) {
+    if (!pressed) {
+        const bool was_short = k->armed && k->held_ms >= 30 && !k->long_fired;
+        k->armed = true;
+        k->held_ms = 0;
+        k->long_fired = false;
+        if (was_short) ESP_LOGI(TAG, "key %s short", k->name);
+        return was_short ? KEY_SHORT : KEY_NONE;
     }
-    ESP_LOGW(TAG, "still powered (USB connected?)");
+    if (!k->armed) return KEY_NONE;
+    k->held_ms += POLL_MS;
+    if (k->long_ms > 0 && !k->long_fired && k->held_ms >= k->long_ms) {
+        k->long_fired = true;
+        ESP_LOGI(TAG, "key %s long", k->name);
+        return KEY_LONG;
+    }
+    return KEY_NONE;
 }
 
 void app_main(void) {
-    ESP_LOGI(TAG, "RO-m4p M0 diagnostic, reset reason %d", (int)esp_reset_reason());
+    ESP_LOGI(TAG, "RO-m4p M1 panel + touch test, reset reason %d", (int)esp_reset_reason());
+    ESP_LOGI(TAG, "PSRAM free %u KB, internal free %u KB", (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024),
+             (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024));
+    if (esp_core_dump_image_check() == ESP_OK) {
+        ESP_LOGW(TAG, "core dump: found one from a previous crash, erasing it");
+        esp_core_dump_image_erase();
+    } else {
+        ESP_LOGI(TAG, "core dump: none stored");
+    }
 
-    gpio_set_direction(PIN_USB_ANA_SW, GPIO_MODE_OUTPUT);
-    gpio_set_level(PIN_USB_ANA_SW, 1);
-    gpio_set_direction(PIN_BOOT, GPIO_MODE_INPUT);
-    gpio_set_pull_mode(PIN_BOOT, GPIO_PULLUP_ONLY);
+    gpio_set_direction(BOOT_BUTTON_GPIO, GPIO_MODE_INPUT);
+    gpio_set_pull_mode(BOOT_BUTTON_GPIO, GPIO_PULLUP_ONLY);
 
-    const i2c_master_bus_config_t bus_cfg = {
-        .i2c_port = I2C_NUM_1,
-        .sda_io_num = PIN_I2C_SDA,
-        .scl_io_num = PIN_I2C_SCL,
-        .clk_source = I2C_CLK_SRC_DEFAULT,
-        .glitch_ignore_cnt = 7,
-        .flags.enable_internal_pullup = true,
-    };
-    ESP_ERROR_CHECK(i2c_new_master_bus(&bus_cfg, &bus));
-    expander = add_device(ADDR_EXPANDER);
-    gauge = add_device(ADDR_GAUGE);
+    // Hãng: bus I2C, bộ mở rộng IO, nguồn, bus panel, bật thử rồi tắt TPS65185.
+    if (!EpdPanel_Init()) {
+        ESP_LOGE(TAG, "panel init FAILED (ioexp=%d tps=%d); nothing will be drawn", epd_board_adapter_ioexp_ok(),
+                 epd_board_adapter_tps_ok());
+    }
+    hl = EpdPanel_GetHighlevelState();
+    const bool panel_ok = EpdPanel_IsReady();
 
-    const bool expander_ok = expander_init();
-    ESP_LOGI(TAG, "IO expander: %s", expander_ok ? "ok" : "FAILED");
-    vTaskDelay(pdMS_TO_TICKS(300));  // nguồn ổn định và chip cảm ứng khởi động xong
-    scan_bus();
-    log_battery();
+    const int vcom = read_vcom_mv();
+    ESP_LOGI(TAG, "vcom: %d mV (%s)", vcom ? vcom : EPD_VCOM_MV, vcom ? "from panel calibration record" : "DEFAULT, record not read");
+    epd_set_vcom(vcom ? vcom : EPD_VCOM_MV);
+
+    touch_init();
     light_init();
-    ESP_LOGI(TAG, "keys: AI = light on/off, Vol+/Vol- = brightness, hold POWER 3 s = power off");
+    ESP_LOGI(TAG, "keys: Vol+/Vol- = next/previous pattern, AI short = light, AI hold = refresh benchmark, "
+                  "hold POWER 3 s = off, hold Vol+ and Vol- 3 s = crash test");
 
+    int pattern = 1;
+    if (panel_ok) show_pattern(pattern);
+
+    btn_t k_ai = {.name = "AI", .long_ms = BOARD_BOOT_LONG_PRESS_MS};
+    btn_t k_up = {.name = "Vol+"};
+    btn_t k_down = {.name = "Vol-"};
+    btn_t k_power = {.name = "POWER", .long_ms = BOARD_POWER_LONG_PRESS_MS};
     bool light_on = false;
-    int light_percent = 60;
-    bool boot_was = false;
-    int port1_was = 0xFF;
-    int power_held_ms = 0;
-    bool power_armed = false;
-    int since_battery_ms = 0;
+    int both_vol_ms = 0;
 
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(POLL_MS));
 
-        const bool boot = gpio_get_level(PIN_BOOT) == 0;
-        if (boot && !boot_was) {
+        // Điều khiển từ máy tính qua cổng log: b = đo các waveform, + / - = đổi hình thử.
+        const int ch = fgetc(stdin);
+        if (panel_ok && ch == 'b') benchmark();
+        if (panel_ok && (ch == '+' || ch == '-')) {
+            pattern = (pattern + (ch == '+' ? 1 : PATTERN_COUNT - 1)) % PATTERN_COUNT;
+            show_pattern(pattern);
+        }
+
+        const key_event_t ai = key_update(&k_ai, gpio_get_level(BOOT_BUTTON_GPIO) == 0);
+        if (ai == KEY_SHORT) {
             light_on = !light_on;
-            ESP_LOGI(TAG, "key AI");
-            light_set(light_on ? light_percent : 0);
+            light_set(light_on);
         }
-        boot_was = boot;
+        if (ai == KEY_LONG && panel_ok) benchmark();
 
-        const int port1 = expander_ok ? expander_read_port1() : -1;
-        if (port1 >= 0) {
-            const int pressed = port1_was & ~port1;  // phím nhấn = mức thấp
-            if (pressed & (P1_VOL_UP | P1_VOL_DOWN)) {
-                light_percent += (pressed & P1_VOL_UP) ? 20 : -20;
-                if (light_percent > 100) light_percent = 100;
-                if (light_percent < 20) light_percent = 20;
-                ESP_LOGI(TAG, "key Vol%c", (pressed & P1_VOL_UP) ? '+' : '-');
-                if (light_on) light_set(light_percent);
-            }
-            if (pressed & P1_POWER) ESP_LOGI(TAG, "key POWER");
-            // Chỉ tính giữ POWER sau khi phím đã được nhả một lần, để lần giữ phím lúc bật máy không tắt máy lại.
-            if (port1 & P1_POWER) power_armed = true;
-            power_held_ms = (port1 & P1_POWER) ? 0 : power_held_ms + POLL_MS;
-            if (power_armed && power_held_ms >= POWER_OFF_HOLD_MS) {
-                power_off();
-                power_held_ms = 0;
-            }
-            port1_was = port1;
+        uint8_t in[2];
+        if (!epd_board_adapter_ioexp_read_inputs(in)) continue;
+        const bool up = !(in[1] & P1_VOL_UP), down = !(in[1] & P1_VOL_DOWN);
+        both_vol_ms = (up && down) ? both_vol_ms + POLL_MS : 0;
+        if (both_vol_ms >= 3000) {
+            ESP_LOGW(TAG, "crash test: aborting on purpose");
+            abort();
+        }
+        const key_event_t e_up = key_update(&k_up, up && !down);
+        const key_event_t e_down = key_update(&k_down, down && !up);
+        if ((e_up == KEY_SHORT || e_down == KEY_SHORT) && panel_ok) {
+            pattern = (pattern + (e_up == KEY_SHORT ? 1 : PATTERN_COUNT - 1)) % PATTERN_COUNT;
+            show_pattern(pattern);
+        }
+        if (key_update(&k_power, !(in[1] & P1_POWER)) == KEY_LONG) {
+            ESP_LOGI(TAG, "power off");
+            light_set(false);
+            epd_board_adapter_pwr_key_pulse_train();
+            ESP_LOGW(TAG, "still powered (USB connected?)");
         }
 
-        since_battery_ms += POLL_MS;
-        if (since_battery_ms >= 5000) {
-            since_battery_ms = 0;
-            log_battery();
-        }
+        if (panel_ok) touch_poll();
     }
 }

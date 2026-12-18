@@ -13,7 +13,8 @@ File này là bản tổng hợp đầy đủ để bắt đầu viết ROM. Th�
 | M0 (bản chẩn đoán) | **Đạt trên máy thật ngày 2026-12-18** (build và ghi từ Windows, cổng COM3) |
 | Sao lưu flash gốc | Xong ngày 2026-12-18: 16.777.216 byte, SHA-256 `33F7F982B8A6B5BC1D3EC616F5E8993BFC3C60B564252CD6D6E55F3E1A21B2B4`, lưu ở `backup/metalio-backup-16MB.bin` trong thư mục dự án (log M0 ở `backup/logs/`) |
 | Việc kế tiếp không cần máy | Dựng trình giả lập và bộ đọc sách (M2) |
-| Việc kế tiếp cần máy | M1: panel và cảm ứng |
+| M1 (panel và cảm ứng) | Panel vẽ được, đã có số đo waveform (2026-12-18). Còn chờ chủ máy nhìn hình thử, chạm thử, bấm thử phím |
+| Việc kế tiếp cần máy | Hoàn tất danh sách kiểm M1 |
 
 ## 1. Mục tiêu
 
@@ -289,14 +290,30 @@ Kết quả đo ngày 2026-12-18: 6/6 chip I2C; pin 4337–4345 mV khi cắm s�
 
 ### M1 — Panel và cảm ứng [MÁY]
 
-- [ ] Đưa mã hãng vào `vendor_epd/`, giữ nguyên, kèm giấy phép; ghi rõ commit nguồn.
-- [ ] Bật PSRAM (octal, 200 MHz).
-- [ ] Khởi tạo panel theo trình tự của hãng; đọc VCOM (5.5).
-- [ ] Hình thử: xoá trắng, 16 dải xám, một trang chữ, viền 2 px.
-- [ ] Ghi log cho từng kiểu làm mới: số pha, thời gian bật nguồn, thời gian vẽ.
-- [ ] Driver cảm ứng và phím viền; in toạ độ ra log và vẽ dấu tại điểm chạm.
-- [ ] Sự kiện phím có bấm ngắn / giữ.
-- [ ] Phân vùng core dump hoạt động.
+- [x] Đưa mã hãng vào `vendor_epd/`, giữ nguyên, kèm giấy phép; ghi rõ commit nguồn (`firmware/components/vendor_epd/README.md`).
+- [x] Bật PSRAM (octal, 200 MHz).
+- [x] Khởi tạo panel theo trình tự của hãng; đọc VCOM (5.5). Máy này không có bản ghi hiệu chỉnh nên dùng 1200 mV.
+- [ ] Hình thử: xoá trắng, 16 dải xám, một trang chữ, viền 2 px. Đã vẽ không lỗi theo log; **chờ chủ máy xác nhận bằng mắt**.
+- [x] Ghi log cho từng kiểu làm mới: số pha, thời gian bật nguồn, thời gian vẽ.
+- [ ] Driver cảm ứng và phím viền; in toạ độ ra log và vẽ dấu tại điểm chạm. Chip nhận đúng (0x64, firmware 0x04); **chờ chủ máy chạm thử**.
+- [ ] Sự kiện phím có bấm ngắn / giữ. Đã viết; **chờ chủ máy bấm thử**.
+- [ ] Phân vùng core dump hoạt động. Đã bật; **chờ thử treo có chủ đích** (giữ Vol+ và Vol− 3 giây).
+
+Số đo ngày 2026-12-18 (bản thử M1, toàn màn hình, CPU 320 MHz, log ở `backup/logs/m1-benchmark.txt`):
+
+| Waveform | Số pha | Thời gian vẽ |
+|---|---|---|
+| DU | 8 | 101 ms |
+| DU | 14 | 177 ms |
+| DU | 20 | 252 ms |
+| GL16 8 mức xám | 30 | 378 ms |
+| GC16 rút gọn | 36 | 454 ms |
+| GL16 rút gọn | 37 | 467 ms |
+| GC16 / GL16 đầy đủ | 48 | 605 ms |
+
+Một pha mất khoảng 12,6 ms. Mỗi lần vẽ cộng thêm 26 ms tính điểm ảnh thay đổi, 8 ms chép bộ đệm, và 42–49 ms bật nguồn panel nếu nguồn đang tắt. Xoá sạch màn hình (3 chu kỳ đen/trắng) mất khoảng 820 ms.
+
+Điều khiển bản thử từ máy tính: `python tools/serial_cmd.py COM3 out.txt "b:34"` chạy phép đo; `+` và `-` đổi hình thử.
 
 Đạt khi: hình thử hiện đúng, không sọc, không lệch; chạm 4 góc và 3 phím viền cho toạ độ đúng; có số thời gian một pha waveform.
 
@@ -410,8 +427,8 @@ Giả lập không thay được: tốc độ và bóng mờ thật của e-ink,
 | Việc | Hướng mặc định | Chốt khi |
 |---|---|---|
 | Thẻ định dạng exFAT | ESP-IDF 6.1 không có sẵn tuỳ chọn; bản đầu chỉ hỗ trợ FAT32 | M2 |
-| Firmware chip cảm ứng khác bản 0x04 | Chỉ cảnh báo trong log, không tự nâng cấp | M1 |
-| Chip Bluetooth audio không trả VCOM | Dùng 1200 mV | M1 |
+| Firmware chip cảm ứng khác bản 0x04 | Đã chốt: máy này đúng bản 0x04 | M1 |
+| Chip Bluetooth audio không trả VCOM | Đã chốt: chip trả lời (`AT+GVER=V1.00`) nhưng báo `AT ERROR` cho slot 470, tức máy này không có bản ghi; dùng 1200 mV như hãng | M1 |
 | Khử răng cưa ở chế độ Nét có đáng thời gian vẽ thêm | Đo ở M3 | M3 |
 | Ảnh trong sách ở chế độ Nhanh | Dither đen/trắng; trang có ảnh lớn dùng GC16 | M3 |
 | Giấy phép bản Roboto nhúng | Ghi rõ bản và giấy phép khi đưa font vào | M2 |
@@ -420,7 +437,7 @@ Giả lập không thay được: tốc độ và bóng mờ thật của e-ink,
 
 - **Không có máy để thử khi viết code.** Mỗi mốc [MÁY] cần chủ máy ghi máy và gửi log.
 - **Khối lượng lớn.** Đây là việc của nhiều phiên làm việc.
-- **E-ink có sàn vật lý.** Waveform vẫn mất vài trăm ms dù phần mềm tối ưu tới đâu; ước tính một pha khoảng 35 ms, chưa đo.
+- **E-ink có sàn vật lý.** Waveform vẫn mất 100–600 ms dù phần mềm tối ưu tới đâu; đo được một pha khoảng 12,6 ms (xem M1).
 - **Chế độ Nhanh chỉ có đen/trắng**, chữ kém mịn hơn chế độ Nét.
 - **Bảng waveform của hãng chỉ có một dải nhiệt 0–50 °C** và hãng ghi là "thử nghiệm cho tới khi có LUT của nhà máy".
 - **ESP32-S31 là target preview trong ESP-IDF 6.1.**

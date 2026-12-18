@@ -2,7 +2,9 @@
 
 Firmware cho Metalio E-Ink 4 Plus (ESP32-S31). Kế hoạch và các mốc: [../docs/PLAN.md](../docs/PLAN.md).
 
-Hiện tại là **M0: bản chẩn đoán phần cứng**. Nó chỉ kiểm tra bus I2C, phím, pin và đèn nền; không vẽ gì lên màn hình e-ink, nên màn hình sẽ giữ nguyên hình cũ.
+Hiện tại là **M1: bản thử panel và cảm ứng**. Nó vẽ hình thử lên màn hình e-ink, đo thời gian từng waveform, in toạ độ chạm; chưa đọc sách được. Phím: Vol+ / Vol− đổi hình thử, nút AI bấm ngắn bật/tắt đèn, giữ nút AI chạy phép đo waveform, giữ POWER 3 giây tắt máy, giữ Vol+ và Vol− 3 giây gây treo có chủ đích để thử core dump.
+
+Các mục "M0" bên dưới mô tả bản chẩn đoán trước đó (commit `47f8b9c`), giữ lại để tham khảo cách sao lưu, ghi máy và xem log.
 
 Ghi bản này sẽ **thay thế firmware đang có trên máy**. Sách trên thẻ nhớ không bị đụng tới.
 
