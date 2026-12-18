@@ -13,8 +13,8 @@ File này là bản tổng hợp đầy đủ để bắt đầu viết ROM. Th�
 | M0 (bản chẩn đoán) | **Đạt trên máy thật ngày 2026-12-18** (build và ghi từ Windows, cổng COM3) |
 | Sao lưu flash gốc | Xong ngày 2026-12-18: 16.777.216 byte, SHA-256 `33F7F982B8A6B5BC1D3EC616F5E8993BFC3C60B564252CD6D6E55F3E1A21B2B4`, lưu ở `backup/metalio-backup-16MB.bin` trong thư mục dự án (log M0 ở `backup/logs/`) |
 | Việc kế tiếp không cần máy | Dựng trình giả lập và bộ đọc sách (M2) |
-| M1 (panel và cảm ứng) | Panel vẽ được, đã có số đo waveform (2026-12-18). Còn chờ chủ máy nhìn hình thử, chạm thử, bấm thử phím |
-| Việc kế tiếp cần máy | Hoàn tất danh sách kiểm M1 |
+| M1 (panel và cảm ứng) | **Đạt ngày 2026-12-18**: hình thử đúng, cảm ứng và phím viền đúng toạ độ, có số đo waveform, core dump chạy |
+| Việc kế tiếp cần máy | M2: thẻ nhớ (5.9); M3: lật trang nhanh |
 
 ## 1. Mục tiêu
 
@@ -293,7 +293,7 @@ Kết quả đo ngày 2026-12-18: 6/6 chip I2C; pin 4337–4345 mV khi cắm s�
 - [x] Đưa mã hãng vào `vendor_epd/`, giữ nguyên, kèm giấy phép; ghi rõ commit nguồn (`firmware/components/vendor_epd/README.md`).
 - [x] Bật PSRAM (octal, 200 MHz).
 - [x] Khởi tạo panel theo trình tự của hãng; đọc VCOM (5.5). Máy này không có bản ghi hiệu chỉnh nên dùng 1200 mV.
-- [ ] Hình thử: xoá trắng, 16 dải xám, một trang chữ, viền 2 px. Đã vẽ không lỗi theo log; **chờ chủ máy xác nhận bằng mắt**.
+- [x] Hình thử: xoá trắng, 16 dải xám, một trang chữ, viền 2 px. Chủ máy xác nhận ngày 2026-12-18: đủ 16 mức xám, chữ đúng chiều, hình căn chỉnh đúng, dấu chạm đúng chỗ.
 - [x] Ghi log cho từng kiểu làm mới: số pha, thời gian bật nguồn, thời gian vẽ.
 - [x] Driver cảm ứng và phím viền; in toạ độ ra log và vẽ dấu tại điểm chạm. Chủ máy đã chạm thử: bốn góc, giữa và ba phím viền (HOME 100, PREV 200, NEXT 300 tại y = 1600) đều đúng toạ độ.
 - [x] Sự kiện phím có bấm ngắn / giữ.
