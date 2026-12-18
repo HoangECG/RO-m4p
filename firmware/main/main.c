@@ -37,6 +37,7 @@
 #include "gfx.h"
 #include "icons.h"
 #include <limits.h>
+#include <math.h>
 
 #include "image.h"
 #include "lang.h"
@@ -818,6 +819,7 @@ static bool light_on;
 #define ROWS_FIT(row_h) ((LIST_BOTTOM - LIST_TOP) / (row_h))
 #define LIB_ROW_H S(104)
 #define LIB_ROWS ROWS_FIT(LIB_ROW_H)
+#define LIB_STAR_W 80  // vùng ngôi sao ở mép phải mỗi dòng của Thư viện
 #define TOC_ROW_H S(65)
 #define TOC_ROWS ROWS_FIT(TOC_ROW_H)
 #define LIB_MAX 1000
@@ -882,7 +884,78 @@ static void list_frame(const char *title, int page, int count, int rows) {
     gfx_text(hl->front_fb, 32, H - S(44), 22, s, W - 64);
 }
 
+// ---------- Sách ưa thích: danh sách đường dẫn, lưu trên thẻ; gắn sao trong Thư viện hoặc trong menu khi đọc ----------
+
+#define FAV_MAX 24
+static char (*fav)[300];  // FAV_MAX đường dẫn, nằm ở PSRAM
+static int fav_count, fav_page;
+
+static void fav_load(void) {
+    struct stat st;
+    fav_count = 0;
+    if (fav == NULL) fav = heap_caps_calloc(FAV_MAX, sizeof(*fav), MALLOC_CAP_SPIRAM);
+    FILE *f = fav != NULL ? fopen(DATA_DIR "/favorites.txt", "r") : NULL;
+    if (f == NULL) return;
+    while (fav_count < FAV_MAX && fgets(fav[fav_count], sizeof(fav[0]), f) != NULL) {
+        fav[fav_count][strcspn(fav[fav_count], "\r\n")] = 0;
+        if (fav[fav_count][0] && stat(fav[fav_count], &st) == 0) ++fav_count;
+    }
+    fclose(f);
+}
+
+static int fav_find(const char *path) {
+    for (int i = 0; i < fav_count; ++i) {
+        if (strcmp(fav[i], path) == 0) return i;
+    }
+    return -1;
+}
+
+// Gắn hoặc gỡ sao của một cuốn; cuốn mới gắn nằm đầu danh sách.
+static void fav_toggle(const char *path) {
+    fav_load();
+    int i = fav_find(path);
+    if (fav == NULL || strlen(path) >= sizeof(fav[0])) return;
+    if (i >= 0) {
+        for (--fav_count; i < fav_count; ++i) strcpy(fav[i], fav[i + 1]);
+    } else {
+        if (fav_count == FAV_MAX) --fav_count;
+        for (i = fav_count++; i > 0; --i) strcpy(fav[i], fav[i - 1]);
+        strcpy(fav[0], path);
+    }
+    FILE *f = fopen(DATA_DIR "/favorites.txt", "w");
+    if (f == NULL) return;
+    for (i = 0; i < fav_count; ++i) fprintf(f, "%s\n", fav[i]);
+    fclose(f);
+    ESP_LOGI(TAG, "favorites: %d", fav_count);
+}
+
+// Ngôi sao năm cánh tâm (cx, cy), bán kính r: tô đen (đã gắn sao) hoặc chỉ viền.
+static void star(int cx, int cy, int r, bool filled) {
+    float vx[10], vy[10];
+    for (int pass = 0; pass < (filled ? 1 : 2); ++pass) {
+        const float size = pass ? (float)r - 5.5f : (float)r;
+        for (int i = 0; i < 10; ++i) {
+            const float a = (float)(i * 36 - 90) * 3.14159265f / 180, rad = i & 1 ? size * 0.42f : size;
+            vx[i] = (float)cx + rad * cosf(a);
+            vy[i] = (float)cy + rad * sinf(a);
+        }
+        for (int y = cy - r; y <= cy + r; ++y) {
+            for (int x = cx - r; x <= cx + r; ++x) {
+                bool inside = false;
+                for (int i = 0, j = 9; i < 10; j = i++) {
+                    if ((vy[i] > (float)y) != (vy[j] > (float)y) &&
+                        (float)x < (vx[j] - vx[i]) * ((float)y - vy[i]) / (vy[j] - vy[i]) + vx[i]) {
+                        inside = !inside;
+                    }
+                }
+                if (inside) fill(x, y, 1, 1, pass ? WHITE : BLACK);
+            }
+        }
+    }
+}
+
 static void show_library(void) {
+    fav_load();
     screen = SCR_LIBRARY;
     list_frame("Thư viện", lib_page, lib_count, LIB_ROWS);
     if (lib_count == 0) gfx_text(hl->front_fb, 32, LIST_TOP + 20, 26, "Chưa có sách trong thư mục books của thẻ nhớ.", W - 64);
@@ -893,7 +966,9 @@ static void show_library(void) {
         snprintf(path, sizeof(path), BOOKS_DIR "/%s", name);
         book_meta(path, title, author, sizeof(author));
         if (title[0] == 0) snprintf(title, sizeof(title), "%.*s", (int)(strrchr(name, '.') - name), name);
-        gfx_text(hl->front_fb, 32, y + S(12), 30, title, W - 64);
+        gfx_text(hl->front_fb, 32, y + S(12), 30, title, W - 64 - LIB_STAR_W);
+        // Ngôi sao bên phải: chạm để gắn hoặc gỡ khỏi mục Ưa thích.
+        star(W - 32 - LIB_STAR_W / 2, y + LIB_ROW_H / 2, 22, fav_find(path) >= 0);
         const int percent = book_percent(path);
         if (strcmp(path, book_path) == 0) {
             snprintf(state, sizeof(state), T("Đang đọc  ·  %d%%"), percent < 0 ? 0 : percent);
@@ -903,7 +978,7 @@ static void show_library(void) {
             snprintf(state, sizeof(state), "Chưa đọc");
         }
         snprintf(sub, sizeof(sub), "%s%s%s", state, author[0] ? "  ·  " : "", author);
-        gfx_text(hl->front_fb, 32, y + S(58), 22, sub, W - 64);
+        gfx_text(hl->front_fb, 32, y + S(58), 22, sub, W - 64 - LIB_STAR_W);
         fill(32, y + LIB_ROW_H - 1, W - 64, 1, BLACK);
     }
     refresh("library", page_waveform(), MODE_GC16, true);
@@ -1046,8 +1121,8 @@ static void recent_add(const char *path) {
 
 #define COVER_BIG_W 250
 #define COVER_BIG_H 366
-#define COVER_SMALL_W 139
-#define COVER_SMALL_H 204
+#define COVER_SMALL_W 140
+#define COVER_SMALL_H 200
 
 static void cover_save(const char *dir, const char *name, const uint8_t *px, int w, int h) {
     char file[96];
@@ -1060,7 +1135,7 @@ static void cover_save(const char *dir, const char *name, const uint8_t *px, int
     fclose(f);
 }
 
-// Tạo ảnh bìa thu nhỏ của một cuốn, hai cỡ, lưu trong thư mục dữ liệu của nó. Bìa = ảnh đầu tiên trong 64 KB đầu
+// Tạo ảnh bìa thu nhỏ của một cuốn, hai cỡ (đúng COVER_BIG và COVER_SMALL, ảnh được cắt đều hai phía cho vừa), lưu trong thư mục dữ liệu của nó. Bìa = ảnh đầu tiên trong 64 KB đầu
 // của bản chữ. Sách không có ảnh thì lưu file kích thước 0, để khỏi tìm lại mỗi lần.
 // Đường dẫn (trong ZIP) của ảnh đầu tiên trong 64 KB đầu bản chữ của một cuốn EPUB: coi là ảnh bìa.
 // false nếu sách chưa được chuyển sang bản chữ; image rỗng nếu không có ảnh.
@@ -1086,14 +1161,16 @@ static bool first_image(const char *dir, char *image, size_t size) {
 static void cover_make(const char *path, const char *dir) {
     char image[400] = "";
     if (has_ext(path, ".epub") && !first_image(dir, image, sizeof(image))) return;  // sách chưa được chuyển sang bản chữ này
-    int bw = 0, bh = 0, sw = 0, sh = 0;
     uint8_t *big = NULL, *small = NULL;
     if (image[0] && zip_open(path)) {
-        big = image_thumbnail(image, COVER_BIG_W, COVER_BIG_H, &bw, &bh);
-        if (big != NULL) small = image_shrink(big, bw, bh, COVER_SMALL_W, COVER_SMALL_H, &sw, &sh);
+        int w = 0, h = 0;
+        uint8_t *whole = image_thumbnail(image, 2 * COVER_BIG_W, 2 * COVER_BIG_H, &w, &h);
+        if (whole != NULL) big = image_cover(whole, w, h, COVER_BIG_W, COVER_BIG_H, false);
+        if (whole != NULL) small = image_cover(whole, w, h, COVER_SMALL_W, COVER_SMALL_H, false);
+        free(whole);
     }
-    cover_save(dir, "big", big, bw, bh);
-    cover_save(dir, "small", small, sw, sh);
+    cover_save(dir, "big", big, COVER_BIG_W, COVER_BIG_H);
+    cover_save(dir, "small", small, COVER_SMALL_W, COVER_SMALL_H);
     free(big);
     free(small);
     ESP_LOGI(TAG, "cover: %s: %s", path, big ? image : "none");
@@ -1110,15 +1187,19 @@ static uint8_t *cover_load(const char *path, bool big, int *w, int *h) {
     char dir[64], file[96];
     if (!book_data_dir(path, dir, sizeof(dir))) return NULL;
     snprintf(file, sizeof(file), "%s/cover-%s.g8", dir, big ? "big" : "small");
+    const int want_w = big ? COVER_BIG_W : COVER_SMALL_W, want_h = big ? COVER_BIG_H : COVER_SMALL_H;
+    uint16_t size[2] = {0, 0};
+    uint8_t *px = NULL;
     FILE *f = fopen(file, "rb");
-    if (f == NULL) {
+    // Chưa có, hoặc là bìa của bản trước (chưa cắt về kích thước chung): tạo lại.
+    if (f == NULL || fread(size, sizeof(size), 1, f) != 1 || (size[0] != 0 && (size[0] != want_w || size[1] != want_h))) {
+        if (f != NULL) fclose(f);
         cover_make(path, dir);
         f = fopen(file, "rb");
+        if (f == NULL || fread(size, sizeof(size), 1, f) != 1) size[0] = 0;
     }
     if (f == NULL) return NULL;
-    uint16_t size[2];
-    uint8_t *px = NULL;
-    if (fread(size, sizeof(size), 1, f) == 1 && size[0] > 0 && size[1] > 0 && size[0] <= COVER_BIG_W && size[1] <= COVER_BIG_H) {
+    if (size[0] == want_w && size[1] == want_h) {
         const size_t n = (size_t)size[0] * size[1];
         px = malloc(n);
         if (px != NULL && fread(px, 1, n, f) != n) {
@@ -1132,11 +1213,13 @@ static uint8_t *cover_load(const char *path, bool big, int *w, int *h) {
     return px;
 }
 
-// ---------- Màn hình chính: sách đọc gần đây ở trên, bốn nút ở dưới ----------
+// ---------- Màn hình chính: sách đọc gần đây ở trên, sách ưa thích ở giữa, bốn nút ở dưới ----------
 
 #define HOME_BIG_Y (LIST_TOP + 12)
-#define HOME_SMALL_Y (HOME_BIG_Y + COVER_BIG_H + 58)
-#define HOME_SMALL_STEP 155
+#define HOME_SMALL_Y (HOME_BIG_Y + COVER_BIG_H + 24)
+#define HOME_TILE_STEP 160
+#define HOME_FAV_LABEL_Y (HOME_SMALL_Y + COVER_SMALL_H + 8 + S(30))
+#define HOME_FAV_Y (HOME_FAV_LABEL_Y + S(40))
 #define HOME_BAR_Y (H - ICON_SIZE - 40 - S(40))
 
 static void show_home(void) {
@@ -1152,32 +1235,54 @@ static void show_home(void) {
     if (recent_count == 0) {
         text_wrap(32, HOME_BIG_Y + 20, 28, "Chưa đọc cuốn nào. Chạm Thư viện ở dưới để chọn sách.", W - 64, 3);
     }
-    for (int i = 0; i < recent_count; ++i) {
-        const bool big = i == 0;
-        char title[300], author[200], s[32];
-        book_meta(recent[i], title, author, sizeof(author));
+    // Bìa nào cũng đúng một kích thước (ảnh được cắt cho vừa); sách không có bìa hiện mấy chữ đầu của tên sách.
+    // Chỉ cuốn đọc gần nhất (to, ở trên) hiện tiến trình đọc.
+    fav_load();
+    const int fav_pages = (fav_count + 3) / 4;
+    if (fav_page >= fav_pages) fav_page = fav_pages > 0 ? fav_pages - 1 : 0;
+    for (int i = 0; i < recent_count + 4; ++i) {
+        const bool big = i == 0, starred = i >= recent_count;
+        const int f = fav_page * 4 + i - recent_count;
+        if (starred && f >= fav_count) break;
+        const char *path = starred ? fav[f] : recent[i];
+        char title[300], author[200], s[32], initials[16] = "";
+        book_meta(path, title, author, sizeof(author));
         if (title[0] == 0) {
-            const char *name = strrchr(recent[i], '/');
-            name = name ? name + 1 : recent[i];
+            const char *name = strrchr(path, '/');
+            name = name ? name + 1 : path;
             const char *dot = strrchr(name, '.');
             snprintf(title, sizeof(title), "%.*s", dot ? (int)(dot - name) : (int)strlen(name), name);
         }
-        int percent = book_percent(recent[i]);
-        if (percent < 0) percent = 0;
-        const int bx = big ? 32 : 32 + (i - 1) * HOME_SMALL_STEP + 8, by = big ? HOME_BIG_Y : HOME_SMALL_Y;
+        const int bx = big ? 32 : 32 + (starred ? i - recent_count : i - 1) * HOME_TILE_STEP, by = big ? HOME_BIG_Y : starred ? HOME_FAV_Y : HOME_SMALL_Y;
         const int bw = big ? COVER_BIG_W : COVER_SMALL_W, bh = big ? COVER_BIG_H : COVER_SMALL_H;
         int cw = 0, ch = 0;
-        uint8_t *px = cover_load(recent[i], big, &cw, &ch);
+        uint8_t *px = cover_load(path, big, &cw, &ch);
         if (px != NULL) {
-            const int cx = bx + (bw - cw) / 2, cy = by + (bh - ch) / 2;
-            image_blit(px, cw, ch, hl->front_fb, cx, cy);
-            frame(cx - 2, cy - 2, cw + 4, ch + 4, 2);
+            image_blit(px, cw, ch, hl->front_fb, bx, by);
             free(px);
         } else {
-            frame(bx, by, bw, bh, 2);
-            if (big) text_wrap(bx + 16, by + 24, 26, title, bw - 32, 6);
+            // Chữ đầu của ba từ đầu tiên trong tên sách.
+            int n = 0, words = 0;
+            bool start = true;
+            for (const char *p = title; *p && words < 3;) {
+                const int len = (uint8_t)*p >= 0xF0 ? 4 : (uint8_t)*p >= 0xE0 ? 3 : (uint8_t)*p >= 0xC0 ? 2 : 1;
+                if (strchr(" -_.,:()[]", *p) != NULL) {
+                    start = true;
+                } else if (start) {
+                    memcpy(initials + n, p, (size_t)len);
+                    n += len;
+                    ++words;
+                    start = false;
+                }
+                p += len;
+            }
+            initials[n] = 0;
+            text_center(bx + bw / 2, by + bh / 2 - S(big ? 80 : 44) * 6 / 10, big ? 80 : 44, initials, bw - 12);
         }
+        frame(bx - 2, by - 2, bw + 4, bh + 4, 2);
         if (big) {
+            int percent = book_percent(path);
+            if (percent < 0) percent = 0;
             const int tx = bx + bw + 24, tw = W - 32 - tx;
             const int y = text_wrap(tx, by, 34, title, tw, 4);
             gfx_text(hl->front_fb, tx, y + 6, 24, author, tw);
@@ -1186,11 +1291,16 @@ static void show_home(void) {
             progress_bar(tx, by + bh - 20, tw, 18, percent);
         } else {
             gfx_text(hl->front_fb, bx, by + bh + 8, 20, title, bw);
-            progress_bar(bx, by + bh + 8 + S(32), bw, 10, percent);
-            snprintf(s, sizeof(s), "%d%%", percent);
-            gfx_text(hl->front_fb, bx, by + bh + 24 + S(32), 20, s, bw);
         }
     }
+    // Hàng sách ưa thích: bốn cuốn một trang, vuốt để sang trang khác.
+    gfx_text(hl->front_fb, 32, HOME_FAV_LABEL_Y, 26, "Ưa thích", W / 2);
+    if (fav_pages > 1) {
+        char s[32];
+        snprintf(s, sizeof(s), "%d / %d", fav_page + 1, fav_pages);
+        gfx_text(hl->front_fb, W - 32 - gfx_width(22, s), HOME_FAV_LABEL_Y + 4, 22, s, 120);
+    }
+    if (fav_count == 0) text_wrap(32, HOME_FAV_Y + 10, 22, "Chưa có sách ưa thích. Chạm ngôi sao trong Thư viện để thêm.", W - 64, 3);
     fill(0, HOME_BAR_Y, W, 2, BLACK);
     for (int i = 0; i < 4; ++i) {
         const int cx = W / 4 * i + W / 8;
@@ -1325,11 +1435,12 @@ static void show_files(void) {
 
 // ---------- Menu khi đọc (chạm giữa trang), theo menu trong sách của CrossPoint ----------
 
-enum { MENU_TOC, MENU_MARKS, MENU_MARK, MENU_GOTO, MENU_LIGHT, MENU_CLEAN, MENU_SETTINGS, MENU_CACHE, MENU_HOME, MENU_COUNT };
+enum { MENU_TOC, MENU_MARKS, MENU_MARK, MENU_FAV, MENU_GOTO, MENU_LIGHT, MENU_CLEAN, MENU_SETTINGS, MENU_CACHE, MENU_HOME, MENU_COUNT };
 
 static void show_menu(void) {
+    fav_load();
     const char *const labels[MENU_COUNT] = {"Mục lục", "Dấu trang", mark_on_page(shown_page) >= 0 ? "Bỏ dấu trang này" : "Đánh dấu trang này",
-                                            "Đi tới…", "Đèn", "Làm sạch màn hình", "Cài đặt", "Xoá bộ đệm cuốn này", "Màn hình chính"};
+                                            fav_find(book_path) >= 0 ? "Bỏ khỏi ưa thích" : "Thêm vào ưa thích", "Đi tới…", "Đèn", "Làm sạch màn hình", "Cài đặt", "Xoá bộ đệm cuốn này", "Màn hình chính"};
     screen = SCR_MENU;
     plain_frame("Menu", "Chạm một dòng để chọn  ·  ‹ để quay lại trang sách");
     for (int i = 0; i < MENU_COUNT; ++i) {
@@ -2455,8 +2566,9 @@ void app_main(void) {
                 tap_y = popup_y + POP_HEAD_H + k * POP_ROW_H + 10;
             }
             if (screen == SCR_HOME) {
-                tap_x = k == 0 ? 100 : k <= 4 ? 32 + (k - 1) * HOME_SMALL_STEP + 60 : (k - 5) * (W / 4) + W / 8;
-                tap_y = k == 0 ? HOME_BIG_Y + 50 : k <= 4 ? HOME_SMALL_Y + 50 : HOME_BAR_Y + 60;
+                // 9 = cuốn ưa thích đầu tiên.
+                tap_x = k == 0 ? 100 : k <= 4 ? 32 + (k - 1) * HOME_TILE_STEP + 60 : k == 9 ? 100 : (k - 5) * (W / 4) + W / 8;
+                tap_y = k == 0 ? HOME_BIG_Y + 50 : k <= 4 ? HOME_SMALL_Y + 50 : k == 9 ? HOME_FAV_Y + 50 : HOME_BAR_Y + 60;
             }
         }
         bool open_settings = ch == 'S' && screen != SCR_SETTINGS && screen != SCR_POPUP;
@@ -2613,11 +2725,17 @@ void app_main(void) {
             }
         } else if (screen == SCR_HOME) {
             const int tab = tap && tap_y >= HOME_BAR_Y ? tap_x / (W / 4) : -1;
-            const int small = 1 + (tap_x - 32) / HOME_SMALL_STEP;
+            const int small = 1 + (tap_x - 32) / HOME_TILE_STEP, starred = fav_page * 4 + (tap_x - 32) / HOME_TILE_STEP;
             if (tap && tap_y >= HOME_BIG_Y && tap_y < HOME_BIG_Y + COVER_BIG_H && recent_count > 0) {
                 snprintf(open_path, sizeof(open_path), "%s", recent[0]);
-            } else if (tap && tap_x >= 32 && tap_y >= HOME_SMALL_Y && tap_y < HOME_SMALL_Y + COVER_SMALL_H + 84 && small < recent_count) {
+            } else if (tap && tap_x >= 32 && tap_y >= HOME_SMALL_Y && tap_y < HOME_FAV_LABEL_Y && small < recent_count) {
                 snprintf(open_path, sizeof(open_path), "%s", recent[small]);
+            } else if (tap && tap_x >= 32 && tap_y >= HOME_FAV_Y && tap_y < HOME_BAR_Y && starred < fav_count) {
+                snprintf(open_path, sizeof(open_path), "%s", fav[starred]);
+            } else if (turn && fav_page + turn >= 0 && fav_page + turn < (fav_count + 3) / 4) {
+                // Vuốt ở màn hình chính: sang trang khác của hàng Ưa thích.
+                fav_page += turn;
+                show_home();
             } else if (tab == 0) {
                 library_scan();
                 lib_page = 0;
@@ -2661,6 +2779,14 @@ void app_main(void) {
             if (turn && lib_page + turn >= 0 && lib_page + turn < pages) {
                 lib_page += turn;
                 show_library();
+            } else if (tap && tap_y >= LIST_TOP && tap_x >= W - 32 - LIB_STAR_W) {
+                const int i = lib_page * LIB_ROWS + (tap_y - LIST_TOP) / LIB_ROW_H;
+                char path[300];
+                if (i < lib_count && (tap_y - LIST_TOP) / LIB_ROW_H < LIB_ROWS) {
+                    snprintf(path, sizeof(path), BOOKS_DIR "/%s", lib_name[i]);
+                    fav_toggle(path);
+                    show_library();
+                }
             } else if (tap && tap_y >= LIST_TOP) {
                 const int opened = library_open((tap_y - LIST_TOP) / LIB_ROW_H);
                 if (opened > 0) {
@@ -2735,6 +2861,9 @@ void app_main(void) {
                 mark_toggle(page);
                 screen = SCR_READ;
                 show_page(page, false);
+            } else if (row == MENU_FAV) {
+                if (book_dir[0]) fav_toggle(book_path);
+                show_menu();
             } else if (row == MENU_CACHE) {
                 // Xoá bản chữ, mục lục, bảng trang và ảnh bìa của cuốn này rồi mở lại: máy chuyển sách lại từ đầu.
                 if (book_dir[0] && transfer_ask("Xoá bộ đệm cuốn này", "Máy sẽ chuyển lại cuốn sách từ file gốc.",

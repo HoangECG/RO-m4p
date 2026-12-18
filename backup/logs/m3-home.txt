@@ -1,0 +1,270 @@
+I (445) esp_image: segment 1: paddr=00271598 vaddr=2e000000 size=00024h (    36) load
+I (447) esp_image: segment 2: paddr=002715c4 vaddr=2f000000 size=0ea54h ( 59988) load
+I (460) esp_image: segment 3: paddr=00280020 vaddr=40000020 size=1298a8h (1218728) map
+I (659) esp_image: segment 4: paddr=003a98d0 vaddr=2f00ea54 size=071d8h ( 29144) load
+I (666) esp_image: segment 5: paddr=003b0ab0 vaddr=2f015c80 size=07ef8h ( 32504) load
+I (680) boot: Loaded app from partition at offset 0x10000
+I (708) boot: Set actual ota_seq=1 in otadata[0]
+I (709) boot: Disabling RNG early entropy source...
+I (712) oct_psram: vendor id    : 0x0d (AP)
+I (713) oct_psram: Latency      : 0x01 (Fixed)
+I (713) oct_psram: DriveStr.    : 0x00 (25 Ohm)
+I (713) oct_psram: dev id       : 0x03 (generation 4)
+I (714) oct_psram: density      : 0x05 (128 Mbit)
+I (714) oct_psram: good-die     : 0x06 (Pass)
+I (714) oct_psram: SRF          : 0x02 (Slow Refresh)
+I (715) oct_psram: BurstType    : 0x00 ( Wrap)
+I (715) oct_psram: BurstLen     : 0x03 (2048 Byte)
+I (715) oct_psram: BitMode      : 0x00 (X8 Mode)
+I (716) oct_psram: Readlatency  : 0x04 (14 cycles@Fixed)
+I (716) oct_psram: DriveStrength: 0x00 (1/1)
+I (716) MSPI Timing: Enter psram timing tuning
+I (863) esp_psram: Found 16MB PSRAM device
+I (863) esp_psram: Speed: 200MHz
+I (864) oct_psram: psram CS IO is dedicated
+I (864) cpu_start: Multicore app
+I (1194) esp_psram: SPI SRAM memory test OK
+I (1203) cpu_start: Pro cpu start user code
+I (1203) cpu_start: cpu freq: 320000000 Hz
+I (1203) app_init: Application information:
+I (1203) app_init: Project name:     ro_m4p
+I (1204) app_init: App version:      1
+I (1204) app_init: Compile time:     Dec 18 2026 17:41:20
+I (1204) app_init: ELF file SHA256:  d8701838c...
+I (1204) app_init: ESP-IDF:          v6.1.0
+I (1205) efuse_init: Min chip rev:     v0.0
+I (1205) efuse_init: Max chip rev:     v0.99 
+I (1205) efuse_init: Chip rev:         v0.0
+I (1205) heap_init: Initializing. RAM available for dynamic allocation:
+I (1206) heap_init: At 2F02FD10 len 0004B2A0 (300 KiB): RAM
+I (1206) heap_init: At 2F07AFB0 len 000041C0 (16 KiB): RAM
+I (1206) heap_init: At 2E000024 len 00007FC4 (31 KiB): RTCRAM
+I (1207) esp_psram: Adding pool of 16384K of PSRAM memory to heap allocator
+I (1208) spi_flash: detected chip: generic
+I (1208) spi_flash: flash io: dio
+I (1209) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1209) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1209) oct_psram: psram CS IO is dedicated
+I (1210) esp_core_dump_flash: Init core dump to flash
+I (1210) esp_core_dump_flash: Found partition 'coredump' @ ff0000 65536 bytes
+I (1212) main_task: Started on CPU0
+I (1212) esp_psram: Reserving pool of 64K of internal memory for DMA/internal allocations
+I (1212) main_task: Calling app_main()
+I (1212) m1: RO-m4p M1 panel + touch test, reset reason 11
+I (1212) m1: PSRAM free 16381 KB, internal free 298 KB
+I (1212) m1: core dump: none stored
+I (1212) EpdPanel: EPDiy init E0470A14-AF 34Pin VCOM=1200 mV
+I (1212) epd_eink4p: boot: released EPD/SD/I2C/FL gpio holds
+W (1212) i2c.common: GPIO 0 is not usable, maybe conflict with others
+W (1212) i2c.common: GPIO 1 is not usable, maybe conflict with others
+I (1212) I2cBus: new master I2C1 ready SDA=0 SCL=1 100kHz synchronous
+I (1212) epd_eink4p: TCA/PCA9555 ACK at 0x20
+I (1222) epd_eink4p: TPS↔TCA: VCOM=P0 PWRUP=P1 WAKE=P2 PG=P7 | P5/P12/P14 out P16=RTC_IN | P0=0x7F
+I (1302) epd_eink4p: I2C scan SDA=0 SCL=1 (probe only):
+I (1302) epd_eink4p:   found 0x19
+I (1302) epd_eink4p:   found 0x20
+I (1302) epd_eink4p:   found 0x38
+I (1312) epd_eink4p:   found 0x51
+I (1312) epd_eink4p:   found 0x55
+I (1312) epd_eink4p:   found 0x6B
+I (1312) epdiy: using resolution 304x684 (LCD clocks x lines; panel FB is 1216x684, line_bytes=304)
+W (1312) epd_dram: LCD bounce×2=4864 B (2432×2) + dma_desc=32 B (align=64) INTERNAL|DMA
+I (1312) epdiy: S31 data D0..D7 via IOMUX LCD_DATA0..7 (GPIO8..15)
+I (1312) epdiy: CKV RMT src=80000000Hz div=8 → 10000000Hz
+I (1312) epdiy: PCLK gate clk_en=1 sel=2 clkm_div=1 clkcnt_n=1 equ=0 hp_en=1 hp_div=3
+I (1312) epdiy: pclk freq: 20000000 Hz (requested 20000000)
+I (1312) epdiy: line width: 16.9us, 338 cycles
+I (1312) epdiy: PROBE bounce=8 always_on=1 d0_toggle=0 | expect EOF≈135us | scope: D0=GPIO8 XCL=GPIO16 XLE=GPIO17 CKV=GPIO40
+I (1312) epdiy: LCD init done.
+I (1322) epd_eink4p: init ok 1216x684 bus=8 pclk=20MHz I2C SDA=0 SCL=1 ioexp=ok addr=0x20
+I (1322) epd: Space used for waveform LUT: 1K
+I (1322) EpdStack: epd_prep x2 stack=4096B in SPIRAM
+I (1322) EpdStack: epd_prep core=0 min_free=3760/4096B (91%) used_peak=336B reserve=820B OK
+I (1322) EpdStack: epd_prep core=1 min_free=3768/4096B (91%) used_peak=328B reserve=820B OK
+W (1322) epd_dram: hl FB in PSRAM: front+back+diff=1624 KB; dirty_cols INTERNAL=608 B
+I (1332) EpdPanel: EPDiy DRAM base: INTERNAL used=29352 B (28 KB) DMA-cap used=29352 B (28 KB) | free INTERNAL 298→270 KB
+I (1332) EpdPanel: path: rotation=LANDSCAPE waveform=MY_WAVEFORM modes=3 hl.front=0x5006b640 VE_pack=REV
+I (1382) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (1392) EpdPanel: ready native=1216x684 (UI logical 684x1216)
+I (3212) m1: vcom attempt 1: 10 bytes: AT ERROR  
+I (4332) m1: vcom: chip version reply: 15 bytes: AT+GVER=V1.00  
+I (4332) m1: vcom: 1600 mV (medium level, record not read)
+I (4342) m1: setting font = 48
+I (4342) m1: setting line = 13
+I (4342) m1: setting margin = 32
+I (4342) m1: setting justify = 1
+I (4342) m1: setting images = 1
+I (4342) m1: setting orient = 0
+I (4342) m1: setting status = 1
+I (4342) m1: setting st_page = 1
+I (4342) m1: setting st_pct = 1
+I (4342) m1: setting st_title = 2
+I (4342) m1: setting st_bar = 0
+I (4342) m1: setting st_batt = 1
+I (4342) m1: setting ui_size = 115
+I (4342) m1: setting clean_every = 10
+I (4342) m1: setting bright = 60
+I (4342) m1: setting warm = 50
+I (4342) m1: setting sleep_after = 10
+I (4342) m1: setting sleep_off = 30
+I (4342) m1: setting sleep_wake = 0
+I (4342) m1: setting sleep_img = 1
+I (4342) m1: setting sleep_fit = 0
+I (4342) m1: setting sleep_order = 0
+I (4342) m1: setting lang = 1
+I (4342) m1: setting swap_vol = 0
+I (4342) m1: nvs: ESP_OK, clean every 10 pages (0 = off), page waveform: 36 phases
+I (4652) epd_eink4p: TP RST pulse on TCA P12 (io=10)
+I (4652) m1: touch: ok chip=0x64 fw=0x04
+I (4652) m1: battery: 100 %, 0 mA
+I (4652) SD_HOST: src_freq_hz: 400000000
+I (4682) sd: mounted: asdfg, 20000 kHz, 14995 MB total, 14529 MB free
+I (4682) sd:   [dir] System Volume Information (0 bytes)
+I (4682) sd:   [dir] .Spotlight-V100 (0 bytes)
+I (4682) sd:   [dir] .crosspoint (0 bytes)
+I (4682) sd:   [dir] .ro-m4p (0 bytes)
+I (4682) sd:   [dir] .fonts (0 bytes)
+I (4692) sd:   [dir] .dpreader (0 bytes)
+I (4692) sd:   [dir] waiting_screen (0 bytes)
+I (4692) sd:   [dir] sleep (0 bytes)
+I (4692) sd:   [dir] dictionaries (0 bytes)
+I (4692) sd:   [dir] bookshelf (0 bytes)
+I (4692) sd:   [dir] .Trashes (0 bytes)
+I (4692) sd:   [dir] voices (0 bytes)
+I (4692) sd:   [dir] fonts (0 bytes)
+I (4692) sd:   [dir] books (0 bytes)
+I (4692) sd: /sd: 14 entries
+I (4732) m1: fonts on card: 1, interface 0, reading 0
+I (4752) reader: opened /sd/books/Bố Già - Mario Puzo.epub: 1030070 bytes, page index loaded in 6 ms
+I (4872) m1: book: /sd/books/Bố Già - Mario Puzo.epub, page 4, 1912 pages known (all), 46 contents entries
+I (4872) m1: keys: Vol+/PREV = previous page, Vol-/NEXT = next page, HOME = library / back, tap left / middle / right third = previous / contents / next, AI short = light, AI hold = change clean interval, hold POWER 3 s = off, hold Vol+ and Vol- 3 s = crash test
+I (5042) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (5062) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (5062) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (5072) epdiy: suspect clk val=c0000201 cnt_n=1 equ=0 idle=0 edge=0 div=1 a=0 b=0 sel=2 en=1
+I (5072) epdiy: suspect hp src=1 en=1 div=3 num=0 den=2
+I (5072) epdiy: suspect user val=01002000 cmd=0 cmd2=0 dummy=0 dmy=0 dout_en=1 dout_len=0 always=1 byte=0 bit=0
+I (5072) epdiy: suspect misc val=04000008 rgb=1 wire=0 bk=1 vfk=0 vbk=0 next=0 conv=0 conv8=0 rgb888=0
+I (5072) epdiy: suspect rgb hsw=9 hb=12 ha=304 ht=338 va=683 vt=685
+I (5072) epdiy: suspect dma bb=2432 desc_size=2432 desc_len=2432 line_bytes=304 dummy_bytes=0 bounce=8
+I (5672) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (5672) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (5682) epdiy: full diff: 26ms, draw: 608ms, buffer update: 9ms, total: 643ms
+I (5692) m1: refresh page clean GC16-48: phases=48 full resync poweron=43 ms draw=643 ms (13 ms/phase) err=0x0
+I (5692) m1: page 4 shown, clean, clean in 10
+I (22482) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (22502) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (22502) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (22972) epdiy: full diff: 26ms, draw: 455ms, buffer update: 8ms, total: 489ms
+I (22982) m1: refresh menu: phases=36 full poweron=48 ms draw=489 ms (13 ms/phase) err=0x0
+I (22982) m1: menu shown
+I (26472) m1: favorites: 1
+I (26552) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (26572) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (26572) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (27042) epdiy: full diff: 26ms, draw: 455ms, buffer update: 8ms, total: 489ms
+I (27052) m1: refresh menu: phases=36 full poweron=47 ms draw=489 ms (13 ms/phase) err=0x0
+I (27052) m1: menu shown
+I (31642) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (31662) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (31662) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (32132) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (32142) m1: refresh page turn GC16-36: phases=36 full poweron=43 ms draw=489 ms (13 ms/phase) err=0x0
+I (32142) m1: page 4 shown, turn, clean in 9
+I (37372) image: Images/cover.jpg: JPEG 480x800 -> 439x732, decoded in 544 ms
+I (37472) m1: cover: /sd/books/Bố Già - Mario Puzo.epub: Images/cover.jpg
+I (38162) image: OEBPS/Images/HPcover1.jpg: JPEG 483x726 -> 483x726, decoded in 491 ms
+I (38352) m1: cover: /sd/books/HP 1 - Harry Potter và Hòn Đá Phù Thủy - J.K. Rowling.epub: OEBPS/Images/HPcover1.jpg
+I (40022) image: cover.jpeg: JPEG 555x750 -> 500x675, decoded in 1518 ms
+I (40122) m1: cover: /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub: cover.jpeg
+I (42232) image: cover.jpeg: JPEG 555x750 -> 500x675, decoded in 1916 ms
+I (42332) m1: cover: /sd/books/Bạn Không Thông Minh Lắm Đâu - David McRaney.epub: cover.jpeg
+I (42482) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (42502) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (42502) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (43122) epdiy: full diff: 26ms, draw: 606ms, buffer update: 8ms, total: 640ms
+I (43132) m1: refresh home: phases=48 full poweron=43 ms draw=640 ms (13 ms/phase) err=0x0
+I (43132) m1: home: 5 recent books
+I (61772) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (61792) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (61972) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (61972) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (61982) epdiy: diff: 26ms, draw: 178ms, buffer update: 8ms, total: 212ms
+I (61992) m1: refresh DU-14 opening: phases=14 changed-only poweron=42 ms draw=212 ms (15 ms/phase) err=0x0
+I (62012) reader: opened /sd/books/Bố Già - Mario Puzo.epub: 1030070 bytes, page index loaded in 6 ms
+I (62122) m1: book: /sd/books/Bố Già - Mario Puzo.epub, page 4, 1912 pages known (all), 46 contents entries
+I (62222) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (62242) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (62242) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (62862) epdiy: full diff: 26ms, draw: 606ms, buffer update: 8ms, total: 640ms
+I (62872) m1: refresh page clean GC16-48: phases=48 full poweron=46 ms draw=640 ms (13 ms/phase) err=0x0
+I (62872) m1: page 4 shown, clean, clean in 10
+I (72182) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (72202) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (72202) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (72822) epdiy: full diff: 26ms, draw: 606ms, buffer update: 8ms, total: 640ms
+I (72832) m1: refresh home: phases=48 full poweron=46 ms draw=641 ms (13 ms/phase) err=0x0
+I (72832) m1: home: 5 recent books
+I (80342) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (80362) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (80362) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (80832) epdiy: full diff: 26ms, draw: 455ms, buffer update: 8ms, total: 489ms
+I (80842) m1: refresh library: phases=36 full poweron=42 ms draw=489 ms (13 ms/phase) err=0x0
+I (80842) m1: library: page 1, 58 books
+I (86392) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (86412) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (86412) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (87032) epdiy: full diff: 26ms, draw: 606ms, buffer update: 8ms, total: 640ms
+I (87042) m1: refresh home: phases=48 full poweron=46 ms draw=640 ms (13 ms/phase) err=0x0
+I (87042) m1: home: 5 recent books
+I (92222) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (92242) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (92432) epdiy: diff: 26ms, draw: 177ms, buffer update: 8ms, total: 211ms
+I (92442) m1: refresh DU-14 opening: phases=14 changed-only poweron=47 ms draw=211 ms (15 ms/phase) err=0x0
+I (92462) reader: opened /sd/books/Bố Già - Mario Puzo.epub: 1030070 bytes, page index loaded in 6 ms
+I (92572) m1: book: /sd/books/Bố Già - Mario Puzo.epub, page 4, 1912 pages known (all), 46 contents entries
+I (92672) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (92692) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (92692) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (93312) epdiy: full diff: 26ms, draw: 606ms, buffer update: 8ms, total: 640ms
+I (93322) m1: refresh page clean GC16-48: phases=48 full poweron=45 ms draw=641 ms (13 ms/phase) err=0x0
+I (93322) m1: page 4 shown, clean, clean in 10
+I (102412) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (102432) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (102432) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (102902) epdiy: full diff: 26ms, draw: 455ms, buffer update: 8ms, total: 489ms
+I (102912) m1: refresh menu: phases=36 full poweron=42 ms draw=489 ms (13 ms/phase) err=0x0
+I (102912) m1: menu shown
+I (106432) m1: favorites: 0
+I (106492) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (106512) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (106512) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (106982) epdiy: full diff: 26ms, draw: 455ms, buffer update: 8ms, total: 489ms
+I (106992) m1: refresh menu: phases=36 full poweron=42 ms draw=489 ms (13 ms/phase) err=0x0
+I (106992) m1: menu shown
+I (111562) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (111582) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (111582) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (112052) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (112062) m1: refresh page turn GC16-36: phases=36 full poweron=43 ms draw=489 ms (13 ms/phase) err=0x0
+I (112062) m1: page 4 shown, turn, clean in 9
+I (116882) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (116902) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (116902) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (117522) epdiy: full diff: 26ms, draw: 606ms, buffer update: 8ms, total: 640ms
+I (117532) m1: refresh home: phases=48 full poweron=43 ms draw=641 ms (13 ms/phase) err=0x0
+I (117532) m1: home: 5 recent books
+I (124792) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (124812) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (124992) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (124992) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (125002) epdiy: diff: 26ms, draw: 177ms, buffer update: 8ms, total: 211ms
+I (125012) m1: refresh DU-14 opening: phases=14 changed-only poweron=47 ms draw=211 ms (15 ms/phase) err=0x0
+I (125032) reader: opened /sd/books/Bố Già - Mario Puzo.epub: 1030070 bytes, page index loaded in 6 ms
+I (125142) m1: book: /sd/books/Bố Già - Mario Puzo.epub, page 4, 1912 pages known (all), 46 contents entries
+I (125242) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (125262) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0f00
+I (125262) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (125882) epdiy: full diff: 26ms, draw: 606ms, buffer update: 8ms, total: 640ms
+I (125892) m1: refresh page clean GC16-48: phases=48 full poweron=44 ms draw=641 ms (13 ms/phase) err=0x0
+I (125892) m1: page 4 shown, clean, clean in 10
