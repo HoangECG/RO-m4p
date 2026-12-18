@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RO-m4p - Chuyển file</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f3f3f1;color:#1a1a1a}
+main{max-width:920px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 14px}
+.card{background:#fff;border:1px solid #d6d6d2;border-radius:8px;padding:14px;margin-bottom:14px}
+.status{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:#444}
+.status b{color:#111}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+button{font:inherit;padding:8px 14px;border:1px solid #555;border-radius:6px;background:#fff;color:#111;cursor:pointer}
+button:hover{background:#eee}
+button.main{background:#1a1a1a;color:#fff}
+button.small{padding:4px 9px;font-size:13px}
+button:disabled{opacity:.4;cursor:default}
+.crumbs{font-size:15px;margin-bottom:10px;word-break:break-all}
+.crumbs a{color:#0b57d0;text-decoration:none;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #e4e4e0;vertical-align:middle}
+th{font-size:13px;color:#555}
+td.name{word-break:break-word}
+td.name a{color:#111;text-decoration:none;cursor:pointer;font-weight:600}
+td.size,th.size{text-align:right;white-space:nowrap}
+td.act{white-space:nowrap;text-align:right}
+.empty{padding:22px;text-align:center;color:#666}
+#queue div{font-size:14px;margin-top:8px}
+progress{width:100%;height:10px}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 16px;border-radius:6px;font-size:14px;display:none;max-width:90%}
+#msg.bad{background:#a40000}
+#drop.over{outline:3px dashed #0b57d0}
+@media(max-width:620px){.hide-s{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>RO-m4p · Chuyển file</h1>
+<div class="card status" id="status">Đang đọc trạng thái máy…</div>
+<div class="card" id="drop">
+  <div class="bar">
+    <button class="main" onclick="pick.click()">Tải file lên</button>
+    <button onclick="newFolder()">Thư mục mới</button>
+    <button id="delSel" onclick="deleteSelected()" disabled>Xoá mục đã chọn</button>
+    <button onclick="load()">Tải lại</button>
+    <input type="file" id="pick" multiple hidden>
+  </div>
+  <div class="crumbs" id="crumbs"></div>
+  <div id="queue"></div>
+  <table>
+    <thead><tr><th><input type="checkbox" id="all" onchange="checkAll(this.checked)"></th><th>Tên</th><th class="hide-s">Loại</th><th class="size">Kích thước</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="empty" id="empty" hidden>Thư mục trống. Kéo thả file vào đây hoặc bấm "Tải file lên".</div>
+</div>
+</main>
+<div id="msg"></div>
+<script>
+let cwd = '/', items = [];
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const join = (dir, name) => (dir === '/' ? '' : dir) + '/' + name;
+const q = o => Object.keys(o).map(k => k + '=' + encodeURIComponent(o[k])).join('&');
+function size(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
+  return (n / 1073741824).toFixed(2) + ' GB';
+}
+let msgTimer;
+function say(text, bad) {
+  const m = $('msg');
+  m.textContent = text;
+  m.className = bad ? 'bad' : '';
+  m.style.display = 'block';
+  clearTimeout(msgTimer);
+  msgTimer = setTimeout(() => m.style.display = 'none', bad ? 6000 : 3000);
+}
+const reasons = {400: 'tên hoặc đường dẫn không hợp lệ', 404: 'không tìm thấy', 409: 'đã có mục trùng tên', 500: 'máy không thực hiện được (thư mục còn file bên trong, hoặc thẻ nhớ lỗi)'};
+async function post(url, data) {
+  try {
+    const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: q(data)});
+    return r.status;
+  } catch (e) { return 0; }
+}
+const why = status => status ? (reasons[status] || 'lỗi ' + status) : 'mất kết nối với máy';
+
+async function status() {
+  try {
+    const s = await (await fetch('/api/status')).json();
+    $('status').innerHTML = '<span>Máy: <b>' + esc(s.device) + '</b></span><span>Địa chỉ: <b>' + esc(s.ip) + '</b></span>' +
+      '<span>Kết nối: <b>' + (s.mode === 'AP' ? 'điểm phát của máy' : 'Wi-Fi, sóng ' + s.rssi + ' dBm') + '</b></span>' +
+      '<span>Thẻ nhớ: <b>còn ' + size(s.cardFree) + ' / ' + size(s.cardTotal) + '</b></span>' +
+      '<span>Bản dựng: <b>' + esc(s.version) + '</b></span>';
+  } catch (e) { $('status').textContent = 'Không đọc được trạng thái máy.'; }
+}
+
+function crumbs() {
+  const parts = cwd.split('/').filter(Boolean);
+  let html = '<a data-p="/">Thẻ nhớ</a>', p = '';
+  for (const part of parts) {
+    p += '/' + part;
+    html += ' / <a data-p="' + esc(p) + '">' + esc(part) + '</a>';
+  }
+  $('crumbs').innerHTML = html;
+  $('crumbs').querySelectorAll('a').forEach(a => a.onclick = () => go(a.dataset.p));
+}
+
+function go(path) { cwd = path; load(); }
+
+async function load() {
+  crumbs();
+  try {
+    const r = await fetch('/api/files?' + q({path: cwd}));
+    if (!r.ok) throw 0;
+    items = await r.json();
+  } catch (e) {
+    say('Không đọc được thư mục.', true);
+    if (cwd !== '/') go('/');
+    return;
+  }
+  items.sort((a, b) => (b.isDirectory - a.isDirectory) || a.name.localeCompare(b.name, 'vi', {numeric: true}));
+  $('rows').innerHTML = items.map((f, i) =>
+    '<tr><td><input type="checkbox" class="pick" data-i="' + i + '" onchange="selChanged()"></td>' +
+    '<td class="name">' + (f.isDirectory ? '<a onclick="openDir(' + i + ')">📁 ' + esc(f.name) + '</a>' : esc(f.name)) + '</td>' +
+    '<td class="hide-s">' + (f.isDirectory ? 'Thư mục' : f.isEpub ? 'EPUB' : esc((f.name.match(/\.([^.]+)$/) || ['', 'file'])[1].toUpperCase())) + '</td>' +
+    '<td class="size">' + (f.isDirectory ? '' : size(f.size)) + '</td>' +
+    '<td class="act">' + (f.isDirectory ? '' : '<button class="small" onclick="download(' + i + ')">Tải về</button> ') +
+    '<button class="small" onclick="rename(' + i + ')">Đổi tên</button> <button class="small" onclick="move(' + i + ')">Chuyển</button> ' +
+    '<button class="small" onclick="del(' + i + ')">Xoá</button></td></tr>').join('');
+  $('empty').hidden = items.length > 0;
+  $('all').checked = false;
+  selChanged();
+  status();
+}
+
+const openDir = i => go(join(cwd, items[i].name));
+const download = i => { location.href = '/download?' + q({path: join(cwd, items[i].name)}); };
+const picked = () => [...document.querySelectorAll('.pick:checked')].map(c => items[c.dataset.i]);
+function selChanged() { $('delSel').disabled = picked().length === 0; }
+function checkAll(on) { document.querySelectorAll('.pick').forEach(c => c.checked = on); selChanged(); }
+
+async function newFolder() {
+  const name = prompt('Tên thư mục mới:');
+  if (!name) return;
+  const s = await post('/mkdir', {path: cwd, name: name.trim()});
+  s === 200 ? say('Đã tạo thư mục.') : say('Không tạo được thư mục: ' + why(s), true);
+  load();
+}
+async function rename(i) {
+  const name = prompt('Tên mới:', items[i].name);
+  if (!name || name === items[i].name) return;
+  const s = await post('/rename', {path: join(cwd, items[i].name), name: name.trim()});
+  s === 200 ? say('Đã đổi tên.') : say('Không đổi được tên: ' + why(s), true);
+  load();
+}
+async function move(i) {
+  const dest = prompt('Chuyển "' + items[i].name + '" tới thư mục (ví dụ /books):', cwd);
+  if (!dest || dest === cwd) return;
+  const s = await post('/move', {path: join(cwd, items[i].name), dest: dest.trim().replace(/(.)\/+$/, '$1')});
+  s === 200 ? say('Đã chuyển.') : say('Không chuyển được: ' + why(s), true);
+  load();
+}
+async function del(i) {
+  if (!confirm('Xoá "' + items[i].name + '"?')) return;
+  const s = await post('/delete', {path: join(cwd, items[i].name)});
+  s === 200 ? say('Đã xoá.') : say('Không xoá được: ' + why(s), true);
+  load();
+}
+async function deleteSelected() {
+  const list = picked();
+  if (!list.length || !confirm('Xoá ' + list.length + ' mục đã chọn?')) return;
+  let failed = 0;
+  for (const f of list) if (await post('/delete', {path: join(cwd, f.name)}) !== 200) ++failed;
+  failed ? say('Có ' + failed + ' mục không xoá được (thư mục còn file bên trong?).', true) : say('Đã xoá ' + list.length + ' mục.');
+  load();
+}
+
+function send(file, dir, overwrite, bar) {
+  return new Promise(done => {
+    const x = new XMLHttpRequest();
+    x.open('POST', '/upload?' + q({path: dir, name: file.name}) + (overwrite ? '&overwrite=1' : ''));
+    x.upload.onprogress = e => { if (e.lengthComputable) bar.value = e.loaded / e.total; };
+    x.onload = () => done(x.status);
+    x.onerror = () => done(0);
+    x.send(file);
+  });
+}
+let busy = false;
+async function upload(files) {
+  if (busy) return say('Đang tải lên, chờ xong đã.', true);
+  if (!files.length) return;
+  busy = true;
+  const dir = cwd;
+  let ok = 0, failed = 0;
+  for (const file of files) {
+    const row = document.createElement('div');
+    row.innerHTML = esc(file.name) + ' (' + size(file.size) + ')<progress value="0" max="1"></progress>';
+    $('queue').appendChild(row);
+    const bar = row.querySelector('progress');
+    let s = await send(file, dir, false, bar);
+    if (s === 409 && confirm('"' + file.name + '" đã có trên máy. Ghi đè?')) s = await send(file, dir, true, bar);
+    if (s === 200) { ++ok; row.remove(); } else { ++failed; row.innerHTML = esc(file.name) + ': không tải lên được, ' + why(s); }
+  }
+  busy = false;
+  failed ? say('Tải lên xong: ' + ok + ' được, ' + failed + ' lỗi.', true) : say('Đã tải lên ' + ok + ' file.');
+  if (!failed) $('queue').innerHTML = '';
+  load();
+}
+$('pick').onchange = e => { upload([...e.target.files]); e.target.value = ''; };
+const drop = $('drop');
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); upload([...e.dataTransfer.files]); };
+
+load();
+setInterval(status, 15000);
+</script>
+</body>
+</html>

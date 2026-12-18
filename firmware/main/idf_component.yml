@@ -1,2 +1,4 @@
 dependencies:
   espressif/freetype: "^2.13.0"
+  espressif/mdns: "^1.4.0"
+  espressif/qrcode: "^0.1.0"

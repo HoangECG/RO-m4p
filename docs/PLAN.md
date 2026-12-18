@@ -339,7 +339,7 @@ Một pha mất khoảng 12,6 ms. Mỗi lần vẽ cộng thêm 26 ms tính đi�
 - [x] Vuốt (7.2): vuốt sang trái hoặc lên = trang sau, sang phải hoặc xuống = trang trước, cả khi đọc lẫn trong Thư viện và Mục lục. Chạm nay báo lúc nhả tay. Chưa thử được bằng lệnh qua cổng log; chờ chủ máy thử.
 - [x] Màn hình chính (theo màn Home của CrossPoint, do chủ máy yêu cầu ngày 2026-12-18): trên là 5 cuốn đọc gần đây kèm ảnh bìa và tiến độ, cuốn mới nhất lớn hơn (bìa 250x366, bốn cuốn còn lại 139x204); dưới là 4 nút có biểu tượng: Thư viện, Quản lý file, Chuyển file, Cài đặt. Phím HOME khi đọc về màn hình chính; HOME lần nữa về lại trang sách. Danh sách gần đây lưu ở `/.ro-m4p/recent.txt`; ảnh bìa thu nhỏ (ảnh đầu tiên của sách) lưu thành `cover-big.g8`, `cover-small.g8` trong thư mục dữ liệu của sách, tạo một lần khi màn hình chính cần.
 - [x] Quản lý file: duyệt thư mục trên thẻ (bỏ thư mục ẩn), mở sách EPUB/TXT ở bất kỳ thư mục nào. Chưa có xoá, đổi tên.
-- [ ] Chuyển file: nút và màn hình đã có nhưng mới chỉ là lời nhắn "chưa có"; chức năng Wi-Fi thuộc M5.
+- [ ] Chuyển file: xem M5 bên dưới (đã viết, chờ thử với trình duyệt).
 - [x] Cài đặt, bản hai (theo SettingsList của CrossPoint): chia nhóm Đọc sách / Màn hình / Đèn / Phím / Máy; mục bật-tắt là nút gạt, đổi ngay khi chạm; mục nhiều lựa chọn có giá trị và mũi tên, chạm thì mở pop-up danh sách để chọn; Thông tin máy mở pop-up xem. Mục mới: Hiện ảnh trong sách, Dòng trạng thái, Đảo Vol+ / Vol−. Các cài đặt được ghi vào log lúc khởi động.
 - [x] Ghi lại crash: lúc khởi động, nếu có core dump thì ghi tóm tắt (task, pc, ra, cause) vào log và vào `/.ro-m4p/crash.txt` trên thẻ trước khi xoá. Lý do: ngày 2026-12-18 máy treo một lần trong lượt thử 58 cuốn (USB ngừng trả lời, phải tắt bật lại), không tái hiện được và không còn dấu vết.
 - [ ] **[SIM]** Ngắt dòng, dàn trang, vẽ trang (6.10–6.12).
@@ -376,10 +376,14 @@ Một pha mất khoảng 12,6 ms. Mỗi lần vẽ cộng thêm 26 ms tính đi�
 
 ### M5 — Chuyển file
 
-- [ ] **[SIM]** Trang web tải sách lên; máy chủ chạy thử trên Mac.
-- [ ] **[SIM]** Bàn phím nhập mật khẩu; màn Chuyển file; vẽ QR.
-- [ ] **[MÁY]** Wi-Fi tự phát: QR để vào mạng và QR địa chỉ trang web.
-- [ ] **[MÁY]** Wi-Fi vào mạng có sẵn: quét, chọn, nhập mật khẩu, nhớ mạng, QR địa chỉ.
+Đã viết theo File Transfer của CrossPoint, làm thẳng trên máy (`main/transfer.c`, `main/web/index.html`, phần "Chuyển file" trong `main.c`). Đã thử qua cổng log: bật điểm phát, chạy máy chủ, quét mạng, danh sách, bàn phím, thoát thì Wi-Fi tắt. **Chưa thử với trình duyệt thật và chưa thử vào mạng có mật khẩu** (máy tính dùng để phát triển không có Wi-Fi) nên các mục dưới chưa đánh dấu xong.
+
+- [ ] Trang web: xem thư mục, tải nhiều file lên có thanh tiến độ (kéo thả được), tải về, thư mục mới, đổi tên, chuyển, xoá, xoá nhiều mục; thẻ trạng thái máy. Viết xong, chờ thử.
+- [ ] Bàn phím nhập mật khẩu (5 hàng, Aa, ?123); màn Chuyển file; vẽ QR. Viết xong, chờ xem trên máy.
+- [ ] **[MÁY]** Wi-Fi tự phát (mạng mở `RO-m4p`, 192.168.4.1, `ro-m4p.local`, DNS bắt mọi tên miền): QR để vào mạng và QR địa chỉ trang web. Chờ thử bằng điện thoại.
+- [ ] **[MÁY]** Wi-Fi vào mạng có sẵn: quét, chọn, nhập mật khẩu, nhớ mạng (tối đa 8, tự vào lại), mạng ẩn, QR địa chỉ. Chờ thử.
+- [ ] Chưa làm so với CrossPoint: Calibre Wireless, OPDS, tải lên qua WebSocket, WebDAV, các trang web Cài đặt / Phông chữ, xoá thư mục còn file bên trong.
+- Lưu ý RAM: RAM trong còn khoảng 84 KB trước khi bật Wi-Fi và 22 KB khi máy chủ đang chạy; bộ đệm Wi-Fi đã giảm trong `sdkconfig.defaults`.
 - [ ] **[MÁY]** USB ổ đĩa (5.10).
 - [ ] **[MÁY]** Đặt giờ từ trình duyệt (5.8).
 - [ ] Thư viện tự cập nhật sau khi nhận file.

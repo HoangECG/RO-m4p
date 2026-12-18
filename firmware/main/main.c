@@ -3,6 +3,7 @@
 // file này chỉ gọi vào đó theo đúng trình tự hãng dùng trong epd_refresh.cc.
 #include <dirent.h>
 #include <stdbool.h>
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -35,8 +36,10 @@
 #include "gfx.h"
 #include "image.h"
 #include "my_waveform.h"
+#include "qrcode.h"
 #include "reader.h"
 #include "sdcard.h"
+#include "transfer.h"
 #include "zip.h"
 
 #define W DISPLAY_WIDTH   // 684, màn hình dọc
@@ -505,7 +508,7 @@ static void show_page(int page, bool force_clean) {
 
 // ---------- Thư viện và mục lục ----------
 
-typedef enum { SCR_READ, SCR_HOME, SCR_LIBRARY, SCR_FILES, SCR_TRANSFER, SCR_TOC, SCR_MENU, SCR_SETTINGS, SCR_POPUP } screen_t;
+typedef enum { SCR_READ, SCR_HOME, SCR_LIBRARY, SCR_FILES, SCR_TOC, SCR_MENU, SCR_SETTINGS, SCR_POPUP } screen_t;
 static screen_t screen = SCR_READ;
 static screen_t settings_from;  // màn hình đã mở Cài đặt, để quay lại
 static bool light_on;
@@ -682,32 +685,37 @@ static void progress_bar(int x, int y, int w, int h, int percent) {
 
 // Biểu tượng 64x64 của bốn nút ở màn hình chính.
 static void icon(int kind, int x, int y) {
-    switch (kind) {
-        case 0:  // Thư viện: ba gáy sách trên kệ
-            fill(x + 6, y + 10, 14, 46, BLACK);
-            fill(x + 25, y + 2, 14, 54, BLACK);
-            fill(x + 44, y + 16, 14, 40, BLACK);
-            fill(x + 2, y + 58, 60, 5, BLACK);
-            break;
-        case 1:  // Quản lý file: thư mục
-            fill(x + 2, y + 8, 26, 12, BLACK);
-            frame(x + 2, y + 16, 60, 42, 5);
-            break;
-        case 2:  // Chuyển file: mũi tên lên và xuống
-            for (int i = 0; i < 14; ++i) {
-                fill(x + 19 - i, y + 4 + i, 2 * i + 1, 1, BLACK);
-                fill(x + 45 - (13 - i), y + 46 + i, 2 * (13 - i) + 1, 1, BLACK);
+    if (kind == 0) {
+        // Thư viện: chồng ba cuốn sách nằm, gáy bên trái, ruột giấy trắng lộ ra bên phải.
+        static const int left[3] = {4, 10, 2}, width[3] = {56, 48, 52};
+        for (int i = 0; i < 3; ++i) {
+            const int by = y + 44 - i * 18;
+            fill(x + left[i], by, width[i], 15, BLACK);
+            fill(x + left[i] + 10, by + 4, width[i] - 10, 7, WHITE);
+        }
+        return;
+    }
+    if (kind == 1) {
+        // Quản lý file: thư mục.
+        fill(x + 2, y + 8, 26, 12, BLACK);
+        frame(x + 2, y + 16, 60, 42, 5);
+        return;
+    }
+    for (int py = 0; py < 64; ++py) {
+        for (int px = 0; px < 64; ++px) {
+            bool on;
+            if (kind == 2) {
+                // Chuyển file: sóng Wi-Fi, một chấm và ba vòng cung toả lên trong góc 84 độ.
+                const float dx = px - 31.5f, up = 55.5f - py, r = sqrtf(dx * dx + up * up);
+                const bool arc = (r >= 14 && r < 20) || (r >= 26 && r < 32) || (r >= 38 && r < 44);
+                on = r < 6.5f || (arc && up > 0 && fabsf(dx) <= up * 0.9f);
+            } else {
+                // Cài đặt: bánh răng tám răng, có lỗ ở giữa.
+                const float dx = px - 31.5f, dy = py - 31.5f, r = sqrtf(dx * dx + dy * dy);
+                on = r >= 10 && (r <= 23 || (r <= 30.5f && cosf(8 * atan2f(dy, dx)) > 0.15f));
             }
-            fill(x + 15, y + 18, 9, 42, BLACK);
-            fill(x + 41, y + 4, 9, 42, BLACK);
-            break;
-        default:  // Cài đặt: ba thanh trượt
-            for (int i = 0; i < 3; ++i) {
-                static const int knob[3] = {38, 12, 28};
-                fill(x + 2, y + 12 + i * 20, 60, 5, BLACK);
-                fill(x + knob[i], y + 6 + i * 20, 12, 17, BLACK);
-            }
-            break;
+            if (on) gfx_pixel(hl->front_fb, x + px, y + py, 0);
+        }
     }
 }
 
@@ -962,18 +970,6 @@ static void show_files(void) {
     }
     refresh("files", page_waveform(), MODE_GC16, true);
     ESP_LOGI(TAG, "files: %s, page %d, %d entries", files_dir, files_page + 1, files_count);
-}
-
-static void show_transfer(void) {
-    screen = SCR_TRANSFER;
-    plain_frame("Chuyển file", "HOME để quay lại");
-    const int y = text_wrap(32, LIST_TOP + 30, 30, "Chuyển file qua Wi-Fi chưa có trong bản này.", W - 64, 3);
-    text_wrap(32, y + 24, 26,
-              "Hiện tại: tắt máy, lấy thẻ nhớ ra và chép sách EPUB hoặc TXT vào thẻ. Sách trong thư mục books hiện ở Thư viện; "
-              "sách ở thư mục khác mở bằng Quản lý file.",
-              W - 64, 8);
-    refresh("transfer", page_waveform(), MODE_GC16, true);
-    ESP_LOGI(TAG, "transfer shown");
 }
 
 // ---------- Menu khi đọc (chạm giữa trang), theo menu trong sách của CrossPoint ----------
@@ -1374,6 +1370,408 @@ static key_event_t key_update(btn_t *k, bool pressed) {
     return KEY_NONE;
 }
 
+// ---------- Chuyển file qua Wi-Fi (theo File Transfer của CrossPoint) ----------
+// Chạy như một chuỗi màn hình riêng, có vòng chờ thao tác riêng, cho tới khi người dùng thoát về màn hình chính.
+
+enum { IN_TAP = 256, IN_HOME, IN_NEXT, IN_PREV };
+
+// Chờ một thao tác: ký tự từ cổng log (1..255), hoặc IN_TAP (toạ độ trong tap_x, tap_y), IN_HOME, IN_NEXT, IN_PREV.
+static int modal_input(void) {
+    for (;;) {
+        vTaskDelay(pdMS_TO_TICKS(POLL_MS));
+        const int ch = fgetc(stdin);
+        if (ch > 0 && ch < 256) return ch;
+        const char touch = touch_poll();
+        if (touch == 'T') return IN_TAP;
+        if (touch == 'H') return IN_HOME;
+        if (touch == 'N' || touch == 'L' || touch == 'U') return IN_NEXT;
+        if (touch == 'P' || touch == 'R' || touch == 'D') return IN_PREV;
+    }
+}
+
+// Như modal_input, cho màn hình gồm các dòng cao row_h bắt đầu từ top. Từ cổng log: h = HOME, n / p = trang sau / trước,
+// chữ số k = chạm dòng k.
+static int list_input(int top, int row_h) {
+    for (;;) {
+        const int in = modal_input();
+        if (in >= IN_TAP) return in;
+        if (in == 'h') return IN_HOME;
+        if (in == 'n') return IN_NEXT;
+        if (in == 'p') return IN_PREV;
+        if (in >= '0' && in <= '9') {
+            tap_x = W / 2;
+            tap_y = top + (in - '0') * row_h + 10;
+            return IN_TAP;
+        }
+    }
+}
+
+static void transfer_notice(const char *title, const char *big, const char *small, const char *hint) {
+    plain_frame(title, hint);
+    const int y = text_wrap(32, LIST_TOP + 60, 32, big, W - 64, 3);
+    text_wrap(32, y + 16, 26, small, W - 64, 8);
+    refresh("notice", page_waveform(), MODE_GC16, true);
+}
+
+// Thông báo cần người dùng đọc: chờ chạm hoặc HOME.
+static void transfer_alert(const char *title, const char *big, const char *small) {
+    transfer_notice(title, big, small, "Chạm màn hình để tiếp tục");
+    for (int in = 0; in != IN_TAP && in != IN_HOME;) in = list_input(0, 1);
+}
+
+#define ASK_TOP 470
+
+// Câu hỏi có / không. HOME = không.
+static bool transfer_ask(const char *title, const char *big, const char *small, const char *question) {
+    plain_frame(title, "Chạm một dòng để chọn");
+    int y = text_wrap(32, LIST_TOP + 60, 32, big, W - 64, 2);
+    y = text_wrap(32, y + 16, 26, small, W - 64, 3);
+    text_wrap(32, y + 30, 30, question, W - 64, 2);
+    fill(32, ASK_TOP - 1, W - 64, 1, BLACK);
+    for (int i = 0; i < 2; ++i) {
+        gfx_text(hl->front_fb, 32, ASK_TOP + i * MENU_ROW_H + 30, 32, i == 0 ? "Có" : "Không", W - 64);
+        fill(32, ASK_TOP + (i + 1) * MENU_ROW_H - 1, W - 64, 1, BLACK);
+    }
+    refresh("ask", page_waveform(), MODE_GC16, true);
+    for (;;) {
+        const int in = list_input(ASK_TOP, MENU_ROW_H);
+        if (in == IN_HOME) return false;
+        if (in != IN_TAP || tap_y < ASK_TOP) continue;
+        const int row = (tap_y - ASK_TOP) / MENU_ROW_H;
+        if (row <= 1) return row == 0;
+    }
+}
+
+// --- Bàn phím trên màn hình: 5 hàng như CrossPoint (số, ba hàng chữ, hàng chức năng); "?123" đổi sang bảng ký hiệu.
+
+#define KEY_W 68
+#define KEY_H 84
+#define KB_TOP (H - 60 - 5 * KEY_H)
+#define KB_SIDE 102  // bề rộng phím Aa; phím Xoá chiếm phần còn lại bên phải
+#define KB_FIELD_Y 300
+enum { KB_SHIFT = 1, KB_SYM = 2, KB_DEL = 8, KB_OK = '\n' };
+
+static const char *const kb_rows[2][4] = {
+    {"1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"},
+    {"!@#$%^&*()", "-_=+[]{}\\|", ";:'\",.<>/?", "~`"},
+};
+
+static int kb_row_x(int sym, int row) { return row == 3 ? KB_SIDE : (W - (int)strlen(kb_rows[sym][row]) * KEY_W) / 2; }
+
+static void kb_key(int x, int y, int w, const char *label, bool heavy) {
+    frame(x + 2, y + 2, w - 4, KEY_H - 4, heavy ? 6 : 2);
+    text_center(x + w / 2, y + 22, 34, label, w - 8);
+}
+
+static void kb_draw(const char *title, const char *value, int max, int sym, bool shift) {
+    char line[NET_PASSWORD_MAX + 8];
+    plain_frame(title, "OK để xác nhận  ·  HOME để huỷ");
+    // Ô nhập: chữ dài quá thì hiện phần cuối.
+    frame(32, KB_FIELD_Y, W - 64, 80, 3);
+    const char *shown = value;
+    do {
+        snprintf(line, sizeof(line), "%s_", shown);
+    } while (gfx_width(34, line) > W - 100 && *shown++);
+    gfx_text(hl->front_fb, 48, KB_FIELD_Y + 20, 34, line, W - 96);
+    snprintf(line, sizeof(line), "%d/%d", (int)strlen(value), max);
+    gfx_text(hl->front_fb, 32, KB_FIELD_Y + 92, 22, line, 200);
+    for (int row = 0; row < 4; ++row) {
+        const char *keys = kb_rows[sym][row];
+        for (int i = 0; keys[i]; ++i) {
+            const char label[2] = {shift && !sym && keys[i] >= 'a' && keys[i] <= 'z' ? (char)(keys[i] - 32) : keys[i], 0};
+            kb_key(kb_row_x(sym, row) + i * KEY_W, KB_TOP + row * KEY_H, KEY_W, label, false);
+        }
+    }
+    if (!sym) kb_key(0, KB_TOP + 3 * KEY_H, KB_SIDE, "Aa", shift);
+    kb_key(KB_SIDE + 7 * KEY_W, KB_TOP + 3 * KEY_H, W - KB_SIDE - 7 * KEY_W, "Xoá", false);
+    kb_key(0, KB_TOP + 4 * KEY_H, 170, sym ? "abc" : "?123", false);
+    kb_key(170, KB_TOP + 4 * KEY_H, 344, "dấu cách", false);
+    kb_key(514, KB_TOP + 4 * KEY_H, W - 514, "OK", false);
+}
+
+// Phím tại chỗ vừa chạm: ký tự, hoặc KB_SHIFT, KB_SYM, KB_DEL, KB_OK; 0 = không trúng phím nào.
+static int kb_hit(int sym, bool shift) {
+    if (tap_y < KB_TOP || tap_y >= KB_TOP + 5 * KEY_H) return 0;
+    const int row = (tap_y - KB_TOP) / KEY_H;
+    if (row == 4) return tap_x < 170 ? KB_SYM : tap_x < 514 ? ' ' : KB_OK;
+    if (row == 3 && tap_x < KB_SIDE) return sym ? 0 : KB_SHIFT;
+    if (row == 3 && tap_x >= KB_SIDE + 7 * KEY_W) return KB_DEL;
+    const char *keys = kb_rows[sym][row];
+    const int x0 = kb_row_x(sym, row), i = (tap_x - x0) / KEY_W;
+    if (tap_x < x0 || i >= (int)strlen(keys)) return 0;
+    return shift && !sym && keys[i] >= 'a' && keys[i] <= 'z' ? keys[i] - 32 : keys[i];
+}
+
+// Nhập một dòng chữ (tối đa max ký tự, out phải chứa được max + 1). true = bấm OK, false = huỷ.
+// Từ cổng log: gõ thẳng ký tự, Enter = OK, ESC = huỷ. Không ghi nội dung vào log (mật khẩu).
+static bool keyboard(const char *title, char *out, int max) {
+    int sym = 0, len = 0;
+    bool shift = false;
+    out[0] = 0;
+    kb_draw(title, out, max, sym, shift);
+    refresh("keyboard", page_waveform(), MODE_GC16, true);
+    for (;;) {
+        const int in = modal_input();
+        int key = 0;
+        if (in == IN_HOME || in == 27) return false;
+        if (in == IN_TAP) {
+            key = kb_hit(sym, shift);
+        } else if (in == '\r' || in == '\n') {
+            key = KB_OK;
+        } else if (in == 127) {
+            key = KB_DEL;
+        } else if (in >= 32 && in < 127) {
+            key = in;
+        }
+        if (key == 0) continue;
+        if (key == KB_OK) {
+            ESP_LOGI(TAG, "keyboard: %d characters entered", len);
+            return true;
+        }
+        if (key == KB_SHIFT) {
+            shift = !shift;
+        } else if (key == KB_SYM) {
+            sym = !sym;
+        } else if (key == KB_DEL) {
+            if (len > 0) out[--len] = 0;
+        } else if (len < max) {
+            out[len++] = (char)key;
+            out[len] = 0;
+        }
+        kb_draw(title, out, max, sym, shift);
+        refresh("key", my_waveform_fast_du(), MODE_DU, false);
+    }
+}
+
+// --- Danh sách mạng Wi-Fi
+
+#define WIFI_ROWS 10
+#define WIFI_ROW_H 96
+#define WIFI_MAX 30
+static net_ap_t wifi_list[WIFI_MAX];
+static int wifi_count;
+
+static bool wifi_saved(const char *ssid) {
+    char password[NET_PASSWORD_MAX + 1];
+    return net_saved_get(ssid, password, sizeof(password));
+}
+
+static void wifi_scan(void) {
+    transfer_notice("Mạng Wi-Fi", "Đang quét mạng…", "", "");
+    wifi_count = net_scan(wifi_list, WIFI_MAX);
+    // Mạng đã lưu lên đầu; trong mỗi nhóm giữ thứ tự sóng mạnh trước.
+    for (int i = 0, n = 0; i < wifi_count; ++i) {
+        if (!wifi_saved(wifi_list[i].ssid)) continue;
+        const net_ap_t ap = wifi_list[i];
+        memmove(&wifi_list[n + 1], &wifi_list[n], (size_t)(i - n) * sizeof(ap));
+        wifi_list[n++] = ap;
+    }
+}
+
+// Bốn vạch sóng: >= -50 dBm đủ bốn vạch, >= -60 ba, >= -70 hai, yếu hơn một.
+static void signal_bars(int x, int y, int rssi) {
+    const int level = rssi >= -50 ? 4 : rssi >= -60 ? 3 : rssi >= -70 ? 2 : 1;
+    for (int i = 0; i < 4; ++i) {
+        const int h = 10 + i * 8;
+        if (i < level) {
+            fill(x + i * 12, y + 34 - h, 8, h, BLACK);
+        } else {
+            frame(x + i * 12, y + 34 - h, 8, h, 1);
+        }
+    }
+}
+
+static void show_wifi_list(int page) {
+    char line[80], mac[20];
+    const int total = wifi_count + 2;  // thêm hai dòng "Quét lại" và "Thêm mạng ẩn…"
+    snprintf(line, sizeof(line), "Mạng Wi-Fi  (%d/%d)", page + 1, (total + WIFI_ROWS - 1) / WIFI_ROWS);
+    plain_frame(line, "+ đã lưu  ·  * có mật khẩu  ·  HOME để quay lại");
+    for (int r = 0; r < WIFI_ROWS && page * WIFI_ROWS + r < total; ++r) {
+        const int i = page * WIFI_ROWS + r, y = LIST_TOP + r * WIFI_ROW_H;
+        if (i < wifi_count) {
+            gfx_text(hl->front_fb, 32, y + 30, 32, wifi_list[i].ssid, W - 64 - 150);
+            snprintf(line, sizeof(line), "%s%s", wifi_saved(wifi_list[i].ssid) ? "+" : "", wifi_list[i].secure ? "*" : "");
+            gfx_text(hl->front_fb, W - 150, y + 30, 32, line, 60);
+            signal_bars(W - 32 - 44, y + 28, wifi_list[i].rssi);
+        } else {
+            gfx_text(hl->front_fb, 32, y + 30, 32, i == wifi_count ? "Quét lại" : "Thêm mạng ẩn…", W - 64);
+        }
+        fill(32, y + WIFI_ROW_H - 1, W - 64, 1, BLACK);
+    }
+    net_mac(mac, sizeof(mac));
+    snprintf(line, sizeof(line), "Địa chỉ MAC của máy: %s", mac);
+    gfx_text(hl->front_fb, 32, H - 84, 22, line, W - 64);
+    refresh("wifi list", page_waveform(), MODE_GC16, true);
+    ESP_LOGI(TAG, "transfer: wifi list page %d, %d networks", page + 1, wifi_count);
+}
+
+// Nối vào một mạng, có màn hình chờ. quiet = không báo lỗi (lúc tự nối mạng đã lưu).
+static bool transfer_join(const char *ssid, const char *password, int timeout_ms, bool quiet) {
+    transfer_notice("Mạng Wi-Fi", "Đang kết nối…", ssid, "");
+    const net_result_t result = net_join(ssid, password, timeout_ms);
+    if (result == NET_OK || quiet) return result == NET_OK;
+    transfer_alert("Mạng Wi-Fi", "Không kết nối được",
+                   result == NET_NOT_FOUND ? "Không tìm thấy mạng." : result == NET_TIMEOUT ? "Hết thời gian chờ." : "Mạng từ chối, thường do sai mật khẩu.");
+    return false;
+}
+
+// Chọn và vào một mạng Wi-Fi. true = đã vào mạng (tên trong ssid); false = người dùng quay lại.
+static bool transfer_wifi(char *ssid) {
+    char password[NET_PASSWORD_MAX + 1];
+    if (!net_start()) {
+        transfer_alert("Mạng Wi-Fi", "Không bật được Wi-Fi", "");
+        return false;
+    }
+    wifi_scan();
+    // Như CrossPoint: thấy mạng đã lưu thì tự vào, chờ tối đa 7 giây mỗi mạng.
+    for (int s = 0; s < net_saved_count(); ++s) {
+        for (int i = 0; i < wifi_count; ++i) {
+            if (strcmp(net_saved_ssid(s), wifi_list[i].ssid) != 0) continue;
+            strcpy(ssid, wifi_list[i].ssid);
+            net_saved_get(ssid, password, sizeof(password));
+            if (transfer_join(ssid, password, 7000, true)) return true;
+        }
+    }
+    for (int page = 0;;) {
+        show_wifi_list(page);
+        const int total = wifi_count + 2, pages = (total + WIFI_ROWS - 1) / WIFI_ROWS;
+        int item = -1;
+        while (item < 0) {
+            const int in = list_input(LIST_TOP, WIFI_ROW_H);
+            if (in == IN_HOME) return false;
+            if ((in == IN_NEXT && page + 1 < pages) || (in == IN_PREV && page > 0)) {
+                page += in == IN_NEXT ? 1 : -1;
+                break;
+            }
+            if (in == IN_TAP && tap_y >= LIST_TOP && page * WIFI_ROWS + (tap_y - LIST_TOP) / WIFI_ROW_H < total) {
+                item = page * WIFI_ROWS + (tap_y - LIST_TOP) / WIFI_ROW_H;
+            }
+        }
+        if (item < 0) continue;
+        if (item == wifi_count) {
+            wifi_scan();
+            page = 0;
+            continue;
+        }
+        bool saved = false;
+        password[0] = 0;
+        if (item == wifi_count + 1) {
+            if (!keyboard("Tên mạng ẩn (SSID)", ssid, NET_SSID_MAX) || ssid[0] == 0) continue;
+            if (!keyboard("Mật khẩu (để trống nếu mạng mở)", password, NET_PASSWORD_MAX)) continue;
+        } else {
+            char title[80];
+            strcpy(ssid, wifi_list[item].ssid);
+            saved = net_saved_get(ssid, password, sizeof(password));
+            snprintf(title, sizeof(title), "Mật khẩu của %s", ssid);
+            if (!saved && wifi_list[item].secure && !keyboard(title, password, NET_PASSWORD_MAX)) continue;
+        }
+        if (transfer_join(ssid, password, 15000, false)) {
+            if (!saved && password[0] && transfer_ask("Mạng Wi-Fi", "Đã kết nối!", ssid, "Lưu mật khẩu cho lần sau?")) {
+                net_saved_put(ssid, password);
+            }
+            return true;
+        }
+        if (saved && transfer_ask("Mạng Wi-Fi", "Không kết nối được bằng mật khẩu đã lưu", ssid, "Quên mật khẩu của mạng này?")) {
+            net_saved_forget(ssid);
+        }
+    }
+}
+
+// --- Màn hình khi máy chủ đang chạy: địa chỉ và mã QR
+
+static int qr_x, qr_y, qr_size;
+
+static void qr_paint(esp_qrcode_handle_t qr) {
+    const int n = esp_qrcode_get_size(qr), scale = qr_size / n, x0 = qr_x + (qr_size - n * scale) / 2;
+    for (int y = 0; y < n; ++y) {
+        for (int x = 0; x < n; ++x) {
+            if (esp_qrcode_get_module(qr, x, y)) fill(x0 + x * scale, qr_y + y * scale, scale, scale, BLACK);
+        }
+    }
+}
+
+// Mã QR nằm giữa chiều ngang, cạnh tối đa size điểm ảnh, mép trên ở y.
+static void qr_draw(const char *content, int y, int size) {
+    esp_qrcode_config_t config = ESP_QRCODE_CONFIG_DEFAULT();
+    config.display_func = qr_paint;
+    qr_x = (W - size) / 2;
+    qr_y = y;
+    qr_size = size;
+    esp_qrcode_generate(&config, content);
+}
+
+// ssid rỗng = máy đang tự phát Wi-Fi. Ở lại màn hình này tới khi bấm HOME.
+static void transfer_server(const char *ssid) {
+    char ip[20], url[48], line[120];
+    net_ip(ip, sizeof(ip));
+    snprintf(url, sizeof(url), "http://%s/", ip);
+    plain_frame("Chuyển file", "Đang chạy  ·  HOME để dừng và quay lại");
+    if (ssid[0] == 0) {
+        text_center(W / 2, 92, 26, "1. Nối điện thoại hoặc máy tính vào mạng Wi-Fi", W - 64);
+        text_center(W / 2, 130, 40, NET_HOTSPOT_SSID, W - 64);
+        qr_draw("WIFI:T:nopass;S:" NET_HOTSPOT_SSID ";;", 196, 300);
+        text_center(W / 2, 530, 26, "2. Mở trình duyệt, vào địa chỉ", W - 64);
+        text_center(W / 2, 568, 38, url, W - 64);
+        text_center(W / 2, 622, 24, "hoặc http://" NET_HOSTNAME ".local/", W - 64);
+        qr_draw(url, 672, 300);
+        text_center(W / 2, 1000, 24, "Quét mã trên để vào mạng, mã dưới để mở trang.", W - 64);
+    } else {
+        snprintf(line, sizeof(line), "Đã vào mạng: %s", ssid);
+        text_center(W / 2, 110, 28, line, W - 64);
+        text_wrap(32, 180, 26, "Trên điện thoại hoặc máy tính đang dùng cùng mạng Wi-Fi này, mở trình duyệt và vào địa chỉ:", W - 64, 3);
+        text_center(W / 2, 300, 42, url, W - 64);
+        text_center(W / 2, 362, 26, "hoặc http://" NET_HOSTNAME ".local/", W - 64);
+        qr_draw(url, 450, 420);
+        text_center(W / 2, 900, 24, "Quét mã QR bằng điện thoại để mở trang.", W - 64);
+    }
+    refresh("transfer server", page_waveform(), MODE_GC16, true);
+    ESP_LOGI(TAG, "transfer: serving at %s (%s)", url, ssid[0] ? "joined a network" : "hotspot");
+    while (list_input(0, 1) != IN_HOME) {
+    }
+}
+
+#define MODE_ROW_H 150
+
+static void transfer_modal(void) {
+    static const char *const names[2] = {"Vào mạng Wi-Fi", "Tạo điểm phát Wi-Fi"};
+    static const char *const notes[2] = {"Máy vào Wi-Fi nhà; chép file từ máy khác cùng mạng.",
+                                         "Máy tự phát Wi-Fi; nối thẳng điện thoại hay máy tính vào."};
+    for (;;) {
+        plain_frame("Chuyển file", "Chạm một dòng để chọn  ·  HOME để quay lại");
+        for (int i = 0; i < 2; ++i) {
+            const int y = LIST_TOP + i * MODE_ROW_H;
+            gfx_text(hl->front_fb, 32, y + 30, 34, names[i], W - 110);
+            gfx_text(hl->front_fb, 32, y + 84, 23, notes[i], W - 110);
+            gfx_text(hl->front_fb, W - 50, y + 50, 32, "›", 20);
+            fill(32, y + MODE_ROW_H - 1, W - 64, 1, BLACK);
+        }
+        refresh("transfer", page_waveform(), MODE_GC16, true);
+        ESP_LOGI(TAG, "transfer: mode picker shown");
+        int row = -1;
+        while (row < 0 || row > 1) {
+            const int in = list_input(LIST_TOP, MODE_ROW_H);
+            if (in == IN_HOME) return;
+            if (in == IN_TAP && tap_y >= LIST_TOP) row = (tap_y - LIST_TOP) / MODE_ROW_H;
+        }
+        char ssid[NET_SSID_MAX + 1] = "";
+        bool up;
+        if (row == 0) {
+            up = transfer_wifi(ssid);
+        } else {
+            transfer_notice("Chuyển file", "Đang bật điểm phát Wi-Fi…", "", "");
+            up = net_start() && net_hotspot();
+            if (!up) transfer_alert("Chuyển file", "Không bật được điểm phát Wi-Fi", "");
+        }
+        if (up && !net_server_start()) {
+            transfer_alert("Chuyển file", "Không chạy được máy chủ web", "");
+            up = false;
+        }
+        if (up) transfer_server(ssid);
+        net_stop();
+        if (up) return;
+    }
+}
+
 void app_main(void) {
     ESP_LOGI(TAG, "RO-m4p M1 panel + touch test, reset reason %d", (int)esp_reset_reason());
     ESP_LOGI(TAG, "PSRAM free %u KB, internal free %u KB", (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024),
@@ -1612,7 +2010,9 @@ void app_main(void) {
                 files_page = 0;
                 show_files();
             } else if (tab == 2) {
-                show_transfer();
+                transfer_modal();
+                library_scan();  // sách có thể vừa được chép vào
+                show_home();
             } else if (tab == 3) {
                 settings_from = SCR_HOME;
                 show_settings();
@@ -1661,8 +2061,6 @@ void app_main(void) {
             } else if (home) {
                 show_home();
             }
-        } else if (screen == SCR_TRANSFER) {
-            if (home) show_home();
         } else if (screen == SCR_TOC) {
             const int pages = (toc_count + TOC_ROWS - 1) / TOC_ROWS;
             const int i = toc_page * TOC_ROWS + (tap_y - LIST_TOP) / TOC_ROW_H;
