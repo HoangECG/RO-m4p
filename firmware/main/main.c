@@ -991,7 +991,7 @@ static void plain_frame(const char *title, const char *hint) {
     gfx_text(hl->front_fb, 32, S(16), 36, "‹", 30);
     gfx_text(hl->front_fb, TITLE_X, S(22), 30, title, W - 32 - TITLE_X);
     fill(32, S(70), W - 64, 2, BLACK);
-    gfx_text(hl->front_fb, 32, H - S(44), 22, hint, W - 64);
+    (void)hint;  // dòng hướng dẫn ở đáy màn hình đã tắt theo yêu cầu của chủ máy (2026-12-18)
 }
 
 static void text_center(int cx, int y, int px, const char *s, int max_w) {
