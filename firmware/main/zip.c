@@ -69,8 +69,9 @@ bool zip_find(const char *name, zip_entry_t *entry) {
     return false;
 }
 
-bool zip_extract(const zip_entry_t *entry, bool (*sink)(const uint8_t *, size_t, void *), void *ctx) {
-    static uint8_t in[4096];
+#define IN_SIZE 4096
+
+static bool extract(const zip_entry_t *entry, bool (*sink)(const uint8_t *, size_t, void *), void *ctx, uint8_t *in) {
     uint8_t header[30];
     if (fseek(zf, (long)entry->offset, SEEK_SET) != 0 || fread(header, 1, 30, zf) != 30 || rd32(header) != 0x04034b50 ||
         fseek(zf, rd16(header + 26) + rd16(header + 28), SEEK_CUR) != 0) {
@@ -79,7 +80,7 @@ bool zip_extract(const zip_entry_t *entry, bool (*sink)(const uint8_t *, size_t,
     uint32_t remaining = entry->comp_size;
     if (entry->method == 0) {
         while (remaining > 0) {
-            const size_t n = fread(in, 1, remaining < sizeof(in) ? remaining : sizeof(in), zf);
+            const size_t n = fread(in, 1, remaining < IN_SIZE ? remaining : IN_SIZE, zf);
             if (n == 0 || !sink(in, n, ctx)) return false;
             remaining -= (uint32_t)n;
         }
@@ -96,7 +97,7 @@ bool zip_extract(const zip_entry_t *entry, bool (*sink)(const uint8_t *, size_t,
         size_t in_avail = 0, dict_ofs = 0;
         for (;;) {
             if (in_avail == 0 && remaining > 0) {
-                in_avail = fread(in, 1, remaining < sizeof(in) ? remaining : sizeof(in), zf);
+                in_avail = fread(in, 1, remaining < IN_SIZE ? remaining : IN_SIZE, zf);
                 if (in_avail == 0) break;
                 remaining -= (uint32_t)in_avail;
                 in_ptr = in;
@@ -117,6 +118,16 @@ bool zip_extract(const zip_entry_t *entry, bool (*sink)(const uint8_t *, size_t,
     }
     free(inflator);
     free(dict);
+    return ok;
+}
+
+bool zip_extract(const zip_entry_t *entry, bool (*sink)(const uint8_t *, size_t, void *), void *ctx) {
+    // Bộ đệm riêng và trả lại vị trí đọc của file, để một lần giải nén lồng bên trong không làm hỏng lần bên ngoài.
+    const long saved = ftell(zf);
+    uint8_t *in = malloc(IN_SIZE);
+    const bool ok = in != NULL && extract(entry, sink, ctx, in);
+    free(in);
+    fseek(zf, saved, SEEK_SET);
     return ok;
 }
 

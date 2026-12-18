@@ -16,6 +16,8 @@ static void put(uint8_t *fb, int x, int y, uint8_t gray) {
     }
 }
 
+void gfx_pixel(uint8_t *fb, int x, int y, uint8_t gray) { put(fb, x, y, gray); }
+
 int gfx_char(uint8_t *fb, int x, int baseline, int px, int style, uint32_t cp) {
     const glyph_t *g = font_glyph(px, style, cp);
     if (g == NULL) return 0;

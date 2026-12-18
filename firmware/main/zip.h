@@ -14,6 +14,7 @@ void zip_close(void);
 bool zip_find(const char *name, zip_entry_t *entry);
 
 // Giải nén một mục, đưa từng khối cho sink. Dừng và trả về false nếu sink trả về false hoặc dữ liệu hỏng.
+// sink được phép gọi lại zip_extract cho một mục khác (bộ chuyển EPUB đọc kích thước ảnh giữa chừng một chương).
 bool zip_extract(const zip_entry_t *entry, bool (*sink)(const uint8_t *data, size_t len, void *ctx), void *ctx);
 
 // Giải nén cả mục vào bộ nhớ, thêm byte 0 ở cuối. Người gọi free. NULL nếu không có hoặc lớn hơn max_size.

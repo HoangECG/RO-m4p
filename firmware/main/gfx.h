@@ -10,5 +10,8 @@ int gfx_char(uint8_t *fb, int x, int baseline, int px, int style, uint32_t codep
 
 int gfx_advance(int px, int style, uint32_t codepoint);
 
+// Một điểm ảnh, mức xám 0 (đen) .. 15 (trắng); chỉ làm tối đi.
+void gfx_pixel(uint8_t *fb, int x, int y, uint8_t gray);
+
 // Vẽ một dòng UTF-8 kiểu chữ thường, mép trên của dòng ở y. Dài hơn max_w thì cắt và thêm dấu ba chấm. Trả về bề rộng đã vẽ.
 int gfx_text(uint8_t *fb, int x, int y, int px, const char *utf8, int max_w);

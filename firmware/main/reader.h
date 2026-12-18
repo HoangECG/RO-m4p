@@ -13,15 +13,28 @@
 #define TEXT_HEAD_BIG '\x05'    // h1, h2
 #define TEXT_HEAD_SMALL '\x06'  // h3 trở xuống
 #define TEXT_CENTER '\x07'      // đoạn căn giữa, tới ký tự xuống dòng như tiêu đề
+// Một ảnh, chiếm cả dòng: mã này, rồi "rộng cao đường-dẫn-trong-ZIP", tới ký tự xuống dòng.
+// Bộ đọc vẽ ảnh bằng image_draw, nên file ZIP của sách phải đang mở lúc vẽ trang.
+#define TEXT_IMAGE '\x08'
 
 // Nhận một file TXT UTF-8 đã mở (bộ đọc giữ và tự đóng) và dàn trang; path chỉ để ghi log.
 // index_path (có thể NULL): nơi lưu bảng trang, để lần mở sau khỏi dàn trang lại.
 // Trả về false nếu f là NULL hoặc file không phải UTF-8.
+// Trang được dàn dần: reader_open chỉ chuẩn bị, các hàm bên dưới dàn thêm khi cần, và vòng lặp chính gọi
+// reader_paginate lúc rảnh cho tới khi reader_complete() (lúc đó bảng trang được lưu).
 bool reader_open(FILE *f, const char *path, const char *index_path);
 
-int reader_page_count(void);
+// Cỡ chữ (px), giãn dòng (phần mười: 13 = 1,3), lề trái phải (px), căn đều. Gọi trước reader_open.
+void reader_set_layout(int font_px, int line_tenths, int margin, bool justify);
+
+void reader_paginate(int ms);     // dàn thêm trong khoảng ms mili giây
+bool reader_complete(void);       // đã biết hết các trang
+bool reader_has_page(int page);   // dàn tới trang này (đếm từ 0) nếu cần; false nếu sách không dài tới đó
+long reader_text_size(void);
+
+int reader_page_count(void);              // số trang đã biết; là tổng số trang khi reader_complete()
 long reader_page_offset(int page);       // vị trí byte đầu trang; trang đếm từ 0
-int reader_page_of_offset(long offset);  // trang chứa vị trí byte này
+int reader_page_of_offset(long offset);  // trang chứa vị trí byte này (dàn tới đó nếu cần)
 
 // Vẽ một trang vào bộ đệm 4 bit/điểm ảnh của panel (ngang gốc 1216x684), bộ đệm đã được xoá trắng.
 void reader_draw(int page, uint8_t *fb);

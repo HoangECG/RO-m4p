@@ -8,6 +8,7 @@
 
 #include "esp_log.h"
 
+#include "image.h"
 #include "reader.h"
 #include "zip.h"
 
@@ -96,6 +97,8 @@ static struct {
     int depth;
     int bold, italic;  // số thẻ đậm / nghiêng đang mở
     int n_head, n_bold, n_italic, n_center;  // số tiêu đề, quãng đậm / nghiêng, đoạn căn giữa đã ghi, để ghi log
+    int n_image, n_image_skipped;
+    const char *chapter_path;  // file chương đang chuyển, để tính đường dẫn ảnh
     bool failed;
     char buf[4096];
     size_t buf_len;
@@ -324,6 +327,31 @@ static void inline_style(uint8_t flags, bool on) {
     }
 }
 
+// Thẻ ảnh (img của XHTML, image của SVG): ghi một dòng ảnh cho bộ đọc (xem reader.h).
+static void image_tag(void) {
+    char src[256], path[512], spec[540];
+    const char *attrs = h.attrs + 1, *end = h.attrs + h.attrs_len;
+    if (!attr(attrs, end, "src", src, sizeof(src)) && !attr(attrs, end, "xlink:href", src, sizeof(src)) &&
+        !attr(attrs, end, "href", src, sizeof(src))) {
+        return;
+    }
+    int w, height;
+    resolve(h.chapter_path, src, path, sizeof(path));
+    // Ảnh rất nhỏ là hình trang trí hoặc khoảng đệm.
+    if (strchr(path, '\n') != NULL || !image_size(path, &w, &height) || w * height < 256) {
+        ++h.n_image_skipped;
+        return;
+    }
+    newline();
+    out_byte(TEXT_IMAGE);
+    snprintf(spec, sizeof(spec), "%d %d %s", w, height, path);
+    for (const char *c = spec; *c; ++c) out_byte(*c);
+    out_byte('\n');
+    h.line_start = true;
+    h.pending_space = false;
+    ++h.n_image;
+}
+
 static void tag_done(void) {
     static const char *const blocks[] = {"p",  "div", "br", "li", "tr", "hr", "dt", "dd", "pre", "blockquote", "section",
                                          "article", "table", "body", "h1", "h2", "h3", "h4", "h5", "h6"};
@@ -340,6 +368,7 @@ static void tag_done(void) {
         strcpy(h.skip, h.name);
         return;
     }
+    if (!h.closing && (strcmp(h.name, "img") == 0 || strcmp(h.name, "image") == 0)) image_tag();
     const bool block = in_list(h.name, blocks, sizeof(blocks) / sizeof(blocks[0]));
     if (h.self_closing || in_list(h.name, voids, sizeof(voids) / sizeof(voids[0]))) {
         if (block) newline();
@@ -553,9 +582,24 @@ static void write_toc(const char *opf, const char *opf_path, const char *toc_pat
     ESP_LOGI(TAG, "table of contents: %d entries from %s", count ? count : spine_count, count == 0 ? "the reading order" : ncx[0] ? "NCX" : "nav");
 }
 
+// Tên sách và tác giả từ OPF (dc:title, dc:creator), mỗi thứ một dòng.
+static void write_meta(const char *opf, const char *meta_path) {
+    static const char *const tags[] = {"title", "creator"};
+    FILE *out = fopen(meta_path, "w");
+    if (out == NULL) return;
+    for (int i = 0; i < 2; ++i) {
+        char label[200] = "";
+        const char *end, *tag = next_tag(opf, tags[i], &end);
+        const char *close = tag ? strstr(end, "</") : NULL;
+        if (close != NULL) clean_label(end + 1, close, label, sizeof(label));
+        fprintf(out, "%s\n", label);
+    }
+    fclose(out);
+}
+
 // ---------- Cả cuốn ----------
 
-bool epub_to_text(const char *epub_path, const char *out_path, const char *toc_path) {
+bool epub_to_text(const char *epub_path, const char *out_path, const char *toc_path, const char *meta_path) {
     if (!zip_open(epub_path)) return false;
     bool ok = false;
     int chapters = 0, missing = 0;
@@ -610,6 +654,7 @@ bool epub_to_text(const char *epub_path, const char *out_path, const char *toc_p
         h.line_start = true;
         h.pending_space = false;
         h.bold = h.italic = h.depth = 0;
+        h.chapter_path = path;
         if (spine != NULL && spine_count < MAX_SPINE && (spine[spine_count].path = strdup(path)) != NULL) {
             spine[spine_count++].offset = h.total;
         }
@@ -625,10 +670,12 @@ bool epub_to_text(const char *epub_path, const char *out_path, const char *toc_p
     const long written = ftell(h.out);
     if (fclose(h.out) != 0) h.failed = true;
     ok = chapters > 0 && !h.failed;
-    ESP_LOGI(TAG, "%s: %d chapters, %d missing, %ld bytes of text, %d style rules, %d headings, %d bold, %d italic, %d centred%s",
-             epub_path, chapters, missing, written, n_rules, h.n_head, h.n_bold, h.n_italic, h.n_center,
+    ESP_LOGI(TAG, "%s: %d chapters, %d missing, %ld bytes of text, %d style rules, %d headings, %d bold, %d italic, %d centred, %d images, %d images skipped%s",
+             epub_path, chapters, missing, written, n_rules, h.n_head, h.n_bold, h.n_italic, h.n_center, h.n_image,
+             h.n_image_skipped,
              h.failed ? ", WRITE FAILED" : "");
     if (ok) write_toc(opf, opf_path, toc_path);
+    if (ok) write_meta(opf, meta_path);
 done:
     for (int i = 0; i < spine_count; ++i) free(spine[i].path);
     free(spine);

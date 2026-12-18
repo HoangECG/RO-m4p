@@ -35,6 +35,7 @@
 #include "my_waveform.h"
 #include "reader.h"
 #include "sdcard.h"
+#include "zip.h"
 
 #define W DISPLAY_WIDTH   // 684, màn hình dọc
 #define H DISPLAY_HEIGHT  // 1216
@@ -246,12 +247,77 @@ static void clean_every_cycle(void) {
     ESP_LOGI(TAG, "clean every %d pages (0 = off), saved: %s", clean_every, esp_err_to_name(err));
 }
 
+// ---------- Cài đặt (PLAN mục 7.3), lưu trong NVS ----------
+
+static int set_font = 36, set_line = 13, set_margin = 32, set_justify = 1, set_bright = 60, set_warm = 50;
+static const int font_choices[] = {28, 30, 32, 34, 36, 38, 40, 44, 48, 52};
+static const int line_choices[] = {11, 12, 13, 14, 15, 16};
+static const int margin_choices[] = {16, 32, 48};
+static const int onoff_choices[] = {0, 1};
+static const int bright_choices[] = {10, 20, 30, 40, 50, 60, 70, 80, 90, 100};
+static const int warm_choices[] = {0, 25, 50, 75, 100};
+
+enum { SET_FONT, SET_LINE, SET_MARGIN, SET_JUSTIFY, SET_CLEAN, SET_BRIGHT, SET_WARM, SET_COUNT };
+static const struct {
+    const char *label, *key;
+    int *value;
+    const int *choices;
+    int count;
+} settings[SET_COUNT] = {
+    {"Cỡ chữ", "font", &set_font, font_choices, 10},
+    {"Giãn dòng", "line", &set_line, line_choices, 6},
+    {"Lề", "margin", &set_margin, margin_choices, 3},
+    {"Căn đều hai bên", "justify", &set_justify, onoff_choices, 2},
+    {"Làm sạch màn hình sau", "clean_every", &clean_every, clean_choices, 8},
+    {"Độ sáng đèn", "bright", &set_bright, bright_choices, 10},
+    {"Độ ấm đèn", "warm", &set_warm, warm_choices, 5},
+};
+
+static void setting_text(int i, char *out, size_t size) {
+    const int v = *settings[i].value;
+    switch (i) {
+        case SET_FONT: snprintf(out, size, "%d px", v); break;
+        case SET_LINE: snprintf(out, size, "%d,%d", v / 10, v % 10); break;
+        case SET_MARGIN: snprintf(out, size, "%s", v <= 16 ? "Hẹp" : v <= 32 ? "Vừa" : "Rộng"); break;
+        case SET_JUSTIFY: snprintf(out, size, "%s", v ? "Bật" : "Tắt"); break;
+        case SET_CLEAN: v ? snprintf(out, size, "%d trang", v) : snprintf(out, size, "Tắt"); break;
+        default: snprintf(out, size, "%d%%", v); break;
+    }
+}
+
+static void settings_load(void) {
+    nvs_handle_t nvs;
+    if (nvs_open("ro", NVS_READONLY, &nvs) != ESP_OK) return;
+    for (int i = 0; i < SET_COUNT; ++i) {
+        int32_t v;
+        if (nvs_get_i32(nvs, settings[i].key, &v) != ESP_OK) continue;
+        for (int k = 0; k < settings[i].count; ++k) {
+            if (settings[i].choices[k] == v) *settings[i].value = (int)v;
+        }
+    }
+    nvs_close(nvs);
+}
+
+// Đổi một mục sang lựa chọn kế tiếp (step = 1) hoặc trước đó (step = -1), xoay vòng, rồi lưu.
+static void setting_step(int i, int step) {
+    int k = 0;
+    while (k < settings[i].count && settings[i].choices[k] != *settings[i].value) ++k;
+    *settings[i].value = settings[i].choices[(k + step + settings[i].count) % settings[i].count];
+    nvs_handle_t nvs;
+    if (nvs_open("ro", NVS_READWRITE, &nvs) == ESP_OK) {
+        nvs_set_i32(nvs, settings[i].key, *settings[i].value);
+        nvs_commit(nvs);
+        nvs_close(nvs);
+    }
+    ESP_LOGI(TAG, "setting %s = %d", settings[i].key, *settings[i].value);
+}
+
 // ---------- Sách đang đọc ----------
 
 #define BOOKS_DIR SD_MOUNT_POINT "/books"
 #define DATA_DIR SD_MOUNT_POINT "/.ro-m4p"
 #define SAMPLE "(sample)"
-#define BOOK_TEXT "text-v5.txt"  // bản chữ của một cuốn EPUB trong thư mục dữ liệu của nó
+#define BOOK_TEXT "text-v6.txt"  // bản chữ của một cuốn EPUB trong thư mục dữ liệu của nó
 
 static char book_path[300];  // rỗng = không có sách, lật trang hiện trang chữ thử
 static char book_dir[64];    // thư mục dữ liệu của sách trên thẻ (PLAN mục 7.5); rỗng với văn bản mẫu
@@ -311,15 +377,16 @@ static FILE *open_book_file(const char *path) {
     mkdir(book_dir, 0775);
     if (!has_ext(path, ".epub")) return fopen(path, "rb");
 
-    char text_path[96], tmp_path[96], toc_path[96], old_path[96];
+    char text_path[96], tmp_path[96], toc_path[96], meta_path[96], old_path[96];
     snprintf(text_path, sizeof(text_path), "%s/" BOOK_TEXT, book_dir);
     snprintf(tmp_path, sizeof(tmp_path), "%s/text.tmp", book_dir);
     snprintf(toc_path, sizeof(toc_path), "%s/toc", book_dir);
+    snprintf(meta_path, sizeof(meta_path), "%s/meta", book_dir);
     if (stat(text_path, &st) != 0) {
         const int64_t t0 = esp_timer_get_time();
-        if (!epub_to_text(path, tmp_path, toc_path) || rename(tmp_path, text_path) != 0) return NULL;
+        if (!epub_to_text(path, tmp_path, toc_path, meta_path) || rename(tmp_path, text_path) != 0) return NULL;
         // Bản chữ của các phiên bản trước.
-        for (int v = 1; v <= 4; ++v) {
+        for (int v = 1; v <= 5; ++v) {
             snprintf(old_path, sizeof(old_path), "%s/text-v%d.txt", book_dir, v);
             remove(old_path);
         }
@@ -353,6 +420,7 @@ static void position_save(long offset) {
 // Mở một cuốn (đường dẫn trên thẻ, hoặc SAMPLE) và trả về trang đang đọc dở (đếm từ 1). 0 nếu không mở được.
 static int open_book(const char *path) {
     book_dir[0] = 0;
+    reader_set_layout(set_font, set_line, set_margin, set_justify);
     FILE *f = strcmp(path, SAMPLE) == 0 ? fmemopen((void *)sample_start, (size_t)(sample_end - sample_start), "rb")
                                         : open_book_file(path);
     char index_path[96];
@@ -362,9 +430,16 @@ static int open_book(const char *path) {
         return 0;
     }
     snprintf(book_path, sizeof(book_path), "%s", path);
+    // Ảnh của sách được đọc từ file EPUB lúc vẽ trang.
+    if (has_ext(path, ".epub")) {
+        zip_open(path);
+    } else {
+        zip_close();
+    }
     toc_load();
     const int page = reader_page_of_offset(position_load()) + 1;
-    ESP_LOGI(TAG, "book: %s, page %d of %d, %d contents entries", book_path, page, reader_page_count(), toc_count);
+    ESP_LOGI(TAG, "book: %s, page %d, %d pages known%s, %d contents entries", book_path, page, reader_page_count(),
+             reader_complete() ? " (all)" : "", toc_count);
     nvs_handle_t nvs;
     if (nvs_open("ro", NVS_READWRITE, &nvs) == ESP_OK) {
         nvs_set_str(nvs, "book", book_path);  // cuốn mở lại lúc bật máy; NVS không ghi khi giá trị không đổi
@@ -382,7 +457,13 @@ static void show_page(int page, bool force_clean) {
     epd_hl_set_all_white(hl);
     if (book_path[0]) {
         reader_draw(page - 1, hl->front_fb);
-        snprintf(title, sizeof(title), "%d / %d  ·  %d%%", page, reader_page_count(), page * 100 / reader_page_count());
+        if (reader_complete()) {
+            snprintf(title, sizeof(title), "%d / %d  ·  %d%%", page, reader_page_count(), page * 100 / reader_page_count());
+        } else {
+            // Chưa dàn xong cả cuốn: chưa biết tổng số trang, phần trăm tính theo vị trí trong file chữ.
+            snprintf(title, sizeof(title), "%d  ·  %d%%", page,
+                     (int)((int64_t)reader_page_offset(page - 1) * 100 / (reader_text_size() > 0 ? reader_text_size() : 1)));
+        }
         gfx_text(hl->front_fb, 32, H - 44, 22, title, W - 64);
         position_save(reader_page_offset(page - 1));
     } else {
@@ -405,8 +486,10 @@ static void show_page(int page, bool force_clean) {
 
 // ---------- Thư viện và mục lục ----------
 
-typedef enum { SCR_READ, SCR_LIBRARY, SCR_TOC } screen_t;
+typedef enum { SCR_READ, SCR_LIBRARY, SCR_TOC, SCR_MENU, SCR_SETTINGS } screen_t;
 static screen_t screen = SCR_READ;
+static screen_t settings_from;  // màn hình đã mở Cài đặt, để quay lại
+static bool light_on;
 
 #define LIST_TOP 84
 #define LIB_ROWS 10
@@ -414,6 +497,8 @@ static screen_t screen = SCR_READ;
 #define TOC_ROWS 16
 #define TOC_ROW_H 65
 #define LIB_MAX 1000
+#define MENU_ROW_H 96  // dòng của menu khi đọc và của Cài đặt
+#define SETTINGS_BUTTON_X (W - 200)  // nút Cài đặt ở góc trên phải của Thư viện
 
 static char *lib_name[LIB_MAX];  // tên file trong /sd/books, xếp theo tên
 static int lib_count, lib_page, toc_page;
@@ -450,6 +535,19 @@ static int book_percent(const char *path) {
     return (int)((int64_t)offset * 100 / st.st_size);
 }
 
+// Tên sách và tác giả mà bộ chuyển EPUB đã ghi lại; chuỗi rỗng nếu chưa có.
+static void book_meta(const char *path, char *title, char *author, int size) {
+    char dir[64], file[96];
+    title[0] = author[0] = 0;
+    if (!book_data_dir(path, dir, sizeof(dir))) return;
+    snprintf(file, sizeof(file), "%s/meta", dir);
+    FILE *f = fopen(file, "r");
+    if (f == NULL) return;
+    if (fgets(title, size, f) != NULL) title[strcspn(title, "\r\n")] = 0;
+    if (fgets(author, size, f) != NULL) author[strcspn(author, "\r\n")] = 0;
+    fclose(f);
+}
+
 static void list_frame(const char *title, int page, int count, int rows) {
     char s[32];
     const int pages = count > 0 ? (count + rows - 1) / rows : 1;
@@ -463,22 +561,27 @@ static void list_frame(const char *title, int page, int count, int rows) {
 static void show_library(void) {
     screen = SCR_LIBRARY;
     list_frame("Thư viện", lib_page, lib_count, LIB_ROWS);
+    fill(SETTINGS_BUTTON_X, 14, 168, 46, BLACK);
+    fill(SETTINGS_BUTTON_X + 2, 16, 164, 42, WHITE);
+    gfx_text(hl->front_fb, SETTINGS_BUTTON_X + 30, 22, 28, "Cài đặt", 130);
     if (lib_count == 0) gfx_text(hl->front_fb, 32, LIST_TOP + 20, 26, "Chưa có sách trong thư mục books của thẻ nhớ.", W - 64);
     for (int row = 0; row < LIB_ROWS && lib_page * LIB_ROWS + row < lib_count; ++row) {
         const char *name = lib_name[lib_page * LIB_ROWS + row];
         const int y = LIST_TOP + row * LIB_ROW_H;
-        char path[300], title[300], sub[48];
+        char path[300], title[300], author[200], state[48], sub[260];
         snprintf(path, sizeof(path), BOOKS_DIR "/%s", name);
-        snprintf(title, sizeof(title), "%.*s", (int)(strrchr(name, '.') - name), name);
+        book_meta(path, title, author, sizeof(author));
+        if (title[0] == 0) snprintf(title, sizeof(title), "%.*s", (int)(strrchr(name, '.') - name), name);
         gfx_text(hl->front_fb, 32, y + 12, 30, title, W - 64);
         const int percent = book_percent(path);
         if (strcmp(path, book_path) == 0) {
-            snprintf(sub, sizeof(sub), "Đang đọc  ·  %d%%", percent < 0 ? 0 : percent);
+            snprintf(state, sizeof(state), "Đang đọc  ·  %d%%", percent < 0 ? 0 : percent);
         } else if (percent >= 0) {
-            snprintf(sub, sizeof(sub), "Đã đọc %d%%", percent);
+            snprintf(state, sizeof(state), "Đã đọc %d%%", percent);
         } else {
-            snprintf(sub, sizeof(sub), "Chưa đọc");
+            snprintf(state, sizeof(state), "Chưa đọc");
         }
+        snprintf(sub, sizeof(sub), "%s%s%s", state, author[0] ? "  ·  " : "", author);
         gfx_text(hl->front_fb, 32, y + 58, 22, sub, W - 64);
         fill(32, y + LIB_ROW_H - 1, W - 64, 1, BLACK);
     }
@@ -501,6 +604,45 @@ static void show_toc(int current_page) {
     }
     refresh("contents", page_waveform(), MODE_GC16, true);
     ESP_LOGI(TAG, "contents: page %d, %d entries, current %d", toc_page + 1, toc_count, current);
+}
+
+// Menu khi đọc (chạm giữa trang), theo menu của CrossPoint: mỗi dòng một việc.
+enum { MENU_TOC, MENU_LIBRARY, MENU_SETTINGS, MENU_CLEAN, MENU_LIGHT, MENU_COUNT };
+
+static void plain_frame(const char *title, const char *hint) {
+    epd_hl_set_all_white(hl);
+    gfx_text(hl->front_fb, 32, 22, 30, title, W - 64);
+    fill(32, 70, W - 64, 2, BLACK);
+    gfx_text(hl->front_fb, 32, H - 44, 22, hint, W - 64);
+}
+
+static void show_menu(void) {
+    static const char *const labels[MENU_COUNT] = {"Mục lục", "Thư viện", "Cài đặt", "Làm sạch màn hình", "Đèn"};
+    screen = SCR_MENU;
+    plain_frame("Menu", "Chạm một dòng để chọn  ·  HOME để quay lại trang sách");
+    for (int i = 0; i < MENU_COUNT; ++i) {
+        const int y = LIST_TOP + i * MENU_ROW_H;
+        gfx_text(hl->front_fb, 32, y + 30, 32, labels[i], W - 250);
+        if (i == MENU_LIGHT) gfx_text(hl->front_fb, W - 200, y + 30, 32, light_on ? "Đang bật" : "Đang tắt", 168);
+        fill(32, y + MENU_ROW_H - 1, W - 64, 1, BLACK);
+    }
+    refresh("menu", page_waveform(), MODE_GC16, true);
+    ESP_LOGI(TAG, "menu shown");
+}
+
+static void show_settings(void) {
+    screen = SCR_SETTINGS;
+    plain_frame("Cài đặt", "Chạm nửa phải của dòng: tăng  ·  nửa trái: giảm  ·  HOME: xong");
+    for (int i = 0; i < SET_COUNT; ++i) {
+        const int y = LIST_TOP + i * MENU_ROW_H;
+        char value[24];
+        setting_text(i, value, sizeof(value));
+        gfx_text(hl->front_fb, 32, y + 30, 32, settings[i].label, W - 250);
+        gfx_text(hl->front_fb, W - 200, y + 30, 32, value, 168);
+        fill(32, y + MENU_ROW_H - 1, W - 64, 1, BLACK);
+    }
+    refresh("settings", page_waveform(), MODE_GC16, true);
+    ESP_LOGI(TAG, "settings shown");
 }
 
 // Mở cuốn ở dòng `row` của trang Thư viện đang hiện. Trả về trang đang đọc dở, hoặc 0 nếu không mở được.
@@ -681,13 +823,14 @@ static void touch_init(void) {
              ok && fw != 0x04 ? " (vendor expects fw 0x04)" : "");
 }
 
-// Gọi mỗi vòng lặp. Ghi toạ độ lúc chạm và lúc nhả.
-// Trả về 'H', 'P', 'N' khi vừa chạm phím viền HOME, PREV, NEXT; 'T' khi vừa chạm màn hình (toạ độ trong
-// tap_x, tap_y); ngược lại 0.
+// Gọi mỗi vòng lặp. Trả về 'H', 'P', 'N' khi vừa chạm phím viền HOME, PREV, NEXT. Trên màn hình, báo lúc nhả tay:
+// 'T' = chạm (toạ độ lúc đặt tay trong tap_x, tap_y); 'L', 'R', 'U', 'D' = vuốt sang trái, phải, lên, xuống
+// (tay đi từ SWIPE_MIN điểm ảnh trở lên). Ngược lại 0.
+#define SWIPE_MIN 70
 static int tap_x, tap_y;
 
 static char touch_poll(void) {
-    static bool down;
+    static bool down, on_screen;
     static int last_x, last_y;
     uint8_t b[5];
     if (!down && gpio_get_level(TOUCH_INT_PIN) != 0) return 0;
@@ -695,15 +838,21 @@ static char touch_poll(void) {
     const int count = b[0] & 0x0F;
     const int event = b[1] >> 6;  // 0 = chạm, 1 = nhả, 2 = đang giữ
     if (count == 0 || count > 2 || event == 1) {
-        if (down) ESP_LOGI(TAG, "touch up at raw x=%d y=%d", last_x, last_y);
+        if (!down) return 0;
         down = false;
-        return 0;
+        ESP_LOGI(TAG, "touch up at raw x=%d y=%d", last_x, last_y);
+        if (!on_screen) return 0;
+        const int dx = last_x - tap_x, dy = last_y - tap_y;
+        if (abs(dx) >= SWIPE_MIN && abs(dx) >= abs(dy)) return dx < 0 ? 'L' : 'R';
+        if (abs(dy) >= SWIPE_MIN) return dy < 0 ? 'U' : 'D';
+        return 'T';
     }
     last_x = ((b[1] & 0x0F) << 8) | b[2];
     last_y = ((b[3] & 0x0F) << 8) | b[4];
     if (down) return 0;
     down = true;
-    if (last_y > H) {
+    on_screen = last_y <= H;
+    if (!on_screen) {
         const char *key = abs(last_x - TOUCH_VK_HOME_X) <= TOUCH_VK_TOL   ? "HOME"
                           : abs(last_x - TOUCH_VK_PREV_X) <= TOUCH_VK_TOL ? "PREV"
                           : abs(last_x - TOUCH_VK_NEXT_X) <= TOUCH_VK_TOL ? "NEXT"
@@ -714,7 +863,7 @@ static char touch_poll(void) {
     ESP_LOGI(TAG, "touch down raw x=%d y=%d points=%d", last_x, last_y, count);
     tap_x = last_x;
     tap_y = last_y;
-    return 'T';
+    return 0;
 }
 
 // ---------- Đèn nền ----------
@@ -741,13 +890,15 @@ static void light_init(void) {
     }
 }
 
+// Kênh 0 là đèn lạnh, kênh 1 là đèn ấm. Độ ấm 50% = hai kênh cùng ở độ sáng đã đặt; lệch về một phía thì kênh kia giảm dần.
 static void light_set(bool on) {
-    const uint32_t duty = on ? FL_DUTY_MAX * 60 / 100 : 0;
+    const int share[2] = {2 * (100 - set_warm), 2 * set_warm};
     for (int ch = 0; ch < 2; ++ch) {
+        const uint32_t duty = on ? (uint32_t)(FL_DUTY_MAX * set_bright / 100 * (share[ch] > 100 ? 100 : share[ch]) / 100) : 0;
         ledc_set_duty(LEDC_LOW_SPEED_MODE, (ledc_channel_t)ch, duty);
         ledc_update_duty(LEDC_LOW_SPEED_MODE, (ledc_channel_t)ch);
     }
-    ESP_LOGI(TAG, "light %s", on ? "on" : "off");
+    ESP_LOGI(TAG, "light %s, brightness %d%%, warmth %d%%", on ? "on" : "off", set_bright, set_warm);
 }
 
 // ---------- Phím ----------
@@ -786,8 +937,18 @@ void app_main(void) {
     ESP_LOGI(TAG, "RO-m4p M1 panel + touch test, reset reason %d", (int)esp_reset_reason());
     ESP_LOGI(TAG, "PSRAM free %u KB, internal free %u KB", (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024),
              (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024));
+    static char crash_line[200];  // tóm tắt lần crash trước, ghi vào thẻ nhớ sau khi gắn thẻ
     if (esp_core_dump_image_check() == ESP_OK) {
-        ESP_LOGW(TAG, "core dump: found one from a previous crash, erasing it");
+        esp_core_dump_summary_t *dump = malloc(sizeof(*dump));
+        if (dump != NULL && esp_core_dump_get_summary(dump) == ESP_OK) {
+            snprintf(crash_line, sizeof(crash_line), "task %s pc=0x%08x ra=0x%08x sp=0x%08x cause=0x%x tval=0x%08x elf=%.16s",
+                     dump->exc_task, (unsigned)dump->exc_pc, (unsigned)dump->ex_info.ra, (unsigned)dump->ex_info.sp,
+                     (unsigned)dump->ex_info.mcause, (unsigned)dump->ex_info.mtval, (const char *)dump->app_elf_sha256);
+        } else {
+            snprintf(crash_line, sizeof(crash_line), "summary unreadable");
+        }
+        free(dump);
+        ESP_LOGW(TAG, "core dump: previous crash: %s; erasing it", crash_line);
         esp_core_dump_image_erase();
     } else {
         ESP_LOGI(TAG, "core dump: none stored");
@@ -815,6 +976,7 @@ void app_main(void) {
         nvs_err = nvs_flash_init();
     }
     clean_every_load();
+    settings_load();
     page_wf_build();
     ESP_LOGI(TAG, "nvs: %s, clean every %d pages (0 = off), page waveform: %d phases%s", esp_err_to_name(nvs_err),
              clean_every, phases_of(page_waveform(), MODE_GC16), page_phases.luts ? "" : " (FALLBACK to full GC16)");
@@ -826,6 +988,14 @@ void app_main(void) {
     char path[sizeof(book_path)] = "";
     if (sd_mount()) {
         sd_list(SD_MOUNT_POINT);
+        if (crash_line[0]) {
+            mkdir(DATA_DIR, 0775);
+            FILE *f = fopen(DATA_DIR "/crash.txt", "a");
+            if (f != NULL) {
+                fprintf(f, "%s\n", crash_line);
+                fclose(f);
+            }
+        }
         library_scan();
         nvs_handle_t nvs;
         if (nvs_open("ro", NVS_READONLY, &nvs) == ESP_OK) {
@@ -854,15 +1024,16 @@ void app_main(void) {
     btn_t k_up = {.name = "Vol+"};
     btn_t k_down = {.name = "Vol-"};
     btn_t k_power = {.name = "POWER", .long_ms = BOARD_POWER_LONG_PRESS_MS};
-    bool light_on = false;
     int both_vol_ms = 0;
 
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(POLL_MS));
+        // Sách mới mở: dàn tiếp các trang còn lại trong lúc rảnh.
+        if (screen == SCR_READ && book_path[0]) reader_paginate(30);
 
         // Điều khiển từ máy tính qua cổng log: b = đo các waveform, g = thử lưu ảnh, + / - = đổi hình thử,
         // n / p = trang sau / trước, c = đổi số trang giữa hai lần làm sạch, h = phím HOME,
-        // m = chạm giữa màn hình, 0..9 = chạm dòng thứ mấy của danh sách.
+        // m = chạm giữa màn hình, 0..9 = chạm dòng thứ mấy của danh sách (nửa phải), S = mở Cài đặt.
         const int ch = fgetc(stdin);
         if (panel_ok && ch == 'b') benchmark();
         if (panel_ok && ch == 'g') ghost_test();
@@ -882,7 +1053,7 @@ void app_main(void) {
             goto_page = goto_page * 10 + (ch - '0');
             continue;
         } else if (goto_page >= 0 && ch == '.') {
-            if (panel_ok && screen == SCR_READ && book_path[0] && goto_page >= 1 && goto_page <= reader_page_count()) {
+            if (panel_ok && screen == SCR_READ && book_path[0] && reader_has_page(goto_page - 1)) {
                 page = goto_page;
                 show_page(page, false);
             }
@@ -893,9 +1064,10 @@ void app_main(void) {
             tap_x = W / 2;
             tap_y = H / 2;
         } else if (tap) {
-            tap_x = W / 2;
-            tap_y = LIST_TOP + (ch - '0') * (screen == SCR_TOC ? TOC_ROW_H : LIB_ROW_H) + 10;
+            tap_x = W * 3 / 4;
+            tap_y = LIST_TOP + (ch - '0') * (screen == SCR_TOC ? TOC_ROW_H : screen == SCR_LIBRARY ? LIB_ROW_H : MENU_ROW_H) + 10;
         }
+        bool open_settings = ch == 'S' && (screen == SCR_LIBRARY || screen == SCR_READ);
 
         const key_event_t ai = key_update(&k_ai, gpio_get_level(BOOT_BUTTON_GPIO) == 0);
         if (ai == KEY_SHORT) {
@@ -933,18 +1105,31 @@ void app_main(void) {
         if (touch == 'N') turn = 1;
         if (touch == 'P') turn = -1;
         if (touch == 'T') tap = true;
+        if (touch == 'L' || touch == 'U') turn = 1;  // vuốt sang trái hoặc lên = trang sau (PLAN mục 7.2)
+        if (touch == 'R' || touch == 'D') turn = -1;
         if (!panel_ok) continue;
 
-        // Khi đọc: chạm 1/3 trái = trang trước, 1/3 phải = trang sau, giữa = mục lục (tạm, tới khi có bảng nhanh).
+        // Nút Cài đặt của Thư viện.
+        if (tap && screen == SCR_LIBRARY && tap_y < LIST_TOP && tap_x >= SETTINGS_BUTTON_X) {
+            tap = false;
+            open_settings = true;
+        }
+        if (open_settings) {
+            settings_from = screen;
+            show_settings();
+            continue;
+        }
+
+        // Khi đọc: chạm 1/3 trái = trang trước, 1/3 phải = trang sau, giữa = menu.
         if (tap && screen == SCR_READ) {
             tap = false;
             if (tap_x < W / 3) {
                 turn = -1;
             } else if (tap_x >= W * 2 / 3) {
                 turn = 1;
-            } else if (book_path[0] && toc_count > 0) {
-                toc_page = -1;  // mở ở trang mục lục chứa chương đang đọc
-                show_toc(page);
+            } else if (book_path[0]) {
+                show_menu();
+                continue;
             }
         }
 
@@ -959,7 +1144,7 @@ void app_main(void) {
                     }
                 }
                 show_library();
-            } else if (turn && page + turn >= 1 && (!book_path[0] || page + turn <= reader_page_count())) {
+            } else if (turn && page + turn >= 1 && (!book_path[0] || reader_has_page(page + turn - 1))) {
                 page += turn;
                 show_page(page, false);
             }
@@ -994,6 +1179,63 @@ void app_main(void) {
             } else if (home) {
                 screen = SCR_READ;
                 show_page(page, false);
+            }
+        } else if (screen == SCR_MENU) {
+            const int row = tap && tap_y >= LIST_TOP ? (tap_y - LIST_TOP) / MENU_ROW_H : -1;
+            if (row == MENU_TOC && toc_count > 0) {
+                toc_page = -1;  // mở ở trang mục lục chứa chương đang đọc
+                show_toc(page);
+            } else if (row == MENU_LIBRARY) {
+                library_scan();
+                lib_page = 0;
+                for (int i = 0; i < lib_count; ++i) {
+                    if (strcmp(book_path + (strlen(book_path) > sizeof(BOOKS_DIR) ? sizeof(BOOKS_DIR) : 0), lib_name[i]) == 0) {
+                        lib_page = i / LIB_ROWS;
+                    }
+                }
+                show_library();
+            } else if (row == MENU_SETTINGS) {
+                settings_from = SCR_READ;
+                show_settings();
+            } else if (row == MENU_LIGHT) {
+                light_on = !light_on;
+                light_set(light_on);
+                show_menu();
+            } else if (row == MENU_CLEAN || home) {
+                screen = SCR_READ;
+                show_page(page, row == MENU_CLEAN);
+            }
+        } else if (screen == SCR_SETTINGS) {
+            static int font_was, line_was, margin_was;  // để biết có phải dàn trang lại không
+            static bool editing;
+            if (!editing) {
+                editing = true;
+                font_was = set_font;
+                line_was = set_line;
+                margin_was = set_margin;
+            }
+            const int row = tap && tap_y >= LIST_TOP ? (tap_y - LIST_TOP) / MENU_ROW_H : -1;
+            if (row >= 0 && row < SET_COUNT) {
+                setting_step(row, tap_x >= W / 2 ? 1 : -1);
+                if (row == SET_CLEAN) pages_until_clean = clean_every;
+                if (light_on) light_set(true);
+                show_settings();
+            } else if (home) {
+                editing = false;
+                reader_set_layout(set_font, set_line, set_margin, set_justify);
+                if (book_path[0] && (font_was != set_font || line_was != set_line || margin_was != set_margin)) {
+                    // Vị trí đọc là vị trí byte, nên mở lại sách với cách dàn trang mới vẫn về đúng chỗ.
+                    char path[sizeof(book_path)];
+                    snprintf(path, sizeof(path), "%s", book_path);
+                    const int reopened = open_book(path);
+                    if (reopened > 0) page = reopened;
+                }
+                if (settings_from == SCR_LIBRARY || !book_path[0]) {
+                    show_library();
+                } else {
+                    screen = SCR_READ;
+                    show_page(page, true);
+                }
             }
         }
     }

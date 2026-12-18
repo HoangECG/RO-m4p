@@ -1,0 +1,71 @@
+I (33067) image: OEBPS/Images/HPcover1.jpg: JPEG 483x726 -> 483x726, drawn in 577 ms
+I (33127) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (33147) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (33147) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (33617) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (33627) m1: refresh page turn GC16-36: phases=36 full poweron=42 ms draw=489 ms (13 ms/phase) err=0x0
+I (33627) m1: page 1 shown, turn, clean in 29
+I (37517) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (37537) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (37537) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (38007) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (38017) m1: refresh page turn GC16-36: phases=36 full poweron=44 ms draw=489 ms (13 ms/phase) err=0x0
+I (38017) m1: page 2 shown, turn, clean in 28
+I (41567) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (41587) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (41587) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (42057) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (42067) m1: refresh page turn GC16-36: phases=36 full poweron=46 ms draw=489 ms (13 ms/phase) err=0x0
+I (42067) m1: page 3 shown, turn, clean in 27
+I (45557) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (45577) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (45577) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (46047) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (46057) m1: refresh page turn GC16-36: phases=36 full poweron=46 ms draw=489 ms (13 ms/phase) err=0x0
+I (46057) m1: page 4 shown, turn, clean in 26
+I (49557) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (49577) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (49577) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (50047) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (50057) m1: refresh page turn GC16-36: phases=36 full poweron=45 ms draw=489 ms (13 ms/phase) err=0x0
+I (50057) m1: page 5 shown, turn, clean in 25
+I (53527) image: OEBPS/Images/PS_C1.png: PNG 120x120 -> 120x120, drawn in 34 ms
+I (53617) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (53637) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (53637) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (54107) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (54117) m1: refresh page turn GC16-36: phases=36 full poweron=48 ms draw=489 ms (13 ms/phase) err=0x0
+I (54117) m1: page 6 shown, turn, clean in 24
+I (57587) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (57607) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (57607) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (58077) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (58087) m1: refresh page turn GC16-36: phases=36 full poweron=48 ms draw=489 ms (13 ms/phase) err=0x0
+I (58087) m1: page 7 shown, turn, clean in 23
+I (61597) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (61617) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (61617) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (62077) EpdStack: epd_prep core=0 min_free=3560/4096B (86%) used_peak=536B reserve=820B OK
+I (62077) EpdStack: epd_prep core=1 min_free=3536/4096B (86%) used_peak=560B reserve=820B OK
+I (62087) epdiy: full diff: 27ms, draw: 455ms, buffer update: 8ms, total: 490ms
+I (62097) m1: refresh page turn GC16-36: phases=36 full poweron=45 ms draw=490 ms (13 ms/phase) err=0x0
+I (62097) m1: page 8 shown, turn, clean in 22
+I (65607) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (65627) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (65627) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (66097) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (66107) m1: refresh contents: phases=36 full poweron=47 ms draw=489 ms (13 ms/phase) err=0x0
+I (66107) m1: contents: page 1, 18 entries, current 1
+I (69547) image: OEBPS/Images/PS_C3.png: PNG 120x120 -> 120x120, drawn in 32 ms
+I (69627) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (69647) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (69647) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (70117) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (70127) m1: refresh page turn GC16-36: phases=36 full poweron=47 ms draw=489 ms (13 ms/phase) err=0x0
+I (70127) m1: page 72 shown, turn, clean in 21
+I (74617) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (74637) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (74637) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (75107) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (75117) m1: refresh page turn GC16-36: phases=36 full poweron=49 ms draw=489 ms (13 ms/phase) err=0x0
+I (75117) m1: page 73 shown, turn, clean in 20
