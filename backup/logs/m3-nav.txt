@@ -1,0 +1,309 @@
+I (442) esp_image: segment 1: paddr=0026fe80 vaddr=2e000000 size=00024h (    36) load
+I (443) esp_image: segment 2: paddr=0026feac vaddr=2f000000 size=0016ch (   364) load
+I (445) esp_image: segment 3: paddr=00270020 vaddr=40000020 size=126868h (1206376) map
+I (643) esp_image: segment 4: paddr=00396890 vaddr=2f00016c size=159fch ( 88572) load
+I (661) esp_image: segment 5: paddr=003ac294 vaddr=2f015b80 size=07ed0h ( 32464) load
+I (674) boot: Loaded app from partition at offset 0x10000
+I (674) boot: Disabling RNG early entropy source...
+I (678) oct_psram: vendor id    : 0x0d (AP)
+I (678) oct_psram: Latency      : 0x01 (Fixed)
+I (679) oct_psram: DriveStr.    : 0x00 (25 Ohm)
+I (679) oct_psram: dev id       : 0x03 (generation 4)
+I (679) oct_psram: density      : 0x05 (128 Mbit)
+I (680) oct_psram: good-die     : 0x06 (Pass)
+I (680) oct_psram: SRF          : 0x02 (Slow Refresh)
+I (680) oct_psram: BurstType    : 0x00 ( Wrap)
+I (681) oct_psram: BurstLen     : 0x03 (2048 Byte)
+I (681) oct_psram: BitMode      : 0x00 (X8 Mode)
+I (681) oct_psram: Readlatency  : 0x04 (14 cycles@Fixed)
+I (682) oct_psram: DriveStrength: 0x00 (1/1)
+I (682) MSPI Timing: Enter psram timing tuning
+I (829) esp_psram: Found 16MB PSRAM device
+I (829) esp_psram: Speed: 200MHz
+I (830) oct_psram: psram CS IO is dedicated
+I (830) cpu_start: Multicore app
+I (1170) esp_psram: SPI SRAM memory test OK
+I (1178) cpu_start: Pro cpu start user code
+I (1179) cpu_start: cpu freq: 320000000 Hz
+I (1179) app_init: Application information:
+I (1179) app_init: Project name:     ro_m4p
+I (1179) app_init: App version:      1
+I (1179) app_init: Compile time:     Dec 18 2026 17:41:20
+I (1180) app_init: ELF file SHA256:  2dddd5305...
+I (1180) app_init: ESP-IDF:          v6.1.0
+I (1180) efuse_init: Min chip rev:     v0.0
+I (1180) efuse_init: Max chip rev:     v0.99 
+I (1180) efuse_init: Chip rev:         v0.0
+I (1181) heap_init: Initializing. RAM available for dynamic allocation:
+I (1181) heap_init: At 2F02FBD0 len 0004B3E0 (300 KiB): RAM
+I (1181) heap_init: At 2F07AFB0 len 000041C0 (16 KiB): RAM
+I (1182) heap_init: At 2E000024 len 00007FC4 (31 KiB): RTCRAM
+I (1182) esp_psram: Adding pool of 16384K of PSRAM memory to heap allocator
+I (1183) spi_flash: detected chip: generic
+I (1183) spi_flash: flash io: dio
+I (1184) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1184) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1184) oct_psram: psram CS IO is dedicated
+I (1185) esp_core_dump_flash: Init core dump to flash
+I (1185) esp_core_dump_flash: Found partition 'coredump' @ ff0000 65536 bytes
+I (1187) main_task: Started on CPU0
+I (1187) esp_psram: Reserving pool of 64K of internal memory for DMA/internal allocations
+I (1187) main_task: Calling app_main()
+I (1187) m1: RO-m4p M1 panel + touch test, reset reason 11
+I (1187) m1: PSRAM free 16381 KB, internal free 299 KB
+I (1187) m1: core dump: none stored
+I (1187) EpdPanel: EPDiy init E0470A14-AF 34Pin VCOM=1200 mV
+I (1187) epd_eink4p: boot: released EPD/SD/I2C/FL gpio holds
+W (1187) i2c.common: GPIO 0 is not usable, maybe conflict with others
+W (1187) i2c.common: GPIO 1 is not usable, maybe conflict with others
+I (1187) I2cBus: new master I2C1 ready SDA=0 SCL=1 100kHz synchronous
+I (1187) epd_eink4p: TCA/PCA9555 ACK at 0x20
+I (1197) epd_eink4p: TPS↔TCA: VCOM=P0 PWRUP=P1 WAKE=P2 PG=P7 | P5/P12/P14 out P16=RTC_IN | P0=0x7F
+I (1277) epd_eink4p: I2C scan SDA=0 SCL=1 (probe only):
+I (1277) epd_eink4p:   found 0x19
+I (1277) epd_eink4p:   found 0x20
+I (1277) epd_eink4p:   found 0x38
+I (1287) epd_eink4p:   found 0x51
+I (1287) epd_eink4p:   found 0x55
+I (1287) epd_eink4p:   found 0x6B
+I (1287) epdiy: using resolution 304x684 (LCD clocks x lines; panel FB is 1216x684, line_bytes=304)
+W (1287) epd_dram: LCD bounce×2=4864 B (2432×2) + dma_desc=32 B (align=64) INTERNAL|DMA
+I (1287) epdiy: S31 data D0..D7 via IOMUX LCD_DATA0..7 (GPIO8..15)
+I (1287) epdiy: CKV RMT src=80000000Hz div=8 → 10000000Hz
+I (1287) epdiy: PCLK gate clk_en=1 sel=2 clkm_div=1 clkcnt_n=1 equ=0 hp_en=1 hp_div=3
+I (1287) epdiy: pclk freq: 20000000 Hz (requested 20000000)
+I (1287) epdiy: line width: 16.9us, 338 cycles
+I (1287) epdiy: PROBE bounce=8 always_on=1 d0_toggle=0 | expect EOF≈135us | scope: D0=GPIO8 XCL=GPIO16 XLE=GPIO17 CKV=GPIO40
+I (1297) epdiy: LCD init done.
+I (1297) epd_eink4p: init ok 1216x684 bus=8 pclk=20MHz I2C SDA=0 SCL=1 ioexp=ok addr=0x20
+I (1297) epd: Space used for waveform LUT: 1K
+I (1297) EpdStack: epd_prep x2 stack=4096B in SPIRAM
+I (1297) EpdStack: epd_prep core=0 min_free=3760/4096B (91%) used_peak=336B reserve=820B OK
+I (1297) EpdStack: epd_prep core=1 min_free=3768/4096B (91%) used_peak=328B reserve=820B OK
+W (1297) epd_dram: hl FB in PSRAM: front+back+diff=1624 KB; dirty_cols INTERNAL=608 B
+I (1307) EpdPanel: EPDiy DRAM base: INTERNAL used=29352 B (28 KB) DMA-cap used=29352 B (28 KB) | free INTERNAL 299→270 KB
+I (1307) EpdPanel: path: rotation=LANDSCAPE waveform=MY_WAVEFORM modes=3 hl.front=0x5006b600 VE_pack=REV
+I (1357) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (1367) EpdPanel: ready native=1216x684 (UI logical 684x1216)
+I (3187) m1: vcom attempt 1: 10 bytes: AT ERROR  
+I (4307) m1: vcom: chip version reply: 15 bytes: AT+GVER=V1.00  
+I (4307) m1: vcom: 1600 mV (medium level, record not read)
+I (4317) m1: setting font = 48
+I (4317) m1: setting line = 13
+I (4317) m1: setting margin = 32
+I (4317) m1: setting justify = 1
+I (4317) m1: setting images = 1
+I (4317) m1: setting orient = 0
+I (4317) m1: setting status = 1
+I (4317) m1: setting st_page = 1
+I (4317) m1: setting st_pct = 1
+I (4317) m1: setting st_title = 2
+I (4317) m1: setting st_bar = 1
+I (4317) m1: setting st_batt = 1
+I (4317) m1: setting ui_size = 115
+I (4317) m1: setting clean_every = 10
+I (4317) m1: setting bright = 60
+I (4317) m1: setting warm = 50
+I (4317) m1: setting sleep_after = 10
+I (4317) m1: setting sleep_off = 30
+I (4317) m1: setting sleep_wake = 0
+I (4317) m1: setting sleep_img = 1
+I (4317) m1: setting sleep_fit = 0
+I (4317) m1: setting sleep_order = 0
+I (4317) m1: setting lang = 0
+I (4317) m1: setting swap_vol = 0
+I (4317) m1: nvs: ESP_OK, clean every 10 pages (0 = off), page waveform: 36 phases
+I (4627) epd_eink4p: TP RST pulse on TCA P12 (io=10)
+I (4627) m1: touch: ok chip=0x64 fw=0x04
+I (4627) m1: battery: 100 %, 0 mA
+I (4627) SD_HOST: src_freq_hz: 400000000
+I (4657) sd: mounted: asdfg, 20000 kHz, 14995 MB total, 14529 MB free
+I (4657) sd:   [dir] System Volume Information (0 bytes)
+I (4657) sd:   [dir] .Spotlight-V100 (0 bytes)
+I (4657) sd:   [dir] .crosspoint (0 bytes)
+I (4657) sd:   [dir] .ro-m4p (0 bytes)
+I (4657) sd:   [dir] .fonts (0 bytes)
+I (4657) sd:   [dir] .dpreader (0 bytes)
+I (4657) sd:   [dir] waiting_screen (0 bytes)
+I (4667) sd:   [dir] sleep (0 bytes)
+I (4667) sd:   [dir] bookshelf (0 bytes)
+I (4667) sd:   [dir] .Trashes (0 bytes)
+I (4667) sd:   [dir] voices (0 bytes)
+I (4667) sd:   [dir] fonts (0 bytes)
+I (4667) sd:   [dir] books (0 bytes)
+I (4667) sd: /sd: 13 entries
+I (4697) m1: fonts on card: 1, interface 0, reading 0
+I (4717) reader: opened /sd/books/HP 1 - Harry Potter và Hòn Đá Phù Thủy - J.K. Rowling.epub: 631880 bytes, page index loaded in 4 ms
+I (4807) m1: book: /sd/books/HP 1 - Harry Potter và Hòn Đá Phù Thủy - J.K. Rowling.epub, page 751, 1220 pages known (all), 18 contents entries
+I (4807) m1: keys: Vol+/PREV = previous page, Vol-/NEXT = next page, HOME = library / back, tap left / middle / right third = previous / contents / next, AI short = light, AI hold = change clean interval, hold POWER 3 s = off, hold Vol+ and Vol- 3 s = crash test
+I (4997) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (5017) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (5017) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (5027) epdiy: suspect clk val=c0000201 cnt_n=1 equ=0 idle=0 edge=0 div=1 a=0 b=0 sel=2 en=1
+I (5027) epdiy: suspect hp src=1 en=1 div=3 num=0 den=2
+I (5027) epdiy: suspect user val=01002000 cmd=0 cmd2=0 dummy=0 dmy=0 dout_en=1 dout_len=0 always=1 byte=0 bit=0
+I (5027) epdiy: suspect misc val=04000008 rgb=1 wire=0 bk=1 vfk=0 vbk=0 next=0 conv=0 conv8=0 rgb888=0
+I (5027) epdiy: suspect rgb hsw=9 hb=12 ha=304 ht=338 va=683 vt=685
+I (5027) epdiy: suspect dma bb=2432 desc_size=2432 desc_len=2432 line_bytes=304 dummy_bytes=0 bounce=8
+I (5627) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (5627) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (5637) epdiy: full diff: 26ms, draw: 607ms, buffer update: 9ms, total: 642ms
+I (5647) m1: refresh page clean GC16-48: phases=48 full resync poweron=43 ms draw=642 ms (13 ms/phase) err=0x0
+I (5647) m1: page 751 shown, clean, clean in 10
+I (22467) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (22487) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (22487) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (22957) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (22967) m1: refresh settings: phases=36 full poweron=44 ms draw=489 ms (13 ms/phase) err=0x0
+I (22967) m1: settings shown: categories
+I (26447) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (26467) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (26467) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (26937) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (26947) m1: refresh settings: phases=36 full poweron=45 ms draw=489 ms (13 ms/phase) err=0x0
+I (26947) m1: settings shown: Dòng trạng thái
+I (30477) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (30497) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (30497) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (30967) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (30977) m1: refresh popup: phases=36 full poweron=42 ms draw=489 ms (13 ms/phase) err=0x0
+I (30977) m1: popup shown: Thanh tiến trình
+I (34367) m1: setting st_bar = 0
+I (34427) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (34447) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (34447) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (34917) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (34927) m1: refresh settings: phases=36 full poweron=41 ms draw=489 ms (13 ms/phase) err=0x0
+I (34927) m1: settings shown: Dòng trạng thái
+I (38427) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (38447) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (38447) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (38917) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (38927) m1: refresh settings: phases=36 full poweron=47 ms draw=489 ms (13 ms/phase) err=0x0
+I (38927) m1: settings shown: categories
+I (42477) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (42497) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (42497) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (43117) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (43127) m1: refresh page clean GC16-48: phases=48 full poweron=43 ms draw=640 ms (13 ms/phase) err=0x0
+I (43127) m1: page 751 shown, clean, clean in 10
+I (48467) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (48487) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (48487) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (48957) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (48967) m1: refresh settings: phases=36 full poweron=47 ms draw=489 ms (13 ms/phase) err=0x0
+I (48967) m1: settings shown: categories
+I (52497) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (52517) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (52517) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (52987) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (52997) m1: refresh settings: phases=36 full poweron=49 ms draw=489 ms (13 ms/phase) err=0x0
+I (52997) m1: settings shown: Đọc sách
+I (56537) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (56557) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (56557) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (57027) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (57037) m1: refresh popup: phases=36 full poweron=50 ms draw=489 ms (13 ms/phase) err=0x0
+I (57037) m1: popup shown: Phông chữ đọc sách
+I (61027) image: OEBPS/Images/HPcover1.jpg: JPEG 483x726 -> 244x366, decoded in 451 ms
+I (61127) m1: cover: /sd/books/HP 1 - Harry Potter và Hòn Đá Phù Thủy - J.K. Rowling.epub: OEBPS/Images/HPcover1.jpg
+I (61467) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (61487) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (61487) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (62097) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (62097) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (62107) epdiy: full diff: 26ms, draw: 606ms, buffer update: 9ms, total: 641ms
+I (62117) m1: refresh home: phases=48 full poweron=44 ms draw=641 ms (13 ms/phase) err=0x0
+I (62117) m1: home: 5 recent books
+I (68517) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (68537) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (68727) epdiy: diff: 27ms, draw: 177ms, buffer update: 7ms, total: 211ms
+I (68737) m1: refresh DU-14 opening: phases=14 changed-only poweron=47 ms draw=211 ms (15 ms/phase) err=0x0
+I (68747) reader: opened /sd/books/HP 1 - Harry Potter và Hòn Đá Phù Thủy - J.K. Rowling.epub: 631880 bytes, page index loaded in 5 ms
+I (68837) m1: book: /sd/books/HP 1 - Harry Potter và Hòn Đá Phù Thủy - J.K. Rowling.epub, page 751, 1220 pages known (all), 18 contents entries
+I (68937) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (68957) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (68957) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (69577) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (69587) m1: refresh page clean GC16-48: phases=48 full poweron=43 ms draw=640 ms (13 ms/phase) err=0x0
+I (69587) m1: page 751 shown, clean, clean in 10
+I (78577) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (78597) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (78597) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (79067) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (79077) m1: refresh menu: phases=36 full poweron=44 ms draw=489 ms (13 ms/phase) err=0x0
+I (79077) m1: menu shown
+I (82567) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (82587) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (82587) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (83057) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (83067) m1: refresh page turn GC16-36: phases=36 full poweron=43 ms draw=489 ms (13 ms/phase) err=0x0
+I (83067) m1: page 751 shown, turn, clean in 9
+I (87567) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (87587) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (87587) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (88057) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (88067) m1: refresh menu: phases=36 full poweron=46 ms draw=489 ms (13 ms/phase) err=0x0
+I (88067) m1: menu shown
+I (91837) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (91857) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (91857) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (92477) epdiy: full diff: 27ms, draw: 605ms, buffer update: 9ms, total: 641ms
+I (92487) m1: refresh home: phases=48 full poweron=48 ms draw=640 ms (13 ms/phase) err=0x0
+I (92487) m1: home: 5 recent books
+I (98597) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (98617) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (98617) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (99087) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (99097) m1: refresh files: phases=36 full poweron=41 ms draw=489 ms (13 ms/phase) err=0x0
+I (99097) m1: files: /sd, page 1, 6 entries
+I (103657) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (103677) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (103677) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (104147) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (104157) m1: refresh files: phases=36 full poweron=47 ms draw=489 ms (13 ms/phase) err=0x0
+I (104157) m1: files: /sd/books, page 1, 58 entries
+I (108617) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (108637) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (108637) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (109107) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (109117) m1: refresh files: phases=36 full poweron=44 ms draw=489 ms (13 ms/phase) err=0x0
+I (109117) m1: files: /sd, page 1, 6 entries
+I (113887) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (113907) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (113907) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (114527) epdiy: full diff: 27ms, draw: 605ms, buffer update: 9ms, total: 641ms
+I (114537) m1: refresh home: phases=48 full poweron=49 ms draw=640 ms (13 ms/phase) err=0x0
+I (114537) m1: home: 5 recent books
+I (120637) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (120657) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (120847) epdiy: diff: 27ms, draw: 177ms, buffer update: 7ms, total: 211ms
+I (120857) m1: refresh DU-14 opening: phases=14 changed-only poweron=47 ms draw=211 ms (15 ms/phase) err=0x0
+I (120867) reader: opened /sd/books/HP 1 - Harry Potter và Hòn Đá Phù Thủy - J.K. Rowling.epub: 631880 bytes, page index loaded in 4 ms
+I (120957) m1: book: /sd/books/HP 1 - Harry Potter và Hòn Đá Phù Thủy - J.K. Rowling.epub, page 751, 1220 pages known (all), 18 contents entries
+I (121057) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (121077) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (121077) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (121697) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (121707) m1: refresh page clean GC16-48: phases=48 full poweron=43 ms draw=640 ms (13 ms/phase) err=0x0
+I (121707) m1: page 751 shown, clean, clean in 10
+I (130667) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (130687) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (130687) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (131147) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (131147) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (131157) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (131167) m1: refresh menu: phases=36 full poweron=46 ms draw=490 ms (13 ms/phase) err=0x0
+I (131167) m1: menu shown
+I (134707) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (134727) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (134727) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (135197) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (135207) m1: refresh contents: phases=36 full poweron=44 ms draw=489 ms (13 ms/phase) err=0x0
+I (135207) m1: contents: page 1, 18 entries, current 12
+I (139717) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (139737) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (139737) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (140207) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (140217) m1: refresh page turn GC16-36: phases=36 full poweron=43 ms draw=489 ms (13 ms/phase) err=0x0
+I (140217) m1: page 751 shown, turn, clean in 9

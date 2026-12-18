@@ -808,6 +808,9 @@ static bool light_on;
 
 // Chiều cao các dòng theo cỡ giao diện; số dòng mỗi trang là số dòng vừa giữa tiêu đề và dòng chú thích ở đáy.
 #define LIST_TOP S(84)
+// Mọi màn hình con có nút quay lại "‹" ở góc trên bên trái; chạm vùng đó (BACK_ZONE) là lùi một cấp.
+#define TITLE_X (32 + S(36))
+#define BACK_ZONE(x, y) ((y) < LIST_TOP && (x) < W / 3)
 #define LIST_BOTTOM (H - S(56))
 #define ROWS_FIT(row_h) ((LIST_BOTTOM - LIST_TOP) / (row_h))
 #define LIB_ROW_H S(104)
@@ -869,7 +872,8 @@ static void list_frame(const char *title, int page, int count, int rows) {
     char s[32];
     const int pages = count > 0 ? (count + rows - 1) / rows : 1;
     epd_hl_set_all_white(hl);
-    gfx_text(hl->front_fb, 32, S(22), 30, title, W - 64);
+    gfx_text(hl->front_fb, 32, S(16), 36, "‹", 30);
+    gfx_text(hl->front_fb, TITLE_X, S(22), 30, title, W - 32 - TITLE_X);
     fill(32, S(70), W - 64, 2, BLACK);
     snprintf(s, sizeof(s), T("Trang %d / %d"), page + 1, pages);
     gfx_text(hl->front_fb, 32, H - S(44), 22, s, W - 64);
@@ -933,7 +937,8 @@ static void frame(int x, int y, int w, int h, int t) {
 
 static void plain_frame(const char *title, const char *hint) {
     epd_hl_set_all_white(hl);
-    gfx_text(hl->front_fb, 32, S(22), 30, title, W - 64);
+    gfx_text(hl->front_fb, 32, S(16), 36, "‹", 30);
+    gfx_text(hl->front_fb, TITLE_X, S(22), 30, title, W - 32 - TITLE_X);
     fill(32, S(70), W - 64, 2, BLACK);
     gfx_text(hl->front_fb, 32, H - S(44), 22, hint, W - 64);
 }
@@ -1294,7 +1299,7 @@ static void show_files(void) {
     const int up = files_in_subdir();  // dòng đầu là "lên thư mục trên"
     list_frame("Quản lý file", files_page, files_count + up, FILE_ROWS);
     const char *where = files_dir + sizeof(SD_MOUNT_POINT) - 1;
-    const int where_x = 32 + gfx_width(30, "Quản lý file") + 24;
+    const int where_x = TITLE_X + gfx_width(30, "Quản lý file") + 24;
     gfx_text(hl->front_fb, where_x, S(30), 22, where[0] ? where : "/", W - 32 - where_x);
     if (files_count == 0) {
         gfx_text(hl->front_fb, 32, LIST_TOP + (up ? FILE_ROW_H : 0) + S(24), 26, "Không có thư mục con hay sách (EPUB, TXT) ở đây.", W - 64);
@@ -1323,7 +1328,7 @@ static void show_menu(void) {
     const char *const labels[MENU_COUNT] = {"Mục lục", "Dấu trang", mark_on_page(shown_page) >= 0 ? "Bỏ dấu trang này" : "Đánh dấu trang này",
                                             "Đi tới…", "Đèn", "Làm sạch màn hình", "Cài đặt", "Xoá bộ đệm cuốn này", "Màn hình chính"};
     screen = SCR_MENU;
-    plain_frame("Menu", "Chạm một dòng để chọn  ·  HOME để quay lại trang sách");
+    plain_frame("Menu", "Chạm một dòng để chọn  ·  ‹ để quay lại trang sách");
     for (int i = 0; i < MENU_COUNT; ++i) {
         const int y = LIST_TOP + i * MENU_ROW_H;
         gfx_text(hl->front_fb, 32, y + S(24), 32, labels[i], W - 250);
@@ -1374,7 +1379,7 @@ static void show_settings(void) {
     char title[64];
     screen = SCR_SETTINGS;
     if (settings_cat < 0) {
-        plain_frame("Cài đặt", "Chạm một nhóm để mở  ·  HOME để quay lại");
+        plain_frame("Cài đặt", "Chạm một nhóm để mở  ·  ‹ để quay lại");
         for (int c = 0; c < CAT_COUNT; ++c) {
             const int y = LIST_TOP + c * CAT_ROW_H;
             gfx_text(hl->front_fb, 32, y + S(22), 34, names[c], W - 110);
@@ -1387,7 +1392,7 @@ static void show_settings(void) {
         return;
     }
     snprintf(title, sizeof(title), T("Cài đặt  ›  %s"), T(names[settings_cat]));
-    plain_frame(title, "Chạm một dòng để đổi  ·  HOME để quay lại");
+    plain_frame(title, "Chạm một dòng để đổi  ·  ‹ để quay lại");
     for (int i = 0; i < SET_COUNT; ++i) {
         if (settings[i].cat != settings_cat) continue;
         const int y = settings_row_y(i);
@@ -1746,29 +1751,41 @@ static key_event_t key_update(btn_t *k, bool pressed) {
 // ---------- Chuyển file qua Wi-Fi (theo File Transfer của CrossPoint) ----------
 // Chạy như một chuỗi màn hình riêng, có vòng chờ thao tác riêng, cho tới khi người dùng thoát về màn hình chính.
 
-enum { IN_TAP = 256, IN_HOME, IN_NEXT, IN_PREV };
+enum { IN_TAP = 256, IN_HOME, IN_BACK, IN_NEXT, IN_PREV };
 
-// Chờ một thao tác: ký tự từ cổng log (1..255), hoặc IN_TAP (toạ độ trong tap_x, tap_y), IN_HOME, IN_NEXT, IN_PREV.
+// Phím HOME đã được bấm trong một màn hình có vòng chờ riêng: các màn hình đó lùi ra hết, về màn hình chính.
+static bool go_home;
+
+// Chờ một thao tác: ký tự từ cổng log (1..255), hoặc IN_TAP (toạ độ trong tap_x, tap_y), IN_HOME, IN_NEXT, IN_PREV,
+// IN_BACK (vuốt sang phải như iOS, hoặc chạm nút quay lại ở góc trên bên trái) = lùi một cấp.
 static int modal_input(void) {
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(POLL_MS));
         const int ch = fgetc(stdin);
         if (ch > 0 && ch < 256) return ch;
         const char touch = touch_poll();
-        if (touch == 'T') return IN_TAP;
-        if (touch == 'H') return IN_HOME;
+        if (touch == 'T') return BACK_ZONE(tap_x, tap_y) ? IN_BACK : IN_TAP;
+        if (touch == 'H') {
+            go_home = true;
+            return IN_HOME;
+        }
+        if (touch == 'R') return IN_BACK;
         if (touch == 'N' || touch == 'L' || touch == 'U') return IN_NEXT;
-        if (touch == 'P' || touch == 'R' || touch == 'D') return IN_PREV;
+        if (touch == 'P' || touch == 'D') return IN_PREV;
     }
 }
 
-// Như modal_input, cho màn hình gồm các dòng cao row_h bắt đầu từ top. Từ cổng log: h = HOME, n / p = trang sau / trước,
+// Như modal_input, cho màn hình gồm các dòng cao row_h bắt đầu từ top. Từ cổng log: h = HOME, B = lùi, n / p = trang sau / trước,
 // chữ số k = chạm dòng k.
 static int list_input(int top, int row_h) {
     for (;;) {
         const int in = modal_input();
         if (in >= IN_TAP) return in;
-        if (in == 'h') return IN_HOME;
+        if (in == 'h') {
+            go_home = true;
+            return IN_HOME;
+        }
+        if (in == 'B') return IN_BACK;
         if (in == 'n') return IN_NEXT;
         if (in == 'p') return IN_PREV;
         if (in >= '0' && in <= '9') {
@@ -1802,7 +1819,7 @@ static bool bookmarks_modal(int *page) {
         refresh("bookmarks", page_waveform(), MODE_GC16, true);
         const int in = list_input(LIST_TOP, TOC_ROW_H);
         const int i = first + (tap_y - LIST_TOP) / TOC_ROW_H;
-        if (in == IN_HOME) return false;
+        if (in == IN_HOME || in == IN_BACK) return false;
         if (in == IN_NEXT && first + TOC_ROWS < mark_count) first += TOC_ROWS;
         if (in == IN_PREV && first > 0) first -= TOC_ROWS;
         if (in == IN_TAP && tap_y >= LIST_TOP && i < mark_count) {
@@ -1840,7 +1857,8 @@ static bool goto_modal(int *page) {
         refresh("goto", page_waveform(), MODE_GC16, true);
         const int in = modal_input();
         bool go = in == '\r' || in == '\n';
-        if (in == IN_HOME || in == 'h') return false;
+        if (in == 'h') go_home = true;
+        if (in == IN_HOME || in == IN_BACK || in == 'h') return false;
         if (in >= '0' && in <= '9') percent = (in - '0') * 10;
         if (in == IN_TAP && tap_y >= GOTO_BAR_Y - 30 && tap_y < GOTO_BAR_Y + 90) percent = (tap_x - 32) * 100 / (W - 64);
         if (in == IN_TAP && tap_y >= GOTO_BTN_Y && tap_y < GOTO_BTN_Y + GOTO_BTN_H && tap_x >= 32 && tap_x < 32 + 4 * bw) {
@@ -1859,7 +1877,7 @@ static bool goto_modal(int *page) {
 // Thông báo cần người dùng đọc: chờ chạm hoặc HOME.
 static void transfer_alert(const char *title, const char *big, const char *small) {
     transfer_notice(title, big, small, "Chạm màn hình để tiếp tục");
-    for (int in = 0; in != IN_TAP && in != IN_HOME;) in = list_input(0, 1);
+    for (int in = 0; in != IN_TAP && in != IN_HOME && in != IN_BACK;) in = list_input(0, 1);
 }
 
 #define ASK_TOP S(470)
@@ -1878,7 +1896,7 @@ static bool transfer_ask(const char *title, const char *big, const char *small, 
     refresh("ask", page_waveform(), MODE_GC16, true);
     for (;;) {
         const int in = list_input(ASK_TOP, MENU_ROW_H);
-        if (in == IN_HOME) return false;
+        if (in == IN_HOME || in == IN_BACK) return false;
         if (in != IN_TAP || tap_y < ASK_TOP) continue;
         const int row = (tap_y - ASK_TOP) / MENU_ROW_H;
         if (row <= 1) return row == 0;
@@ -1956,7 +1974,7 @@ static bool keyboard(const char *title, char *out, int max) {
     for (;;) {
         const int in = modal_input();
         int key = 0;
-        if (in == IN_HOME || in == 27) return false;
+        if (in == IN_HOME || in == IN_BACK || in == 27) return false;
         if (in == IN_TAP) {
             key = kb_hit(sym, shift);
         } else if (in == '\r' || in == '\n') {
@@ -2028,7 +2046,7 @@ static void show_wifi_list(int page) {
     char line[80], mac[20];
     const int total = wifi_count + 2;  // thêm hai dòng "Quét lại" và "Thêm mạng ẩn…"
     snprintf(line, sizeof(line), T("Mạng Wi-Fi  (%d/%d)"), page + 1, (total + WIFI_ROWS - 1) / WIFI_ROWS);
-    plain_frame(line, "+ đã lưu  ·  * có mật khẩu  ·  HOME để quay lại");
+    plain_frame(line, "+ đã lưu  ·  * có mật khẩu  ·  ‹ để quay lại");
     for (int r = 0; r < WIFI_ROWS && page * WIFI_ROWS + r < total; ++r) {
         const int i = page * WIFI_ROWS + r, y = LIST_TOP + r * WIFI_ROW_H;
         if (i < wifi_count) {
@@ -2076,12 +2094,13 @@ static bool transfer_wifi(char *ssid) {
         }
     }
     for (int page = 0;;) {
+        if (go_home) return false;
         show_wifi_list(page);
         const int total = wifi_count + 2, pages = (total + WIFI_ROWS - 1) / WIFI_ROWS;
         int item = -1;
         while (item < 0) {
             const int in = list_input(LIST_TOP, WIFI_ROW_H);
-            if (in == IN_HOME) return false;
+            if (in == IN_HOME || in == IN_BACK) return false;
             if ((in == IN_NEXT && page + 1 < pages) || (in == IN_PREV && page > 0)) {
                 page += in == IN_NEXT ? 1 : -1;
                 break;
@@ -2184,8 +2203,7 @@ static void transfer_server(const char *ssid) {
     }
     refresh("transfer server", page_waveform(), MODE_GC16, true);
     ESP_LOGI(TAG, "transfer: serving at %s (%s)", url, ssid[0] ? "joined a network" : "hotspot");
-    while (list_input(0, 1) != IN_HOME) {
-    }
+    for (int in = 0; in != IN_HOME && in != IN_BACK;) in = list_input(0, 1);
 }
 
 // Ổ đĩa USB: thẻ nhớ giao hẳn cho máy tính tới khi máy tính bấm Eject hoặc người dùng bấm HOME.
@@ -2203,7 +2221,7 @@ static void transfer_usb(void) {
                   5);
     text_wrap(32, y + 20, 24, "Trong lúc này máy dừng đọc sách và không dùng thẻ nhớ.", W - 64, 3);
     refresh("usb drive", page_waveform(), MODE_GC16, true);
-    while (!usb_drive_ejected() && touch_poll() != 'H') vTaskDelay(pdMS_TO_TICKS(POLL_MS));
+    for (char touch = 0; !usb_drive_ejected() && touch != 'H' && touch != 'R'; touch = touch_poll()) vTaskDelay(pdMS_TO_TICKS(POLL_MS));
     transfer_notice("Chuyển file", "Đang ngắt ổ đĩa USB…", "", "");
     usb_drive_stop();
 }
@@ -2217,7 +2235,8 @@ static void transfer_modal(void) {
                                                   "Máy tự phát Wi-Fi; nối thẳng điện thoại hay máy tính vào.",
                                                   "Cắm cáp vào máy tính; thẻ nhớ hiện thành ổ đĩa."};
     for (;;) {
-        plain_frame("Chuyển file", "Chạm một dòng để chọn  ·  HOME để quay lại");
+        if (go_home) return;
+        plain_frame("Chuyển file", "Chạm một dòng để chọn  ·  ‹ để quay lại");
         for (int i = 0; i < MODE_COUNT; ++i) {
             const int y = LIST_TOP + i * MODE_ROW_H;
             gfx_text(hl->front_fb, 32, y + S(22), 34, names[i], W - 110);
@@ -2230,7 +2249,7 @@ static void transfer_modal(void) {
         int row = -1;
         while (row < 0 || row >= MODE_COUNT) {
             const int in = list_input(LIST_TOP, MODE_ROW_H);
-            if (in == IN_HOME) return;
+            if (in == IN_HOME || in == IN_BACK) return;
             if (in == IN_TAP && tap_y >= LIST_TOP) row = (tap_y - LIST_TOP) / MODE_ROW_H;
         }
         if (row == 2) {
@@ -2387,6 +2406,8 @@ void app_main(void) {
         int turn = ch == 'n' ? 1 : ch == 'p' ? -1 : 0;
         bool cycle_clean = ch == 'c';
         bool home = ch == 'h';
+        bool go_back = ch == 'B';  // lùi một cấp: vuốt sang phải, hoặc chạm nút quay lại
+        go_home = false;
         bool sleep_now = ch == 'z';  // z = ngủ ngay (để thử)
         // "=N." = tới trang N của cuốn đang đọc (để thử, và để trả lại trang sau khi thử).
         static int goto_page = -1;
@@ -2529,6 +2550,17 @@ void app_main(void) {
         const int orient = screen == SCR_READ && book_path[0] ? set_orient : GFX_PORTRAIT;
         const char *const fwd = orient == GFX_LANDSCAPE ? "UR" : orient == GFX_LANDSCAPE_FLIP ? "DL" : "LU";
         if (touch == 'L' || touch == 'R' || touch == 'U' || touch == 'D') turn = strchr(fwd, touch) ? 1 : -1;
+        // Vuốt sang phải = lùi một cấp, trừ trang sách, thư viện và mục lục (ở đó vuốt là đổi trang).
+        if (touch == 'R' && (screen == SCR_FILES || screen == SCR_MENU || screen == SCR_SETTINGS || screen == SCR_POPUP)) {
+            go_back = true;
+            turn = 0;
+        }
+        if (tap && screen != SCR_READ && screen != SCR_HOME && screen != SCR_POPUP && BACK_ZONE(tap_x, tap_y)) {
+            go_back = true;
+            tap = false;
+        }
+        // Phím HOME về thẳng màn hình chính: pop-up đang mở thì đóng, rồi màn Cài đặt tự thoát ở dưới.
+        if (home && screen == SCR_POPUP) screen = SCR_SETTINGS;
         if (!panel_ok) continue;
 
         if (open_settings) {
@@ -2620,12 +2652,13 @@ void app_main(void) {
                 } else {
                     show_library();
                 }
-            } else if (home) {
+            } else if (home || go_back) {
                 show_home();
             }
         } else if (screen == SCR_FILES) {
             const int up = files_in_subdir(), total = files_count + up;
-            const int item = tap && tap_y >= LIST_TOP ? files_page * FILE_ROWS + (tap_y - LIST_TOP) / FILE_ROW_H : -1;
+            // Lùi khi đang ở thư mục con = lên thư mục trên (dòng đầu của danh sách).
+            const int item = go_back && up ? 0 : tap && tap_y >= LIST_TOP ? files_page * FILE_ROWS + (tap_y - LIST_TOP) / FILE_ROW_H : -1;
             if (turn && files_page + turn >= 0 && files_page + turn < (total + FILE_ROWS - 1) / FILE_ROWS) {
                 files_page += turn;
                 show_files();
@@ -2643,7 +2676,7 @@ void app_main(void) {
                     show_files();
                 }
                 back = SCR_FILES;
-            } else if (home) {
+            } else if (home || go_back) {
                 show_home();
             }
         } else if (screen == SCR_TOC) {
@@ -2657,6 +2690,8 @@ void app_main(void) {
                 screen = SCR_READ;
                 show_page(page, false);
             } else if (home) {
+                show_home();
+            } else if (go_back) {
                 screen = SCR_READ;
                 show_page(page, false);
             }
@@ -2672,6 +2707,10 @@ void app_main(void) {
                     goto_modal(&page);
                 }
                 last_input_us = esp_timer_get_time();
+                if (go_home) {
+                    show_home();
+                    continue;
+                }
                 screen = SCR_READ;
                 show_page(page, true);
             } else if (row == MENU_MARK) {
@@ -2695,7 +2734,7 @@ void app_main(void) {
                     show_page(page, true);
                 }
                 last_input_us = esp_timer_get_time();
-            } else if (row == MENU_HOME) {
+            } else if (row == MENU_HOME || home) {
                 show_home();
             } else if (row == MENU_SETTINGS) {
                 settings_from = SCR_READ;
@@ -2704,7 +2743,7 @@ void app_main(void) {
                 light_on = !light_on;
                 light_set(light_on);
                 show_menu();
-            } else if (row == MENU_CLEAN || home) {
+            } else if (row == MENU_CLEAN || go_back) {
                 screen = SCR_READ;
                 show_page(page, row == MENU_CLEAN);
             }
@@ -2718,7 +2757,7 @@ void app_main(void) {
                     show_settings();
                     continue;
                 }
-            } else if (home) {
+            } else if (go_back) {
                 settings_cat = -1;
                 show_settings();
                 continue;
@@ -2749,7 +2788,8 @@ void app_main(void) {
                 show_settings();
             } else if (row >= 0) {
                 show_popup(row);
-            } else if (home) {
+            } else if (home || go_back) {
+                settings_cat = -1;
                 if (book_path[0] && layout_sig() != book_layout) {
                     // Vị trí đọc là vị trí byte, nên mở lại sách với cách dàn trang mới vẫn về đúng chỗ.
                     char again[sizeof(book_path)];
@@ -2757,7 +2797,7 @@ void app_main(void) {
                     const int reopened = open_book(again);
                     if (reopened > 0) page = reopened;
                 }
-                if (settings_from == SCR_READ && book_path[0]) {
+                if (!home && settings_from == SCR_READ && book_path[0]) {
                     screen = SCR_READ;
                     show_page(page, true);
                 } else {
@@ -2770,7 +2810,7 @@ void app_main(void) {
             const int k = tap && tap_x >= x && tap_x < x + POP_W && tap_y >= popup_y + POP_HEAD_H
                               ? (tap_y - popup_y - POP_HEAD_H) / POP_ROW_H
                               : -1;
-            if (tap || home) {
+            if (tap || go_back) {
                 if (popup_setting != SET_INFO && k >= 0 && k < settings[popup_setting].count) {
                     setting_set(popup_setting, settings[popup_setting].choices[k]);
                     if (popup_setting == SET_CLEAN) pages_until_clean = clean_every;
