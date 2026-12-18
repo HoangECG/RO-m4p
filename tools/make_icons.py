@@ -8,8 +8,9 @@ import sys
 import zlib
 from pathlib import Path
 
-SIZE = 88      # canh icon, diem anh
-STROKE = 5.5   # be day net
+DESIGN = 88    # cac hinh duoi day ve tren luoi 88 x 88
+SIZE = 72      # canh icon tren may, diem anh
+STROKE = 4.3   # be day net tren luoi ve (khoang 3,5 diem anh tren may)
 SS = 4         # lay mau SS x SS moi diem anh
 
 
@@ -94,7 +95,7 @@ def render(shape):
             hit = 0
             for sy in range(SS):
                 for sx in range(SS):
-                    if shape(px + (sx + 0.5) / SS, py + (sy + 0.5) / SS) <= 0:
+                    if shape((px + (sx + 0.5) / SS) * DESIGN / SIZE, (py + (sy + 0.5) / SS) * DESIGN / SIZE) <= 0:
                         hit += 1
             out.append(hit * 255 // (SS * SS))
     return out

@@ -1,0 +1,138 @@
+I (83344) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (83364) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (83364) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (83834) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (83844) m1: refresh settings: phases=36 full poweron=49 ms draw=489 ms (13 ms/phase) err=0x0
+I (83844) m1: settings shown: categories
+I (88344) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (88364) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (88364) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (88834) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (88844) m1: refresh settings: phases=36 full poweron=44 ms draw=489 ms (13 ms/phase) err=0x0
+I (88844) m1: settings shown: Màn hình ngủ
+I (93394) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (93414) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (93414) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (93884) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (93894) m1: refresh popup: phases=36 full poweron=42 ms draw=489 ms (13 ms/phase) err=0x0
+I (93894) m1: popup shown: Hình khi ngủ
+I (98284) m1: setting sleep_img = 0
+I (98344) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (98364) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (98364) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (98834) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (98844) m1: refresh settings: phases=36 full poweron=45 ms draw=489 ms (13 ms/phase) err=0x0
+I (98844) m1: settings shown: Màn hình ngủ
+I (104364) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (104384) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (104384) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (104854) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (104864) m1: refresh settings: phases=36 full poweron=50 ms draw=489 ms (13 ms/phase) err=0x0
+I (104864) m1: settings shown: categories
+I (109634) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (109654) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (109654) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (110274) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (110284) m1: refresh home: phases=48 full poweron=44 ms draw=640 ms (13 ms/phase) err=0x0
+I (110284) m1: home: 5 recent books
+I (115324) m1: sleep: test command
+I (115324) m1: sleep: 1 images in the waiting_screen folder
+I (115664) image: /sd/waiting_screen/ro-m4p-test.png: 900x600 -> 900x600, decoded in 343 ms
+I (116084) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (116104) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (116104) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (116724) epdiy: full diff: 27ms, draw: 605ms, buffer update: 9ms, total: 641ms
+I (116734) m1: refresh sleep image: phases=48 full poweron=45 ms draw=640 ms (13 ms/phase) err=0x0
+I (116734) m1: light off, brightness 60%, warmth 50%
+I (124384) m1: sleep: awake again
+I (124474) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (124494) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (124494) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (125104) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (125104) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (125114) epdiy: full diff: 27ms, draw: 606ms, buffer update: 9ms, total: 642ms
+I (125124) m1: refresh page clean GC16-48: phases=48 full poweron=45 ms draw=641 ms (13 ms/phase) err=0x0
+I (125124) m1: page 751 shown, clean, clean in 10
+I (132424) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (132444) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (132444) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (132914) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (132924) m1: refresh settings: phases=36 full poweron=50 ms draw=489 ms (13 ms/phase) err=0x0
+I (132924) m1: settings shown: categories
+I (137434) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (137454) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (137454) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (137924) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (137934) m1: refresh settings: phases=36 full poweron=42 ms draw=489 ms (13 ms/phase) err=0x0
+I (137934) m1: settings shown: Màn hình ngủ
+I (142514) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (142534) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (142534) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (143004) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (143014) m1: refresh popup: phases=36 full poweron=41 ms draw=489 ms (13 ms/phase) err=0x0
+I (143014) m1: popup shown: Hình khi ngủ
+I (147404) m1: setting sleep_img = 1
+I (147454) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (147474) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (147474) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (147944) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (147954) m1: refresh settings: phases=36 full poweron=41 ms draw=489 ms (13 ms/phase) err=0x0
+I (147954) m1: settings shown: Màn hình ngủ
+I (153474) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (153494) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (153494) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (153964) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (153974) m1: refresh settings: phases=36 full poweron=50 ms draw=489 ms (13 ms/phase) err=0x0
+I (153974) m1: settings shown: categories
+I (158514) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (158534) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (158534) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (159004) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (159014) m1: refresh settings: phases=36 full poweron=45 ms draw=489 ms (13 ms/phase) err=0x0
+I (159014) m1: settings shown: Hiển thị
+I (163544) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (163564) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (163564) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (164034) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (164044) m1: refresh popup: phases=36 full poweron=43 ms draw=489 ms (13 ms/phase) err=0x0
+I (164044) m1: popup shown: Phông chữ giao diện
+I (168454) m1: setting ui_font = 1
+I (168694) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (168714) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (168714) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (169184) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (169194) m1: refresh settings: phases=36 full poweron=49 ms draw=489 ms (13 ms/phase) err=0x0
+I (169194) m1: settings shown: Hiển thị
+I (177594) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (177614) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (177614) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (178084) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (178094) m1: refresh popup: phases=36 full poweron=50 ms draw=489 ms (13 ms/phase) err=0x0
+I (178094) m1: popup shown: Phông chữ giao diện
+I (182484) m1: setting ui_font = 0
+I (182604) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (182624) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (182624) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (183094) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (183104) m1: refresh settings: phases=36 full poweron=45 ms draw=489 ms (13 ms/phase) err=0x0
+I (183104) m1: settings shown: Hiển thị
+I (189604) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (189624) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (189624) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (190084) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (190084) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (190094) epdiy: full diff: 26ms, draw: 455ms, buffer update: 9ms, total: 490ms
+I (190104) m1: refresh settings: phases=36 full poweron=44 ms draw=490 ms (13 ms/phase) err=0x0
+I (190104) m1: settings shown: categories
+I (194674) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (194694) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (194694) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (195314) epdiy: full diff: 27ms, draw: 605ms, buffer update: 9ms, total: 641ms
+I (195324) m1: refresh page clean GC16-48: phases=48 full poweron=46 ms draw=640 ms (13 ms/phase) err=0x0
+I (195324) m1: page 751 shown, clean, clean in 10
+I (200914) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (200934) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (200934) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (201554) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (201564) m1: refresh home: phases=48 full poweron=46 ms draw=640 ms (13 ms/phase) err=0x0
+I (201564) m1: home: 5 recent books

@@ -15,5 +15,7 @@ uint8_t *image_thumbnail(const char *path, int max_w, int max_h, int *w, int *h)
 uint8_t *image_file_thumbnail(const char *file, int max_w, int max_h, int *w, int *h);
 // Thu nhỏ tiếp một ảnh xám đã có.
 uint8_t *image_shrink(const uint8_t *gray, int w, int h, int max_w, int max_h, int *out_w, int *out_h);
+// Phóng to hoặc thu nhỏ một ảnh xám cho phủ kín out_w x out_h, phần thừa cắt đều hai phía. Người gọi free.
+uint8_t *image_cover(const uint8_t *gray, int w, int h, int out_w, int out_h);
 // Vẽ một ảnh xám 8 bit ở (x, y), 16 mức xám có dither.
 void image_blit(const uint8_t *gray, int w, int h, uint8_t *fb, int x, int y);

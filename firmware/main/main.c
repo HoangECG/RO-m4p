@@ -258,7 +258,8 @@ static void clean_every_cycle(void) {
 // ---------- Cài đặt (PLAN mục 7.3), lưu trong NVS ----------
 
 static int set_font = 36, set_line = 13, set_margin = 32, set_justify = 1, set_images = 1, set_status = 1, set_bright = 60,
-           set_warm = 50, set_swap_vol = 0, set_ui_size = 115, set_ui_font = 0, set_sleep_after = 10, set_sleep_img = 0;
+           set_warm = 50, set_swap_vol = 0, set_ui_size = 115, set_ui_font = 0, set_sleep_after = 10, set_sleep_img = 0, set_sleep_off = 30;
+static const int sleep_off_choices[] = {0, 10, 30, 60, 180};  // phút ngủ rồi mới tắt nguồn hẳn; 0 = tắt ngay
 static const int sleep_after_choices[] = {0, 5, 10, 15, 30, 60};  // phút không thao tác; 0 = không tự ngủ
 static const int sleep_img_choices[] = {0, 1, 2};  // ảnh trong thư mục waiting_screen, bìa sách đang đọc, giữ trang đang đọc
 // Cỡ giao diện: chữ và chiều cao các dòng nhân với set_ui_size / 100 (Nhỏ 100, Vừa 115, Lớn 130).
@@ -283,7 +284,7 @@ enum { CAT_SYSTEM, CAT_READ, CAT_DISPLAY, CAT_SLEEP, CAT_COUNT };  // các nhóm
 enum {
     SET_FONT, SET_LINE, SET_MARGIN, SET_JUSTIFY, SET_IMAGES, SET_STATUS,
     SET_UI_SIZE, SET_UI_FONT, SET_CLEAN, SET_BRIGHT, SET_WARM,
-    SET_SLEEP_AFTER, SET_SLEEP_IMG,
+    SET_SLEEP_AFTER, SET_SLEEP_IMG, SET_SLEEP_OFF,
     SET_SWAP_VOL, SET_INFO, SET_COUNT
 };
 static struct {
@@ -307,6 +308,7 @@ static struct {
     {CAT_DISPLAY, "Độ ấm đèn", "warm", ROW_CHOICE, &set_warm, warm_choices, 5},
     {CAT_SLEEP, "Tự ngủ sau", "sleep_after", ROW_CHOICE, &set_sleep_after, sleep_after_choices, 6},
     {CAT_SLEEP, "Hình khi ngủ", "sleep_img", ROW_CHOICE, &set_sleep_img, sleep_img_choices, 3},
+    {CAT_SLEEP, "Tắt nguồn sau khi ngủ", "sleep_off", ROW_CHOICE, &set_sleep_off, sleep_off_choices, 5},
     {CAT_SYSTEM, "Đảo Vol+ / Vol−", "swap_vol", ROW_TOGGLE, &set_swap_vol, onoff_choices, 2},
     {CAT_SYSTEM, "Thông tin máy", NULL, ROW_INFO, NULL, NULL, 0},
 };
@@ -327,6 +329,15 @@ static void setting_text(int i, int v, char *out, size_t size) {
             }
             break;
         case SET_SLEEP_AFTER: v ? snprintf(out, size, "%d phút", v) : snprintf(out, size, "Không"); break;
+        case SET_SLEEP_OFF:
+            if (v == 0) {
+                snprintf(out, size, "Ngay");
+            } else if (v < 60) {
+                snprintf(out, size, "%d phút", v);
+            } else {
+                snprintf(out, size, "%d giờ", v / 60);
+            }
+            break;
         case SET_SLEEP_IMG: snprintf(out, size, "%s", v == 0 ? "Ảnh trong thẻ nhớ" : v == 1 ? "Bìa sách đang đọc" : "Giữ trang đang đọc"); break;
         case SET_CLEAN: v ? snprintf(out, size, "%d trang", v) : snprintf(out, size, "Tắt"); break;
         default: snprintf(out, size, "%d%%", v); break;
@@ -913,7 +924,7 @@ static uint8_t *cover_load(const char *path, bool big, int *w, int *h) {
 #define HOME_BIG_Y (LIST_TOP + 12)
 #define HOME_SMALL_Y (HOME_BIG_Y + COVER_BIG_H + 58)
 #define HOME_SMALL_STEP 155
-#define HOME_BAR_Y (H - 128 - S(40))
+#define HOME_BAR_Y (H - ICON_SIZE - 40 - S(40))
 
 static void show_home(void) {
     static const char *const tabs[4] = {"Thư viện", "Quản lý file", "Chuyển file", "Cài đặt"};
@@ -982,7 +993,7 @@ static void show_home(void) {
 // ---------- Màn hình ngủ: vẽ trước khi tắt nguồn, e-ink giữ hình khi không có điện ----------
 
 #define SLEEP_DIR SD_MOUNT_POINT "/waiting_screen"
-#define SLEEP_NOTE "Đang ngủ  ·  bấm POWER để mở máy"
+#define SLEEP_NOTE "Đang ngủ  ·  bấm POWER để mở lại"
 
 static void show_sleep(void) {
     uint8_t *px = NULL;
@@ -999,17 +1010,20 @@ static void show_sleep(void) {
         }
         if (d != NULL) closedir(d);
         ESP_LOGI(TAG, "sleep: %d images in the waiting_screen folder", seen);
-        if (pick[0]) px = image_file_thumbnail(pick, W, H, &w, &h);
+        if (pick[0]) px = image_file_thumbnail(pick, 2 * W, 2 * H, &w, &h);
     }
     if (px == NULL && set_sleep_img != 2 && has_ext(book_path, ".epub")) {
         // Bìa của cuốn đang đọc, lấy từ file EPUB đang mở.
         char image[400];
-        if (first_image(book_dir, image, sizeof(image)) && image[0]) px = image_thumbnail(image, W, H, &w, &h);
+        if (first_image(book_dir, image, sizeof(image)) && image[0]) px = image_thumbnail(image, 2 * W, 2 * H, &w, &h);
     }
-    if (px != NULL) {
+    // Ảnh phủ kín màn hình: phóng to hoặc thu nhỏ cho vừa, phần thừa cắt đều hai phía.
+    uint8_t *full = px != NULL ? image_cover(px, w, h, W, H) : NULL;
+    free(px);
+    if (full != NULL) {
         epd_hl_set_all_white(hl);
-        image_blit(px, w, h, hl->front_fb, (W - w) / 2, (H - h) / 2);
-        free(px);
+        image_blit(full, W, H, hl->front_fb, 0, 0);
+        free(full);
         refresh("sleep image", &MY_WAVEFORM, MODE_GC16, true);
         return;
     }
@@ -2137,7 +2151,8 @@ void app_main(void) {
         if (e_up == KEY_SHORT) turn = set_swap_vol ? 1 : -1;
         if (e_down == KEY_SHORT) turn = set_swap_vol ? -1 : 1;
         const key_event_t power = key_update(&k_power, !(in[1] & P1_POWER));
-        if (power == KEY_LONG) sleep_now = true;
+        // Phím nguồn luôn là phím ngủ / thức: bấm một lần để ngủ, bấm lần nữa để thức.
+        if (power != KEY_NONE) sleep_now = true;
 
         const char touch = panel_ok ? touch_poll() : 0;
         // Tự ngủ khi không có thao tác nào trong set_sleep_after phút.
@@ -2145,31 +2160,43 @@ void app_main(void) {
         if (ch > 0 || ai != KEY_NONE || up || down || !(in[1] & P1_POWER) || touch) last_input_us = esp_timer_get_time();
         if (set_sleep_after > 0 && esp_timer_get_time() - last_input_us > (int64_t)set_sleep_after * 60 * 1000000) sleep_now = true;
         if (sleep_now && panel_ok) {
-            // Ngủ = hiện màn hình ngủ rồi tắt nguồn; bấm POWER là máy bật lại và mở đúng trang đang đọc.
-            ESP_LOGI(TAG, "sleep: %s", power == KEY_LONG ? "POWER held" : ch == 'z' ? "test command" : "idle");
+            // Ngủ: hiện màn hình ngủ, tắt đèn, chỉ còn chờ phím nguồn (cảm ứng và các phím khác không đánh thức).
+            // Bấm phím nguồn lần nữa là hiện lại ngay. Ngủ quá set_sleep_off phút thì tắt nguồn hẳn để giữ pin;
+            // khi đó bấm phím nguồn là máy khởi động lại và mở đúng trang đang đọc.
+            ESP_LOGI(TAG, "sleep: %s", power != KEY_NONE ? "POWER pressed" : ch == 'z' ? "test command" : "idle");
             show_sleep();
-            char reopen[sizeof(book_path)];
-            strcpy(reopen, book_path);
-            reader_close();
-            zip_close();
-            book_path[0] = 0;
-            sd_unmount();
             light_set(false);
-            epd_board_adapter_pwr_key_pulse_train();
-            // Còn chạy tới đây là máy vẫn có điện vì đang cắm USB: chờ nhả phím rồi chờ một thao tác để hiện lại.
-            ESP_LOGW(TAG, "still powered (USB connected?), waiting for a key or a touch");
-            for (bool released = false;;) {
-                vTaskDelay(pdMS_TO_TICKS(POLL_MS));
+            const int64_t slept_at = esp_timer_get_time();
+            bool wake = false;
+            for (bool released = false, down_seen = false; !wake;) {
+                if (esp_timer_get_time() - slept_at >= (int64_t)set_sleep_off * 60 * 1000000) break;
+                vTaskDelay(pdMS_TO_TICKS(50));
                 uint8_t keys[2] = {0xFF, 0xFF};
                 epd_board_adapter_ioexp_read_inputs(keys);
-                const bool pressed = (keys[1] & (P1_VOL_UP | P1_VOL_DOWN | P1_POWER)) != (P1_VOL_UP | P1_VOL_DOWN | P1_POWER);
+                const bool pressed = !(keys[1] & P1_POWER);
+                if (!pressed && down_seen) wake = true;  // thức lúc nhả phím, để lần bấm này không bị tính là lệnh ngủ
                 if (!pressed) released = true;
-                if ((pressed && released) || fgetc(stdin) > 0 || touch_poll() != 0 || gpio_get_level(BOOT_BUTTON_GPIO) == 0) break;
+                if (pressed && released) down_seen = true;
+                if (fgetc(stdin) == 'z') wake = true;  // z từ cổng log = thức (để thử)
             }
-            const bool card = sd_mount();
-            if (reopen[0] && (card || strcmp(reopen, SAMPLE) == 0)) {
-                const int opened = open_book(reopen);
-                if (opened > 0) page = opened;
+            k_power.held_ms = 0;
+            k_power.long_fired = false;
+            if (!wake) {
+                ESP_LOGI(TAG, "sleep: powering off after %d minutes", set_sleep_off);
+                char reopen[sizeof(book_path)];
+                strcpy(reopen, book_path);
+                reader_close();
+                zip_close();
+                book_path[0] = 0;
+                sd_unmount();
+                epd_board_adapter_pwr_key_pulse_train();
+                // Còn chạy tới đây là nguồn chưa cắt được: gắn lại thẻ, mở lại sách và coi như vừa thức.
+                ESP_LOGW(TAG, "still powered after the power-off pulses");
+                const bool card = sd_mount();
+                if (reopen[0] && (card || strcmp(reopen, SAMPLE) == 0)) {
+                    const int opened = open_book(reopen);
+                    if (opened > 0) page = opened;
+                }
             }
             if (light_on) light_set(true);
             last_input_us = esp_timer_get_time();
