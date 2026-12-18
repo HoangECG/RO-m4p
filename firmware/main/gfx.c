@@ -5,12 +5,19 @@
 #include "font.h"
 #include "lang.h"
 
-// Dọc (x, y) -> ngang gốc: cột = y, hàng = W-1-x. Điểm ảnh cột chẵn nằm ở nửa thấp của byte.
-// Chỉ làm tối đi, để hai nét chữ chồng mép không xoá nhau.
+static int rotation;
+
+void gfx_rotate(int r) { rotation = r; }
+
+// Dọc (x, y) -> ngang gốc: cột = y, hàng = W-1-x; hướng ngang thì (x, y) là cột, hàng (hoặc đếm ngược lại).
+// Điểm ảnh cột chẵn nằm ở nửa thấp của byte. Chỉ làm tối đi, để hai nét chữ chồng mép không xoá nhau.
 static void put(uint8_t *fb, int x, int y, uint8_t gray) {
-    if (x < 0 || x >= GFX_W || y < 0 || y >= GFX_H) return;
-    uint8_t *b = fb + (GFX_W - 1 - x) * (GFX_H / 2) + y / 2;
-    if (y & 1) {
+    int col = y, row = GFX_W - 1 - x;
+    if (rotation == GFX_LANDSCAPE) col = x, row = y;
+    if (rotation == GFX_LANDSCAPE_FLIP) col = GFX_H - 1 - x, row = GFX_W - 1 - y;
+    if (col < 0 || col >= GFX_H || row < 0 || row >= GFX_W) return;
+    uint8_t *b = fb + row * (GFX_H / 2) + col / 2;
+    if (col & 1) {
         if (gray < (*b >> 4)) *b = (uint8_t)((*b & 0x0F) | (gray << 4));
     } else {
         if (gray < (*b & 0x0F)) *b = (uint8_t)((*b & 0xF0) | gray);

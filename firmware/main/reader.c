@@ -13,10 +13,11 @@
 // Màn hình dọc; các số mặc định của PLAN mục 7.3: cỡ chữ 36 px, lề 32 px, giãn dòng 1,3, căn đều hai bên.
 static struct {
     int px, line, margin;
-    bool justify, images;
-} layout = {36, 13, 32, true, true};
+    bool justify, images, landscape;
+} layout = {36, 13, 32, true, true, false};
 
-void reader_set_layout(int font_px, int line_tenths, int margin, bool justify, bool images) {
+void reader_set_layout(int font_px, int line_tenths, int margin, bool justify, bool images, bool landscape) {
+    layout.landscape = landscape;
     layout.images = images;
     layout.px = font_px;
     layout.line = line_tenths;
@@ -24,8 +25,8 @@ void reader_set_layout(int font_px, int line_tenths, int margin, bool justify, b
     layout.justify = justify;
 }
 
-#define W GFX_W
-#define H GFX_H
+#define W (layout.landscape ? GFX_H : GFX_W)
+#define H (layout.landscape ? GFX_W : GFX_H)
 #define MARGIN layout.margin
 #define CONTENT_W (W - 2 * MARGIN)
 #define LINE_H (READER_FONT_PX * layout.line / 10)
@@ -291,7 +292,7 @@ typedef struct {
     uint32_t magic, layout, text_size, pages;
 } index_header_t;
 #define INDEX_MAGIC 0x58444952u  // "RIDX"
-#define INDEX_LAYOUT ((5u << 24) | ((uint32_t)READER_FONT_PX << 16) | ((uint32_t)MARGIN << 8) | (layout.images ? 0x80u : 0) | (uint32_t)layout.line)
+#define INDEX_LAYOUT ((5u << 24) | ((uint32_t)READER_FONT_PX << 16) | ((uint32_t)MARGIN << 8) | (layout.images ? 0x80u : 0) | (layout.landscape ? 0x40u : 0) | (uint32_t)layout.line)
 
 static void pages_free(void) {
     free(pages);

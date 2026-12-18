@@ -27,8 +27,9 @@ bool reader_open(FILE *f, const char *path, const char *index_path);
 // Đóng file và bỏ bảng trang của cuốn đang mở (bảng trang dàn dở thì mất, lần mở sau dàn lại).
 void reader_close(void);
 
-// Cỡ chữ (px), giãn dòng (phần mười: 13 = 1,3), lề trái phải (px), căn đều, có hiện ảnh không. Gọi trước reader_open.
-void reader_set_layout(int font_px, int line_tenths, int margin, bool justify, bool images);
+// Cỡ chữ (px), giãn dòng (phần mười: 13 = 1,3), lề trái phải (px), căn đều, có hiện ảnh không, trang ngang
+// (1216x684; người gọi đặt gfx_rotate trước reader_draw). Gọi trước reader_open.
+void reader_set_layout(int font_px, int line_tenths, int margin, bool justify, bool images, bool landscape);
 
 void reader_paginate(int ms);     // dàn thêm trong khoảng ms mili giây
 bool reader_complete(void);       // đã biết hết các trang

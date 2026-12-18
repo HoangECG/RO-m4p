@@ -5,6 +5,11 @@
 #define GFX_W 684
 #define GFX_H 1216
 
+// Hướng của toạ độ vẽ: dọc 684x1216 (mặc định), ngang 1216x684 (cạnh trên của trang nằm ở cạnh phải của máy cầm
+// dọc, phím viền nằm bên phải), hoặc ngang quay ngược lại. Áp dụng cho mọi hàm vẽ tới lần gọi sau.
+enum { GFX_PORTRAIT, GFX_LANDSCAPE, GFX_LANDSCAPE_FLIP };
+void gfx_rotate(int rotation);
+
 // Vẽ một ký tự với đường chân chữ ở y = baseline; trả về bước tiến của bút. style: xem font.h.
 int gfx_char(uint8_t *fb, int x, int baseline, int px, int style, uint32_t codepoint);
 

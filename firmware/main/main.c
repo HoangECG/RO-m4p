@@ -260,7 +260,7 @@ static void clean_every_cycle(void) {
 
 static int set_font = 36, set_line = 13, set_margin = 32, set_justify = 1, set_images = 1, set_status = 1, set_bright = 60,
            set_warm = 50, set_swap_vol = 0, set_ui_size = 115, set_ui_font = 0, set_sleep_after = 10, set_sleep_img = 0, set_sleep_off = 30,
-           set_sleep_fit = 0, set_sleep_order = 0, set_sleep_wake = 0, set_lang = LANG_VI;
+           set_sleep_fit = 0, set_sleep_order = 0, set_sleep_wake = 0, set_lang = LANG_VI, set_orient = GFX_PORTRAIT;
 static const int sleep_off_choices[] = {0, 10, 30, 60, 180};  // phút ngủ rồi mới tắt nguồn hẳn; 0 = tắt ngay
 static const int sleep_after_choices[] = {0, 5, 10, 15, 30, 60};  // phút không thao tác; 0 = không tự ngủ
 static const int sleep_img_choices[] = {0, 1, 2};  // ảnh trong thư mục waiting_screen, bìa sách đang đọc, giữ trang đang đọc
@@ -275,6 +275,7 @@ static int ui_font_count;
 static const int font_choices[] = {28, 30, 32, 34, 36, 38, 40, 44, 48, 52};
 static const int line_choices[] = {11, 12, 13, 14, 15, 16};
 static const int margin_choices[] = {16, 32, 48};
+static const int orient_choices[] = {GFX_PORTRAIT, GFX_LANDSCAPE, GFX_LANDSCAPE_FLIP};  // chỉ áp dụng cho trang sách
 static const int onoff_choices[] = {0, 1};
 static const int bright_choices[] = {10, 20, 30, 40, 50, 60, 70, 80, 90, 100};
 static const int warm_choices[] = {0, 25, 50, 75, 100};
@@ -284,7 +285,7 @@ static const int warm_choices[] = {0, 25, 50, 75, 100};
 typedef enum { ROW_CHOICE, ROW_TOGGLE, ROW_INFO } row_type_t;
 enum { CAT_SYSTEM, CAT_READ, CAT_DISPLAY, CAT_SLEEP, CAT_COUNT };  // các nhóm của màn Cài đặt
 enum {
-    SET_FONT, SET_LINE, SET_MARGIN, SET_JUSTIFY, SET_IMAGES, SET_STATUS,
+    SET_FONT, SET_LINE, SET_MARGIN, SET_JUSTIFY, SET_IMAGES, SET_STATUS, SET_ORIENT,
     SET_UI_SIZE, SET_UI_FONT, SET_CLEAN, SET_BRIGHT, SET_WARM,
     SET_SLEEP_AFTER, SET_SLEEP_OFF, SET_SLEEP_WAKE, SET_SLEEP_IMG, SET_SLEEP_FIT, SET_SLEEP_ORDER,
     SET_LANG, SET_SWAP_VOL, SET_INFO, SET_COUNT
@@ -303,6 +304,7 @@ static struct {
     {CAT_READ, "Căn đều hai bên", "justify", ROW_TOGGLE, &set_justify, onoff_choices, 2},
     {CAT_READ, "Hiện ảnh trong sách", "images", ROW_TOGGLE, &set_images, onoff_choices, 2},
     {CAT_READ, "Dòng trạng thái", "status", ROW_TOGGLE, &set_status, onoff_choices, 2},
+    {CAT_READ, "Hướng đọc sách", "orient", ROW_CHOICE, &set_orient, orient_choices, 3},
     {CAT_DISPLAY, "Cỡ chữ giao diện", "ui_size", ROW_CHOICE, &set_ui_size, ui_size_choices, 3},
     {CAT_DISPLAY, "Phông chữ giao diện", NULL, ROW_CHOICE, &set_ui_font, ui_font_choices, 1},  // lưu bằng tên file, khoá "ui_font"
     {CAT_DISPLAY, "Làm sạch màn hình sau", "clean_every", ROW_CHOICE, &clean_every, clean_choices, 8},
@@ -345,6 +347,7 @@ static void setting_text(int i, int v, char *out, size_t size) {
             }
             break;
         case SET_SLEEP_IMG: snprintf(out, size, "%s", v == 0 ? "Ảnh trong thẻ nhớ" : v == 1 ? "Bìa sách đang đọc" : "Giữ trang đang đọc"); break;
+        case SET_ORIENT: snprintf(out, size, "%s", v == GFX_PORTRAIT ? "Dọc" : v == GFX_LANDSCAPE ? "Ngang" : "Ngang đảo chiều"); break;
         case SET_SLEEP_FIT: snprintf(out, size, "%s", v ? "Hiện cả ảnh" : "Cắt kín màn hình"); break;
         case SET_SLEEP_ORDER: snprintf(out, size, "%s", v ? "Lần lượt" : "Ngẫu nhiên"); break;
         case SET_SLEEP_WAKE: snprintf(out, size, "%s", v ? "Phím bất kỳ" : "Phím nguồn"); break;
@@ -383,7 +386,7 @@ static void setting_set(int i, int v) {
 }
 
 // Những cài đặt làm đổi cách dàn trang, gộp thành một số; book_layout là số lúc mở cuốn đang đọc.
-static int layout_sig(void) { return set_font * 1000000 + set_line * 10000 + set_margin * 10 + set_images; }
+static int layout_sig(void) { return set_orient * 100000000 + set_font * 1000000 + set_line * 10000 + set_margin * 10 + set_images; }
 static int book_layout;
 
 static void recent_add(const char *path);
@@ -539,7 +542,7 @@ static void position_save(long offset) {
 // Mở một cuốn (đường dẫn trên thẻ, hoặc SAMPLE) và trả về trang đang đọc dở (đếm từ 1). 0 nếu không mở được.
 static int open_book(const char *path) {
     book_dir[0] = 0;
-    reader_set_layout(set_font, set_line, set_margin, set_justify, set_images);
+    reader_set_layout(set_font, set_line, set_margin, set_justify, set_images, set_orient != GFX_PORTRAIT);
     book_layout = layout_sig();
     FILE *f = strcmp(path, SAMPLE) == 0 ? fmemopen((void *)sample_start, (size_t)(sample_end - sample_start), "rb")
                                         : open_book_file(path);
@@ -577,6 +580,9 @@ static void show_page(int page, bool force_clean) {
     char title[40];
     epd_hl_set_all_white(hl);
     if (book_path[0]) {
+        // Trang sách vẽ theo hướng đọc đã chọn; mọi màn hình khác luôn dọc.
+        const int pw = set_orient != GFX_PORTRAIT ? H : W, ph = set_orient != GFX_PORTRAIT ? W : H;
+        gfx_rotate(set_orient);
         reader_draw(page - 1, hl->front_fb);
         if (reader_complete()) {
             snprintf(title, sizeof(title), "%d / %d  ·  %d%%", page, reader_page_count(), page * 100 / reader_page_count());
@@ -585,7 +591,8 @@ static void show_page(int page, bool force_clean) {
             snprintf(title, sizeof(title), "%d  ·  %d%%", page,
                      (int)((int64_t)reader_page_offset(page - 1) * 100 / (reader_text_size() > 0 ? reader_text_size() : 1)));
         }
-        if (set_status) gfx_text(hl->front_fb, 32, H - 44, 22, title, W - 64);
+        if (set_status) gfx_text(hl->front_fb, 32, ph - 44, 22, title, pw - 64);
+        gfx_rotate(GFX_PORTRAIT);
         position_save(reader_page_offset(page - 1));
     } else {
         if (clean_every > 0) {
@@ -1170,7 +1177,7 @@ static int settings_row_y(int i) {
 
 static void show_settings(void) {
     static const char *const names[CAT_COUNT] = {"Hệ thống", "Đọc sách", "Hiển thị", "Màn hình ngủ"};
-    static const char *const notes[CAT_COUNT] = {"Ngôn ngữ, phím bấm, thông tin máy", "Cỡ chữ, giãn dòng, lề, ảnh trong sách",
+    static const char *const notes[CAT_COUNT] = {"Ngôn ngữ, phím bấm, thông tin máy", "Cỡ chữ, giãn dòng, lề, hướng đọc",
                                                  "Chữ giao diện, làm sạch màn hình, đèn", "Tự ngủ, tắt nguồn, hình hiện khi ngủ"};
     char title[64];
     screen = SCR_SETTINGS;
@@ -2247,8 +2254,10 @@ void app_main(void) {
         if (touch == 'N') turn = 1;
         if (touch == 'P') turn = -1;
         if (touch == 'T') tap = true;
-        if (touch == 'L' || touch == 'U') turn = 1;  // vuốt sang trái hoặc lên = trang sau (PLAN mục 7.2)
-        if (touch == 'R' || touch == 'D') turn = -1;
+        // Vuốt sang trái hoặc lên = trang sau (PLAN mục 7.2). Trang sách nằm ngang thì trái và lên tính theo trang.
+        const int orient = screen == SCR_READ && book_path[0] ? set_orient : GFX_PORTRAIT;
+        const char *const fwd = orient == GFX_LANDSCAPE ? "UR" : orient == GFX_LANDSCAPE_FLIP ? "DL" : "LU";
+        if (touch == 'L' || touch == 'R' || touch == 'U' || touch == 'D') turn = strchr(fwd, touch) ? 1 : -1;
         if (!panel_ok) continue;
 
         if (open_settings) {
@@ -2260,9 +2269,11 @@ void app_main(void) {
         // Khi đọc: chạm 1/3 trái = trang trước, 1/3 phải = trang sau, giữa = menu.
         if (tap && screen == SCR_READ) {
             tap = false;
-            if (tap_x < W / 3) {
+            // Vị trí chạm dọc theo bề ngang của trang, theo phần nghìn.
+            const int at = orient == GFX_LANDSCAPE ? tap_y * 1000 / H : orient == GFX_LANDSCAPE_FLIP ? 1000 - tap_y * 1000 / H : tap_x * 1000 / W;
+            if (at < 333) {
                 turn = -1;
-            } else if (tap_x >= W * 2 / 3) {
+            } else if (at >= 667) {
                 turn = 1;
             } else if (book_path[0]) {
                 show_menu();
