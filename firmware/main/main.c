@@ -374,7 +374,7 @@ static void setting_text(int i, int v, char *out, size_t size) {
         case SET_SLEEP_ORDER: snprintf(out, size, "%s", v ? "Lần lượt" : "Ngẫu nhiên"); break;
         case SET_SLEEP_WAKE: snprintf(out, size, "%s", v ? "Phím bất kỳ" : "Phím nguồn"); break;
         case SET_LANG: snprintf(out, size, "%s", v == LANG_EN ? "English" : "Tiếng Việt"); break;
-        case SET_CLEAN: v ? snprintf(out, size, T("%d trang"), v) : snprintf(out, size, "Tắt"); break;
+        case SET_CLEAN: v ? snprintf(out, size, T(v == 1 ? "1 trang" : "%d trang"), v) : snprintf(out, size, "Tắt"); break;
         default: snprintf(out, size, "%d%%", v); break;
     }
 }
@@ -424,6 +424,7 @@ static int book_layout;
 
 static void recent_add(const char *path);
 static void book_meta(const char *path, char *title, char *author, int size);
+static int text_wrap(int x, int y, int px, const char *s, int max_w, int max_lines);
 
 // ---------- Sách đang đọc ----------
 
@@ -511,6 +512,17 @@ static struct toc_entry {
     char *title;
 } *toc;  // TOC_MAX mục, nằm ở PSRAM: RAM trong để dành cho Wi-Fi và USB
 static int toc_count;
+
+// Tên mục i của mục lục. Sách không có mục lục thì bộ chuyển EPUB tự ghi "Phần N" vào bộ đệm: dịch khi hiện.
+static const char *toc_title(int i) {
+    static char s[32];
+    int n = 0;
+    if (sscanf(toc[i].title, "Phần %d", &n) != 1) return toc[i].title;
+    snprintf(s, sizeof(s), "Phần %d", n);
+    if (strcmp(s, toc[i].title) != 0) return toc[i].title;
+    snprintf(s, sizeof(s), T("Phần %d"), n);
+    return s;
+}
 
 static void toc_load(void) {
     while (toc_count > 0) free(toc[--toc_count].title);
@@ -815,7 +827,7 @@ static void status_line(int page, int pw, int ph) {
     gfx_text(hl->front_fb, 32, y, 22, left, pw - 64);
     int chapter = -1;
     while (chapter + 1 < toc_count && toc[chapter + 1].offset <= off) ++chapter;
-    const char *name = set_st_title == 1 ? book_title : set_st_title == 2 && chapter >= 0 ? toc[chapter].title : "";
+    const char *name = set_st_title == 1 ? book_title : set_st_title == 2 && chapter >= 0 ? toc_title(chapter) : "";
     const int room = pw - 64 - lw - rw - 64;
     if (name[0] && room > 100) {
         int w = gfx_width(22, name);
@@ -828,8 +840,11 @@ static void status_line(int page, int pw, int ph) {
             from = toc[chapter].offset;
             if (chapter + 1 < toc_count) to = toc[chapter + 1].offset;
         }
+        const int done = (int)((int64_t)(off - from) * (pw - 64) / (to > from ? to - from : 1));
         page_rect(32, ph - 8, pw - 64, 1);
-        page_rect(32, ph - 10, (int)((int64_t)(off - from) * (pw - 64) / (to > from ? to - from : 1)), 5);
+        // Thanh cao 5 điểm ảnh, bốn góc bo: dòng trên cùng và dưới cùng ngắn hơn một điểm ảnh ở mỗi đầu.
+        page_rect(33, ph - 10, done - 2, 5);
+        page_rect(32, ph - 9, done, 3);
     }
 }
 
@@ -1035,7 +1050,7 @@ static void show_library(void) {
     fav_load();
     screen = SCR_LIBRARY;
     list_frame("Thư viện", lib_page, lib_count, LIB_ROWS);
-    if (lib_count == 0) gfx_text(hl->front_fb, 32, LIST_TOP + 20, 26, "Chưa có sách trong thư mục books của thẻ nhớ.", W - 64);
+    if (lib_count == 0) text_wrap(32, LIST_TOP + 20, 26, "Chưa có sách trong thư mục books của thẻ nhớ.", W - 64, 3);
     for (int row = 0; row < LIB_ROWS && lib_page * LIB_ROWS + row < lib_count; ++row) {
         const char *name = lib_name[lib_page * LIB_ROWS + row];
         const int y = LIST_TOP + row * LIB_ROW_H;
@@ -1073,7 +1088,7 @@ static void show_toc(int current_page) {
     for (int row = 0; row < TOC_ROWS && toc_page * TOC_ROWS + row < toc_count; ++row) {
         const int i = toc_page * TOC_ROWS + row, y = LIST_TOP + row * TOC_ROW_H;
         if (i == current) fill(16, y + S(12), 6, S(40), BLACK);
-        gfx_text(hl->front_fb, 32, y + S(14), 28, toc[i].title, W - 64);
+        gfx_text(hl->front_fb, 32, y + S(14), 28, toc_title(i), W - 64);
     }
     refresh("contents", page_waveform(), MODE_GC16, true);
     ESP_LOGI(TAG, "contents: page %d, %d entries, current %d", toc_page + 1, toc_count, current);
@@ -1176,8 +1191,8 @@ static int text_wrap(int x, int y, int px, const char *s, int max_w, int max_lin
 }
 
 static void progress_bar(int x, int y, int w, int h, int percent) {
-    frame(x, y, w, h, 2);
-    if (percent > 0) fill(x + 2, y + 2, (w - 4) * (percent > 100 ? 100 : percent) / 100, h - 4, BLACK);
+    if (percent > 0) fill(x, y, w * (percent > 100 ? 100 : percent) / 100, h, BLACK);
+    round_box(x, y, w, h, 5, 2, KEEP, WHITE);  // cắt luôn góc của phần đã tô
 }
 
 // Biểu tượng của bốn nút ở màn hình chính (0 thư viện, 1 quản lý file, 2 chuyển file, 3 cài đặt); ảnh trong icons.h.
@@ -1529,7 +1544,7 @@ static void show_files(void) {
     const int where_x = TITLE_X + gfx_width(30, "Quản lý file") + 24;
     gfx_text(hl->front_fb, where_x, S(30), 22, where[0] ? where : "/", right - where_x);
     if (files_count == 0) {
-        gfx_text(hl->front_fb, 32, LIST_TOP + (up ? FILE_ROW_H : 0) + S(24), 26, "Không có thư mục con hay sách (EPUB, TXT) ở đây.", W - 64);
+        text_wrap(32, LIST_TOP + (up ? FILE_ROW_H : 0) + S(24), 26, "Không có thư mục con hay sách (EPUB, TXT) ở đây.", W - 64, 3);
     }
     for (int row = 0; row < FILE_ROWS && files_page * FILE_ROWS + row < files_count + up; ++row) {
         const int item = files_page * FILE_ROWS + row - up, y = LIST_TOP + row * FILE_ROW_H;
@@ -1559,7 +1574,7 @@ static void show_menu(void) {
     plain_frame("Menu", "Chạm một dòng để chọn  ·  ‹ để quay lại trang sách");
     for (int i = 0; i < MENU_COUNT; ++i) {
         const int y = LIST_TOP + i * MENU_ROW_H;
-        gfx_text(hl->front_fb, 32, y + S(24), 32, labels[i], W - 250);
+        gfx_text(hl->front_fb, 32, y + S(24), 32, labels[i], W - (i == MENU_LIGHT ? 250 : 110));
         if (i == MENU_LIGHT) {
             toggle_draw(W - 32 - 76, y + (MENU_ROW_H - 36) / 2, light_on);
         } else {
@@ -1601,9 +1616,9 @@ static int settings_row_y(int i) {
 
 static void show_settings(void) {
     static const char *const names[CAT_COUNT] = {"Hệ thống", "Đọc sách", "Dòng trạng thái", "Hiển thị", "Màn hình ngủ"};
-    static const char *const notes[CAT_COUNT] = {"Ngôn ngữ, phím bấm, bộ đệm, thông tin máy", "Phông chữ, cỡ chữ, giãn dòng, lề, hướng đọc",
-                                                 "Số trang, tên chương, thanh tiến trình, pin",
-                                                 "Chữ giao diện, làm sạch màn hình, đèn", "Tự ngủ, tắt nguồn, hình hiện khi ngủ"};
+    static const char *const notes[CAT_COUNT] = {"Ngôn ngữ, phím, bộ đệm, cập nhật, thông tin", "Phông chữ, cỡ chữ, dòng, lề, ảnh, hướng đọc",
+                                                 "Số trang, phần trăm, tên chương, tiến trình, pin",
+                                                 "Chữ giao diện, làm sạch màn hình, đèn, pin", "Tự ngủ, tắt nguồn, phím thức dậy, hình khi ngủ"};
     char title[64];
     screen = SCR_SETTINGS;
     if (settings_cat < 0) {
@@ -1619,23 +1634,29 @@ static void show_settings(void) {
         ESP_LOGI(TAG, "settings shown: categories");
         return;
     }
-    snprintf(title, sizeof(title), T("Cài đặt  ›  %s"), T(names[settings_cat]));
+    snprintf(title, sizeof(title), T("Cài đặt › %s"), T(names[settings_cat]));
     plain_frame(title, "Chạm một dòng để đổi  ·  ‹ để quay lại");
     for (int i = 0; i < SET_COUNT; ++i) {
         if (settings[i].cat != settings_cat) continue;
         const int y = settings_row_y(i);
-        gfx_text(hl->front_fb, 32, y + S(18), 30, settings[i].label, W - 300);
+        // Nhãn bên trái được hết bề ngang còn lại sau phần bên phải (nút gạt, hoặc giá trị và mũi tên).
+        int right = W - 70;  // mép phải của giá trị, ngay trước mũi tên
         if (settings[i].type == ROW_TOGGLE) {
-            toggle_draw(W - 32 - 76, y + (SET_ROW_H - 36) / 2, *settings[i].value);
+            right = W - 32 - 76;
+            toggle_draw(right, y + (SET_ROW_H - 36) / 2, *settings[i].value);
         } else {
             if (settings[i].type == ROW_CHOICE) {
                 char value[64];
                 setting_text(i, *settings[i].value, value, sizeof(value));
-                const int w = gfx_width(28, value);
-                gfx_text(hl->front_fb, W - 70 - (w > 260 ? 260 : w), y + S(20), 28, value, 260);
+                // Giá trị dài chỉ bị cắt khi nhãn cũng dài; nhãn luôn còn ít nhất 200 điểm ảnh.
+                const int room = W - 70 - 32 - S(16) - gfx_width(30, settings[i].label), w = gfx_width(28, value);
+                const int max = room > W - 70 - 32 - S(16) - 200 ? room : W - 70 - 32 - S(16) - 200;
+                right -= w > max ? max : w;
+                gfx_text(hl->front_fb, right, y + S(20), 28, value, max);
             }
             gfx_text(hl->front_fb, W - 50, y + S(16), 30, "›", 20);
         }
+        gfx_text(hl->front_fb, 32, y + S(18), 30, settings[i].label, right - S(16) - 32);
         fill(32, y + SET_ROW_H - 1, W - 64, 1, BLACK);
     }
     refresh("settings", page_waveform(), MODE_GC16, true);
@@ -2436,7 +2457,7 @@ static bool transfer_wifi(char *ssid) {
         password[0] = 0;
         if (item == wifi_count + 1) {
             if (!keyboard("Tên mạng ẩn (SSID)", ssid, NET_SSID_MAX) || ssid[0] == 0) continue;
-            if (!keyboard("Mật khẩu (để trống nếu mạng mở)", password, NET_PASSWORD_MAX)) continue;
+            if (!keyboard("Mật khẩu (nếu có)", password, NET_PASSWORD_MAX)) continue;
         } else {
             char title[80];
             strcpy(ssid, wifi_list[item].ssid);
@@ -2496,7 +2517,7 @@ static void transfer_server(const char *ssid) {
     int y = LIST_TOP + 8;
     if (ssid[0] == 0) {
         const int qr = large ? 250 : 300;
-        center_line(&y, 26, "1. Nối điện thoại hoặc máy tính vào mạng Wi-Fi");
+        center_line(&y, 26, "1. Nối điện thoại hoặc máy tính vào Wi-Fi");
         center_line(&y, 40, NET_HOTSPOT_SSID);
         qr_draw("WIFI:T:nopass;S:" NET_HOTSPOT_SSID ";;", y + 8, qr);
         y += qr + 24;
@@ -2505,7 +2526,7 @@ static void transfer_server(const char *ssid) {
         center_line(&y, 24, "hoặc http://" NET_HOSTNAME ".local/");
         qr_draw(url, y + 8, qr);
         y += qr + 20;
-        center_line(&y, 24, "Quét mã trên để vào mạng, mã dưới để mở trang.");
+        center_line(&y, 24, "Mã trên: vào mạng. Mã dưới: mở trang.");
     } else {
         const int qr = large ? 360 : 420;
         snprintf(line, sizeof(line), T("Đã vào mạng: %s"), ssid);

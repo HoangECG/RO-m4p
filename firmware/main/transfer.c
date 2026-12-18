@@ -24,6 +24,7 @@
 #include "nvs.h"
 
 #include "config.h"
+#include "lang.h"
 #include "sdcard.h"
 
 static const char *TAG = "net";
@@ -374,9 +375,9 @@ static esp_err_t status_get(httpd_req_t *req) {
     esp_vfs_fat_info(SD_MOUNT_POINT, &total, &unused);
     snprintf(json, sizeof(json),
              "{\"device\":\"RO-m4p\",\"version\":\"%s\",\"ip\":\"%s\",\"mode\":\"%s\",\"rssi\":%d,\"freeHeap\":%u,\"uptime\":%u,"
-             "\"cardTotal\":%llu,\"cardFree\":%llu}",
+             "\"cardTotal\":%llu,\"cardFree\":%llu,\"lang\":\"%s\"}",
              __DATE__, ip, ap_mode ? "AP" : "STA", net_rssi(), (unsigned)heap_caps_get_free_size(MALLOC_CAP_DEFAULT),
-             (unsigned)(esp_timer_get_time() / 1000000), (unsigned long long)total, (unsigned long long)unused);
+             (unsigned)(esp_timer_get_time() / 1000000), (unsigned long long)total, (unsigned long long)unused, lang_code());
     httpd_resp_set_type(req, "application/json");
     return httpd_resp_sendstr(req, json);
 }

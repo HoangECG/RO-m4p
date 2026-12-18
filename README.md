@@ -301,7 +301,7 @@ Cài đặt nằm trong NVS, namespace `ro`. Khoá: `book`, `font`, `line`, `mar
 
 **Thêm hoặc sửa chữ trên giao diện.** Viết chuỗi tiếng Việt ngay trong mã, rồi thêm cặp `{"tiếng Việt", "English"}` vào bảng trong `lang.c`. Chuỗi vẽ qua `gfx_text` được tra tự động; chuỗi định dạng (`"%d trang"`) phải bọc `T("...")` trước khi đưa vào `snprintf`. Quên thêm vào bảng thì bản English hiện nguyên tiếng Việt.
 
-**Thêm một ngôn ngữ.** Thêm một cột vào bảng của `lang.c`, một giá trị vào enum trong `lang.h`, và một lựa chọn cho mục `SET_LANG`.
+**Thêm một ngôn ngữ.** Thêm một cột vào bảng của `lang.c`, một giá trị vào enum trong `lang.h` (và mã của nó trong `lang_code`), một lựa chọn cho mục `SET_LANG`, và một khối chữ cùng mã đó trong đối tượng `L` của `web/index.html` (trang web chuyển file dùng ngôn ngữ của máy).
 
 **Đổi icon màn hình chính.** Sửa hình trong [tools/make_icons.py](tools/make_icons.py) (cỡ `SIZE`, độ dày `STROKE`), chạy `python tools/make_icons.py preview.png` để xem thử; script ghi đè `firmware/main/icons.h`.
 
@@ -368,7 +368,7 @@ Thử xong nên đưa máy về đúng cuốn, trang và cài đặt ban đầu 
 - Thoát chế độ USB bằng phím HOME (USB ổ đĩa trên Mac đã thử 2026-12-19).
 - Hình cục pin bản mới (cao bằng chữ số, có ở mọi dòng tiêu đề) trên màn hình thật; tia sét hiện lên khi cắm cáp ở màn hình ổ đĩa USB.
 - Bật máy lại bằng phím nguồn sau khi máy tắt nguồn thật trong lúc ngủ (đã thử bằng lệnh `Z`).
-- Chữ tiếng Anh có bị tràn dòng không.
+- Chữ tiếng Anh trên màn hình thật (đã đo bằng script trên Mac ở ba cỡ giao diện, chưa ai đọc lại trên máy).
 - Chạm và vuốt khi đọc ngang.
 - Thức dậy bằng Vol / AI; hình ngủ "lần lượt" với nhiều ảnh; tự tắt nguồn sau khi ngủ.
 - "Xoá bộ đệm sách" cho tất cả các cuốn (xoá từng cuốn đã thử).
@@ -380,7 +380,6 @@ Thử xong nên đưa máy về đúng cuốn, trang và cài đặt ban đầu 
 - XTC; JPEG luỹ tiến hoặc xám; PNG xen kẽ; TXT UTF-16; chuẩn hoá dấu tiếng Việt (NFC).
 - CSS: thụt đầu dòng, căn phải, kế thừa kiểu từ khối cha.
 - Đồng hồ; đặt giờ từ trình duyệt.
-- Dịch trang web chuyển file và nhãn "Phần N" của mục lục tự tạo.
 - Xoá / đổi tên trong Quản lý file trên máy.
 - Lật trang nhanh đen-trắng (DU) và dựng sẵn trang kế tiếp (mốc M3 trong PLAN).
 

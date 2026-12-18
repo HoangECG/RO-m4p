@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RO-m4p - Chuyển file</title>
+<title></title>
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -34,9 +34,9 @@ li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;border-bo
 .name{font-weight:600;overflow-wrap:anywhere}
 .meta{font-size:13px;color:#666}
 .more{border:0;background:none;min-width:44px;padding:0;font-size:24px;line-height:1}
-.acts{grid-column:1/-1;display:none;gap:8px;padding:0 0 10px}
+.acts{grid-column:1/-1;display:none;gap:6px;padding:0 0 10px}
 .open .acts{display:flex}
-.acts button{flex:1;padding:8px 4px;font-size:15px}
+.acts button{flex:1;padding:8px 2px;font-size:14px}
 .empty{padding:22px 8px;text-align:center;color:#666}
 #queue div{font-size:14px;margin:8px 0;overflow-wrap:anywhere}
 progress{display:block;width:100%;height:10px;margin-top:4px}
@@ -56,26 +56,80 @@ button.main:hover{background:#444}
 </head>
 <body>
 <main>
-<h1>RO-m4p · Chuyển file</h1>
-<div class="card status" id="status">Đang đọc trạng thái máy…</div>
+<h1 data-t="h1"></h1>
+<div class="card status" id="status">…</div>
 <div class="card" id="drop">
   <div class="bar">
-    <button class="main" onclick="pick.click()">Tải file lên</button>
-    <button onclick="newFolder()">Thư mục mới</button>
-    <button onclick="load()">Tải lại</button>
-    <button class="danger" id="delSel" onclick="deleteSelected()" disabled>Xoá mục đã chọn</button>
+    <button class="main" onclick="pick.click()" data-t="upload"></button>
+    <button onclick="newFolder()" data-t="newFolder"></button>
+    <button onclick="load()" data-t="reload"></button>
+    <button class="danger" id="delSel" onclick="deleteSelected()" disabled data-t="delSel"></button>
     <input type="file" id="pick" multiple hidden>
   </div>
   <div class="crumbs" id="crumbs"></div>
   <div id="queue"></div>
-  <label class="all" id="allRow"><input type="checkbox" id="all" onchange="checkAll(this.checked)"> Chọn tất cả</label>
+  <label class="all" id="allRow" hidden><input type="checkbox" id="all" onchange="checkAll(this.checked)"> <span data-t="all"></span></label>
   <ul id="rows"></ul>
-  <div class="empty" id="empty" hidden>Thư mục trống. Kéo thả file vào đây hoặc bấm "Tải file lên".</div>
+  <div class="empty" id="empty" hidden data-t="empty"></div>
 </div>
 </main>
 <div id="msg"></div>
 <script>
-let cwd = '/', items = [];
+// Chữ của trang theo từng ngôn ngữ. Trang dùng ngôn ngữ đang chọn trên máy (/api/status trả về "lang").
+// Thêm ngôn ngữ mới: thêm một khối cùng các khoá ở đây; khoá nào thiếu thì lấy tiếng Anh.
+// %1, %2 là chỗ điền; giá trị là hàm khi câu đổi theo số lượng.
+const L = {
+  vi: {
+    docTitle: 'RO-m4p - Chuyển file', h1: 'RO-m4p · Chuyển file',
+    upload: 'Tải file lên', newFolder: 'Thư mục mới', reload: 'Tải lại', delSel: 'Xoá mục đã chọn', all: 'Chọn tất cả',
+    empty: 'Thư mục trống. Kéo thả file vào đây hoặc bấm "Tải file lên".',
+    stDevice: 'Máy', stAddr: 'Địa chỉ', stConn: 'Kết nối', stAp: 'điểm phát của máy', stWifi: 'Wi-Fi, sóng %1 dBm',
+    stCard: 'Thẻ nhớ', stFree: 'còn %1 / %2', stBuild: 'Bản dựng', stFail: 'Không đọc được trạng thái máy.',
+    card: 'Thẻ nhớ', folder: 'Thư mục', actions: 'Thao tác', download: 'Tải về', rename: 'Đổi tên', move: 'Chuyển', del: 'Xoá',
+    readFail: 'Không đọc được thư mục.',
+    e400: 'tên hoặc đường dẫn không hợp lệ', e404: 'không tìm thấy', e409: 'đã có mục trùng tên',
+    e500: 'máy không thực hiện được (thư mục còn file bên trong, hoặc thẻ nhớ lỗi)', eOther: 'lỗi %1', eLost: 'mất kết nối với máy',
+    askFolder: 'Tên thư mục mới:', folderOk: 'Đã tạo thư mục.', folderBad: 'Không tạo được thư mục: %1',
+    askName: 'Tên mới:', renameOk: 'Đã đổi tên.', renameBad: 'Không đổi được tên: %1',
+    askMove: 'Chuyển "%1" tới thư mục (ví dụ /books):', moveOk: 'Đã chuyển.', moveBad: 'Không chuyển được: %1',
+    askDel: 'Xoá "%1"?', delOk: 'Đã xoá.', delBad: 'Không xoá được: %1',
+    askDelSel: 'Xoá %1 mục đã chọn?', delSelOk: 'Đã xoá %1 mục.', delSelBad: 'Có %1 mục không xoá được (thư mục còn file bên trong?).',
+    busy: 'Đang tải lên, chờ xong đã.', upBad: '%1: không tải lên được, %2', askOver: '"%1" đã có trên máy. Ghi đè?',
+    upDone: 'Đã tải lên %1 file.', upDoneBad: 'Tải lên xong: %1 được, %2 lỗi.'
+  },
+  en: {
+    docTitle: 'RO-m4p - File transfer', h1: 'RO-m4p · File transfer',
+    upload: 'Upload files', newFolder: 'New folder', reload: 'Refresh', delSel: 'Delete selected', all: 'Select all',
+    empty: 'This folder is empty. Drop files here or tap "Upload files".',
+    stDevice: 'Device', stAddr: 'Address', stConn: 'Connection', stAp: 'device hotspot', stWifi: 'Wi-Fi, signal %1 dBm',
+    stCard: 'SD card', stFree: '%1 free of %2', stBuild: 'Build', stFail: 'Could not read the device status.',
+    card: 'SD card', folder: 'Folder', actions: 'Actions', download: 'Download', rename: 'Rename', move: 'Move', del: 'Delete',
+    readFail: 'Could not read the folder.',
+    e400: 'the name or path is not valid', e404: 'it was not found', e409: 'an item with that name already exists',
+    e500: 'the device could not do it (the folder is not empty, or there is an SD card error)', eOther: 'error %1', eLost: 'the connection to the device was lost',
+    askFolder: 'New folder name:', folderOk: 'Folder created.', folderBad: 'Could not create the folder: %1',
+    askName: 'New name:', renameOk: 'Renamed.', renameBad: 'Could not rename: %1',
+    askMove: 'Move "%1" to folder (for example /books):', moveOk: 'Moved.', moveBad: 'Could not move: %1',
+    askDel: 'Delete "%1"?', delOk: 'Deleted.', delBad: 'Could not delete: %1',
+    askDelSel: n => n === 1 ? 'Delete the selected item?' : 'Delete the ' + n + ' selected items?',
+    delSelOk: n => n === 1 ? 'Deleted 1 item.' : 'Deleted ' + n + ' items.',
+    delSelBad: n => (n === 1 ? '1 item' : n + ' items') + ' could not be deleted (is a folder not empty?).',
+    busy: 'An upload is in progress. Please wait until it finishes.', upBad: '%1: upload failed, %2', askOver: '"%1" already exists on the device. Overwrite it?',
+    upDone: n => n === 1 ? 'Uploaded 1 file.' : 'Uploaded ' + n + ' files.', upDoneBad: 'Upload finished: %1 succeeded, %2 failed.'
+  }
+};
+let lang = 'vi';
+function t(key, ...args) {
+  const v = key in L[lang] ? L[lang][key] : L.en[key];
+  return typeof v === 'function' ? v(...args) : v.replace(/%(\d)/g, (m, i) => args[i - 1]);
+}
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.title = t('docTitle');
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+}
+
+let cwd = '/', items = [], loaded = false;
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const join = (dir, name) => (dir === '/' ? '' : dir) + '/' + name;
@@ -95,28 +149,34 @@ function say(text, bad) {
   clearTimeout(msgTimer);
   msgTimer = setTimeout(() => m.style.display = 'none', bad ? 6000 : 3000);
 }
-const reasons = {400: 'tên hoặc đường dẫn không hợp lệ', 404: 'không tìm thấy', 409: 'đã có mục trùng tên', 500: 'máy không thực hiện được (thư mục còn file bên trong, hoặc thẻ nhớ lỗi)'};
 async function post(url, data) {
   try {
     const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: q(data)});
     return r.status;
   } catch (e) { return 0; }
 }
-const why = status => status ? (reasons[status] || 'lỗi ' + status) : 'mất kết nối với máy';
+const why = status => !status ? t('eLost') : [400, 404, 409, 500].includes(status) ? t('e' + status) : t('eOther', status);
 
+// Trạng thái máy. Ngôn ngữ của trang đi theo ngôn ngữ của máy; đổi trên máy thì trang đổi theo ở lần đọc kế tiếp.
 async function status() {
-  try {
-    const s = await (await fetch('/api/status')).json();
-    $('status').innerHTML = '<span>Máy: <b>' + esc(s.device) + '</b></span><span>Địa chỉ: <b>' + esc(s.ip) + '</b></span>' +
-      '<span>Kết nối: <b>' + (s.mode === 'AP' ? 'điểm phát của máy' : 'Wi-Fi, sóng ' + s.rssi + ' dBm') + '</b></span>' +
-      '<span>Thẻ nhớ: <b>còn ' + size(s.cardFree) + ' / ' + size(s.cardTotal) + '</b></span>' +
-      '<span>Bản dựng: <b>' + esc(s.version) + '</b></span>';
-  } catch (e) { $('status').textContent = 'Không đọc được trạng thái máy.'; }
+  let s = null;
+  try { s = await (await fetch('/api/status')).json(); } catch (e) {}
+  const now = s && L[s.lang] ? s.lang : s && s.lang ? 'en' : lang;
+  if (now !== lang || !document.title) {
+    lang = now;
+    applyLang();
+    if (loaded) { crumbs(); render(); }
+  }
+  if (!s) { $('status').textContent = t('stFail'); return; }
+  $('status').innerHTML = '<span>' + t('stDevice') + ': <b>' + esc(s.device) + '</b></span><span>' + t('stAddr') + ': <b>' + esc(s.ip) + '</b></span>' +
+    '<span>' + t('stConn') + ': <b>' + (s.mode === 'AP' ? t('stAp') : t('stWifi', s.rssi)) + '</b></span>' +
+    '<span>' + t('stCard') + ': <b>' + t('stFree', size(s.cardFree), size(s.cardTotal)) + '</b></span>' +
+    '<span>' + t('stBuild') + ': <b>' + esc(s.version) + '</b></span>';
 }
 
 function crumbs() {
   const parts = cwd.split('/').filter(Boolean);
-  let html = '<a data-p="/">Thẻ nhớ</a>', p = '';
+  let html = '<a data-p="/">' + t('card') + '</a>', p = '';
   for (const part of parts) {
     p += '/' + part;
     html += ' / <a data-p="' + esc(p) + '">' + esc(part) + '</a>';
@@ -127,6 +187,22 @@ function crumbs() {
 
 function go(path) { cwd = path; load(); }
 
+// Mỗi mục một dòng: ô chọn, tên và loại · kích thước, nút "⋯" mở hàng thao tác (màn hình rộng thì hàng đó luôn hiện).
+function render() {
+  $('rows').innerHTML = items.map((f, i) =>
+    '<li' + (f.isDirectory ? ' class="dir"' : '') + '><label class="chk"><input type="checkbox" class="pick" data-i="' + i + '" onchange="selChanged()"></label>' +
+    '<div class="info"' + (f.isDirectory ? ' onclick="openDir(' + i + ')"' : '') + '><div class="name">' + (f.isDirectory ? '📁 ' : '') + esc(f.name) + '</div>' +
+    '<div class="meta">' + (f.isDirectory ? t('folder') : (f.isEpub ? 'EPUB' : esc((f.name.match(/\.([^.]+)$/) || ['', 'file'])[1].toUpperCase())) + ' · ' + size(f.size)) + '</div></div>' +
+    '<button class="more" aria-label="' + t('actions') + '" onclick="this.parentNode.classList.toggle(\'open\')">⋯</button>' +
+    '<div class="acts">' + (f.isDirectory ? '' : '<button onclick="download(' + i + ')">' + t('download') + '</button>') +
+    '<button onclick="rename(' + i + ')">' + t('rename') + '</button><button onclick="move(' + i + ')">' + t('move') + '</button>' +
+    '<button class="danger" onclick="del(' + i + ')">' + t('del') + '</button></div></li>').join('');
+  $('empty').hidden = items.length > 0;
+  $('allRow').hidden = items.length === 0;
+  $('all').checked = false;
+  selChanged();
+}
+
 async function load() {
   crumbs();
   try {
@@ -134,24 +210,13 @@ async function load() {
     if (!r.ok) throw 0;
     items = await r.json();
   } catch (e) {
-    say('Không đọc được thư mục.', true);
+    say(t('readFail'), true);
     if (cwd !== '/') go('/');
     return;
   }
   items.sort((a, b) => (b.isDirectory - a.isDirectory) || a.name.localeCompare(b.name, 'vi', {numeric: true}));
-  // Mỗi mục một dòng: ô chọn, tên và loại · kích thước, nút "⋯" mở hàng thao tác (màn hình rộng thì hàng đó luôn hiện).
-  $('rows').innerHTML = items.map((f, i) =>
-    '<li' + (f.isDirectory ? ' class="dir"' : '') + '><label class="chk"><input type="checkbox" class="pick" data-i="' + i + '" onchange="selChanged()"></label>' +
-    '<div class="info"' + (f.isDirectory ? ' onclick="openDir(' + i + ')"' : '') + '><div class="name">' + (f.isDirectory ? '📁 ' : '') + esc(f.name) + '</div>' +
-    '<div class="meta">' + (f.isDirectory ? 'Thư mục' : (f.isEpub ? 'EPUB' : esc((f.name.match(/\.([^.]+)$/) || ['', 'file'])[1].toUpperCase())) + ' · ' + size(f.size)) + '</div></div>' +
-    '<button class="more" aria-label="Thao tác" onclick="this.parentNode.classList.toggle(\'open\')">⋯</button>' +
-    '<div class="acts">' + (f.isDirectory ? '' : '<button onclick="download(' + i + ')">Tải về</button>') +
-    '<button onclick="rename(' + i + ')">Đổi tên</button><button onclick="move(' + i + ')">Chuyển</button>' +
-    '<button class="danger" onclick="del(' + i + ')">Xoá</button></div></li>').join('');
-  $('empty').hidden = items.length > 0;
-  $('allRow').hidden = items.length === 0;
-  $('all').checked = false;
-  selChanged();
+  loaded = true;
+  render();
   status();
 }
 
@@ -162,38 +227,38 @@ function selChanged() { $('delSel').disabled = picked().length === 0; }
 function checkAll(on) { document.querySelectorAll('.pick').forEach(c => c.checked = on); selChanged(); }
 
 async function newFolder() {
-  const name = prompt('Tên thư mục mới:');
+  const name = prompt(t('askFolder'));
   if (!name) return;
   const s = await post('/mkdir', {path: cwd, name: name.trim()});
-  s === 200 ? say('Đã tạo thư mục.') : say('Không tạo được thư mục: ' + why(s), true);
+  s === 200 ? say(t('folderOk')) : say(t('folderBad', why(s)), true);
   load();
 }
 async function rename(i) {
-  const name = prompt('Tên mới:', items[i].name);
+  const name = prompt(t('askName'), items[i].name);
   if (!name || name === items[i].name) return;
   const s = await post('/rename', {path: join(cwd, items[i].name), name: name.trim()});
-  s === 200 ? say('Đã đổi tên.') : say('Không đổi được tên: ' + why(s), true);
+  s === 200 ? say(t('renameOk')) : say(t('renameBad', why(s)), true);
   load();
 }
 async function move(i) {
-  const dest = prompt('Chuyển "' + items[i].name + '" tới thư mục (ví dụ /books):', cwd);
+  const dest = prompt(t('askMove', items[i].name), cwd);
   if (!dest || dest === cwd) return;
   const s = await post('/move', {path: join(cwd, items[i].name), dest: dest.trim().replace(/(.)\/+$/, '$1')});
-  s === 200 ? say('Đã chuyển.') : say('Không chuyển được: ' + why(s), true);
+  s === 200 ? say(t('moveOk')) : say(t('moveBad', why(s)), true);
   load();
 }
 async function del(i) {
-  if (!confirm('Xoá "' + items[i].name + '"?')) return;
+  if (!confirm(t('askDel', items[i].name))) return;
   const s = await post('/delete', {path: join(cwd, items[i].name)});
-  s === 200 ? say('Đã xoá.') : say('Không xoá được: ' + why(s), true);
+  s === 200 ? say(t('delOk')) : say(t('delBad', why(s)), true);
   load();
 }
 async function deleteSelected() {
   const list = picked();
-  if (!list.length || !confirm('Xoá ' + list.length + ' mục đã chọn?')) return;
+  if (!list.length || !confirm(t('askDelSel', list.length))) return;
   let failed = 0;
   for (const f of list) if (await post('/delete', {path: join(cwd, f.name)}) !== 200) ++failed;
-  failed ? say('Có ' + failed + ' mục không xoá được (thư mục còn file bên trong?).', true) : say('Đã xoá ' + list.length + ' mục.');
+  failed ? say(t('delSelBad', failed), true) : say(t('delSelOk', list.length));
   load();
 }
 
@@ -209,7 +274,7 @@ function send(file, dir, overwrite, bar) {
 }
 let busy = false;
 async function upload(files) {
-  if (busy) return say('Đang tải lên, chờ xong đã.', true);
+  if (busy) return say(t('busy'), true);
   if (!files.length) return;
   busy = true;
   const dir = cwd;
@@ -220,11 +285,11 @@ async function upload(files) {
     $('queue').appendChild(row);
     const bar = row.querySelector('progress');
     let s = await send(file, dir, false, bar);
-    if (s === 409 && confirm('"' + file.name + '" đã có trên máy. Ghi đè?')) s = await send(file, dir, true, bar);
-    if (s === 200) { ++ok; row.remove(); } else { ++failed; row.innerHTML = esc(file.name) + ': không tải lên được, ' + why(s); }
+    if (s === 409 && confirm(t('askOver', file.name))) s = await send(file, dir, true, bar);
+    if (s === 200) { ++ok; row.remove(); } else { ++failed; row.textContent = t('upBad', file.name, why(s)); }
   }
   busy = false;
-  failed ? say('Tải lên xong: ' + ok + ' được, ' + failed + ' lỗi.', true) : say('Đã tải lên ' + ok + ' file.');
+  failed ? say(t('upDoneBad', ok, failed), true) : say(t('upDone', ok));
   if (!failed) $('queue').innerHTML = '';
   load();
 }
@@ -234,7 +299,8 @@ drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
 drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); upload([...e.dataTransfer.files]); };
 
-load();
+// Đọc trạng thái trước để biết ngôn ngữ của máy, rồi mới đọc thư mục.
+status().then(load);
 setInterval(status, 15000);
 </script>
 </body>
