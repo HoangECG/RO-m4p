@@ -38,7 +38,6 @@
 #include "icons.h"
 #include <limits.h>
 
-#include "dict.h"
 #include "image.h"
 #include "lang.h"
 #include "update.h"
@@ -266,7 +265,7 @@ static void clean_every_cycle(void) {
 static int set_font = 36, set_line = 13, set_margin = 32, set_justify = 1, set_images = 1, set_status = 1, set_bright = 60,
            set_warm = 50, set_swap_vol = 0, set_ui_size = 115, set_ui_font = 0, set_sleep_after = 10, set_sleep_img = 0, set_sleep_off = 30,
            set_sleep_fit = 0, set_sleep_order = 0, set_sleep_wake = 0, set_lang = LANG_VI, set_orient = GFX_PORTRAIT, set_read_font = 0, set_st_page = 1, set_st_pct = 1,
-           set_st_title = 2, set_st_bar = 0, set_st_batt = 1, set_dict = 0;
+           set_st_title = 2, set_st_bar = 0, set_st_batt = 1;
 static const int three_choices[] = {0, 1, 2};
 static const int sleep_off_choices[] = {0, 10, 30, 60, 180};  // phút ngủ rồi mới tắt nguồn hẳn; 0 = tắt ngay
 static const int sleep_after_choices[] = {0, 5, 10, 15, 30, 60};  // phút không thao tác; 0 = không tự ngủ
@@ -280,10 +279,6 @@ static const int ui_size_choices[] = {100, 115, 130};
 static const int ui_font_choices[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
 static char ui_fonts[UI_FONT_MAX][64];
 static char ui_font_name[64], read_font_name[64];
-// Từ điển: các file .ifo tìm thấy trong thư mục dictionaries của thẻ nhớ; file đang chọn lưu trong NVS.
-#define DICT_MAX 4
-static char dict_files[DICT_MAX][200], dict_file[200];
-static int dict_count;
 static int ui_font_count;
 static const int font_choices[] = {28, 30, 32, 34, 36, 38, 40, 44, 48, 52};
 static const int line_choices[] = {11, 12, 13, 14, 15, 16};
@@ -298,7 +293,7 @@ static const int warm_choices[] = {0, 25, 50, 75, 100};
 typedef enum { ROW_CHOICE, ROW_TOGGLE, ROW_INFO, ROW_ACTION } row_type_t;
 enum { CAT_SYSTEM, CAT_READ, CAT_STATUS, CAT_DISPLAY, CAT_SLEEP, CAT_COUNT };  // các nhóm của màn Cài đặt
 enum {
-    SET_FONT, SET_READ_FONT, SET_LINE, SET_MARGIN, SET_JUSTIFY, SET_IMAGES, SET_ORIENT, SET_DICT,
+    SET_FONT, SET_READ_FONT, SET_LINE, SET_MARGIN, SET_JUSTIFY, SET_IMAGES, SET_ORIENT,
     SET_STATUS, SET_ST_PAGE, SET_ST_PCT, SET_ST_TITLE, SET_ST_BAR, SET_ST_BATT,
     SET_UI_SIZE, SET_UI_FONT, SET_CLEAN, SET_BRIGHT, SET_WARM,
     SET_SLEEP_AFTER, SET_SLEEP_OFF, SET_SLEEP_WAKE, SET_SLEEP_IMG, SET_SLEEP_FIT, SET_SLEEP_ORDER,
@@ -319,7 +314,6 @@ static struct {
     {CAT_READ, "Căn đều hai bên", "justify", ROW_TOGGLE, &set_justify, onoff_choices, 2},
     {CAT_READ, "Hiện ảnh trong sách", "images", ROW_TOGGLE, &set_images, onoff_choices, 2},
     {CAT_READ, "Hướng đọc sách", "orient", ROW_CHOICE, &set_orient, orient_choices, 3},
-    {CAT_READ, "Từ điển", NULL, ROW_CHOICE, &set_dict, ui_font_choices, 1},  // lưu bằng đường dẫn file, khoá "dict"
     {CAT_STATUS, "Hiện dòng trạng thái", "status", ROW_TOGGLE, &set_status, onoff_choices, 2},
     {CAT_STATUS, "Số trang", "st_page", ROW_TOGGLE, &set_st_page, onoff_choices, 2},
     {CAT_STATUS, "Phần trăm đã đọc", "st_pct", ROW_TOGGLE, &set_st_pct, onoff_choices, 2},
@@ -351,15 +345,6 @@ static void setting_text(int i, int v, char *out, size_t size) {
         case SET_LINE: snprintf(out, size, "%d,%d", v / 10, v % 10); break;
         case SET_MARGIN: snprintf(out, size, "%s", v <= 16 ? "Hẹp" : v <= 32 ? "Vừa" : "Rộng"); break;
         case SET_UI_SIZE: snprintf(out, size, "%s", v <= 100 ? "Nhỏ" : v <= 115 ? "Vừa" : "Lớn"); break;
-        case SET_DICT:
-            // Tên file bỏ thư mục và phần đuôi.
-            if (dict_count == 0) {
-                snprintf(out, size, "Chưa có");
-            } else {
-                const char *name = strrchr(dict_files[v], '/') + 1;
-                snprintf(out, size, "%.*s", (int)strlen(name) - 4, name);
-            }
-            break;
         case SET_ST_TITLE: snprintf(out, size, "%s", v == 0 ? "Không hiện" : v == 1 ? "Tên sách" : "Tên chương"); break;
         case SET_ST_BAR: snprintf(out, size, "%s", v == 0 ? "Không hiện" : v == 1 ? "Cả cuốn" : "Chương đang đọc"); break;
         case SET_UI_FONT:
@@ -409,10 +394,7 @@ static void setting_set(int i, int v) {
     *settings[i].value = v;
     nvs_handle_t nvs;
     if (nvs_open("ro", NVS_READWRITE, &nvs) == ESP_OK) {
-        if (i == SET_DICT) {
-            strcpy(dict_file, dict_count ? dict_files[v] : "");
-            nvs_set_str(nvs, "dict", dict_file);
-        } else if (i == SET_UI_FONT || i == SET_READ_FONT) {
+        if (i == SET_UI_FONT || i == SET_READ_FONT) {
             char *name = i == SET_UI_FONT ? ui_font_name : read_font_name;
             strcpy(name, v ? ui_fonts[v - 1] : "");
             nvs_set_str(nvs, i == SET_UI_FONT ? "ui_font" : "read_font", name);
@@ -422,7 +404,7 @@ static void setting_set(int i, int v) {
         nvs_commit(nvs);
         nvs_close(nvs);
     }
-    ESP_LOGI(TAG, "setting %s = %d", settings[i].key ? settings[i].key : i == SET_UI_FONT ? "ui_font" : i == SET_DICT ? "dict" : "read_font", v);
+    ESP_LOGI(TAG, "setting %s = %d", settings[i].key ? settings[i].key : i == SET_UI_FONT ? "ui_font" : "read_font", v);
 }
 
 // Những cài đặt làm đổi cách dàn trang, gộp thành một số; book_layout là số lúc mở cuốn đang đọc.
@@ -474,46 +456,16 @@ static bool book_data_dir(const char *path, char *out, size_t out_size) {
 }
 
 #define FONTS_DIR SD_MOUNT_POINT "/fonts"
-#define DICT_DIR SD_MOUNT_POINT "/dictionaries"
 
 // Các thư mục máy cần trên thẻ nhớ; thẻ mới thì tạo ra lúc bật máy lần đầu.
 static void card_prepare(void) {
     // waiting_screen: ảnh PNG/JPEG để làm màn hình ngủ.
-    // dictionaries: từ điển StarDict để tra từ khi đọc.
-    static const char *const dirs[] = {BOOKS_DIR, FONTS_DIR, SD_MOUNT_POINT "/waiting_screen", DICT_DIR, DATA_DIR, DATA_DIR "/books"};
+    static const char *const dirs[] = {BOOKS_DIR, FONTS_DIR, SD_MOUNT_POINT "/waiting_screen", DATA_DIR, DATA_DIR "/books"};
     struct stat st;
     for (size_t i = 0; i < sizeof(dirs) / sizeof(dirs[0]); ++i) {
         if (stat(dirs[i], &st) == 0) continue;
         ESP_LOGI(TAG, "card: creating %s: %s", dirs[i], mkdir(dirs[i], 0775) == 0 ? "ok" : "FAILED");
     }
-}
-
-// Tìm các file .ifo trong một thư mục; deep = xét cả các thư mục con trực tiếp (từ điển thường nằm trong thư mục riêng).
-static void dicts_scan_dir(const char *dir, bool deep) {
-    char path[400];
-    DIR *d = opendir(dir);
-    for (struct dirent *e; d != NULL && dict_count < DICT_MAX && (e = readdir(d)) != NULL;) {
-        if (e->d_name[0] == '.' || snprintf(path, sizeof(path), "%s/%s", dir, e->d_name) >= (int)sizeof(dict_files[0])) continue;
-        if (e->d_type == DT_DIR) {
-            if (deep) dicts_scan_dir(path, false);
-        } else if (has_ext(e->d_name, ".ifo")) {
-            strcpy(dict_files[dict_count++], path);
-        }
-    }
-    if (d != NULL) closedir(d);
-}
-
-// Tìm các từ điển trên thẻ. Từ điển đang chọn không còn thì lấy cái đầu tiên.
-static void dicts_scan(void) {
-    dict_close();
-    dict_count = 0;
-    dicts_scan_dir(DICT_DIR, true);
-    settings[SET_DICT].count = dict_count > 0 ? dict_count : 1;
-    set_dict = 0;
-    for (int i = 0; i < dict_count; ++i) {
-        if (strcmp(dict_files[i], dict_file) == 0) set_dict = i;
-    }
-    ESP_LOGI(TAG, "dictionaries on card: %d, selected %d", dict_count, set_dict);
 }
 
 // Tìm các file TTF/OTF trong thư mục fonts. File đang chọn không còn thì về Roboto.
@@ -700,67 +652,6 @@ static void mark_toggle(int page) {
     ESP_LOGI(TAG, "bookmarks: %d", mark_count);
 }
 
-// ---------- Đoạn đã bôi đen của cuốn đang mở, và vùng chữ đang chọn (giữ tay trên một từ) ----------
-// Mỗi đoạn là vị trí byte của từ đầu và từ cuối. Lưu trong thư mục dữ liệu của sách.
-
-#define HL_MAX 200
-static struct {
-    long from, to;
-} hls[HL_MAX];
-static int hl_count;
-static bool sel_on;  // đang chọn chữ: trang vẽ kèm vùng chọn và thanh lựa chọn
-static long sel_from, sel_to;
-static int sel_hl;   // vùng chọn chính là đoạn đã bôi đen này (chọn để bỏ); -1 = không
-
-static void hl_load(void) {
-    char path[96];
-    hl_count = 0;
-    snprintf(path, sizeof(path), "%s/highlights", book_dir);
-    FILE *f = book_dir[0] ? fopen(path, "r") : NULL;
-    if (f == NULL) return;
-    while (hl_count < HL_MAX && fscanf(f, "%ld %ld", &hls[hl_count].from, &hls[hl_count].to) == 2) ++hl_count;
-    fclose(f);
-}
-
-static void hl_save(void) {
-    char path[96];
-    snprintf(path, sizeof(path), "%s/highlights", book_dir);
-    FILE *f = book_dir[0] ? fopen(path, "w") : NULL;
-    if (f == NULL) return;
-    for (int i = 0; i < hl_count; ++i) fprintf(f, "%ld %ld\n", hls[i].from, hls[i].to);
-    fclose(f);
-    ESP_LOGI(TAG, "highlights: %d", hl_count);
-}
-
-static int hl_at(long word) {
-    for (int i = 0; i < hl_count; ++i) {
-        if (word >= hls[i].from && word <= hls[i].to) return i;
-    }
-    return -1;
-}
-
-static void hl_remove(int i) {
-    for (--hl_count; i < hl_count; ++i) hls[i] = hls[i + 1];
-}
-
-// Bôi đen vùng [from, to]: các đoạn cũ chồng lên vùng này được thay bằng nó; danh sách giữ theo thứ tự trong sách.
-static void hl_add(long from, long to) {
-    for (int i = hl_count - 1; i >= 0; --i) {
-        if (hls[i].from <= to && hls[i].to >= from) hl_remove(i);
-    }
-    if (hl_count == HL_MAX) return;
-    int i = hl_count++;
-    for (; i > 0 && hls[i - 1].from > from; --i) hls[i] = hls[i - 1];
-    hls[i].from = from;
-    hls[i].to = to;
-}
-
-// Nền của một từ trên trang sách: vùng đang chọn xám đậm, đoạn đã bôi đen xám nhạt.
-static int word_shade(long word) {
-    if (sel_on && word >= sel_from && word <= sel_to) return 8;
-    return hl_at(word) >= 0 ? 12 : 0;
-}
-
 // ---------- Bộ đệm của sách: những file máy tự tạo lại được. Vị trí đọc và dấu trang không bị xoá. ----------
 
 static void cache_clear_dir(const char *dir) {
@@ -812,8 +703,6 @@ static int open_book(const char *path) {
     if (book_dir[0]) recent_add(book_path);
     toc_load();
     marks_load();
-    hl_load();
-    reader_set_shade(word_shade);
     char author[8];
     book_meta(path, book_title, author, sizeof(author));
     if (book_title[0] == 0) {
@@ -878,20 +767,6 @@ static void status_line(int page, int pw, int ph) {
 
 static int shown_page;  // trang sách vẽ gần nhất, cho menu khi đọc
 
-// Thanh lựa chọn ở đáy trang khi đang chọn chữ: bốn ô bằng nhau.
-#define SEL_BAR_H S(84)
-
-static void selection_bar(int page, int pw, int ph) {
-    const char *const labels[4] = {"Dịch", sel_hl >= 0 ? "Bỏ bôi đen" : "Bôi đen", mark_on_page(page) >= 0 ? "Bỏ dấu trang" : "Đánh dấu", "Đóng"};
-    gfx_fill(hl->front_fb, 0, ph - SEL_BAR_H, pw, SEL_BAR_H, 15);
-    gfx_fill(hl->front_fb, 0, ph - SEL_BAR_H - 3, pw, 3, 0);
-    for (int i = 0; i < 4; ++i) {
-        const int x = i * pw / 4, w = gfx_width(26, labels[i]);
-        if (i > 0) gfx_fill(hl->front_fb, x, ph - SEL_BAR_H, 2, SEL_BAR_H, 0);
-        gfx_text(hl->front_fb, x + (pw / 4 - (w < pw / 4 - 8 ? w : pw / 4 - 8)) / 2, ph - SEL_BAR_H + (SEL_BAR_H - S(34)) / 2, 26, labels[i], pw / 4 - 8);
-    }
-}
-
 // Lật trang như CrossPoint: sóng lật trang không chớp, cứ clean_every trang thì một lần GC16 đầy đủ.
 // Trang đếm từ 1.
 static void show_page(int page, bool force_clean) {
@@ -906,7 +781,6 @@ static void show_page(int page, bool force_clean) {
         if (set_status) status_line(page, pw, ph);
         // Trang có dấu: một dải đen ở góc trên bên phải.
         if (mark_on_page(page) >= 0) page_rect(pw - 60, 0, 18, 30);
-        if (sel_on) selection_bar(page, pw, ph);
         shown_page = page;
         gfx_rotate(GFX_PORTRAIT);
         position_save(reader_page_offset(page - 1));
@@ -1451,10 +1325,10 @@ static void show_files(void) {
 
 // ---------- Menu khi đọc (chạm giữa trang), theo menu trong sách của CrossPoint ----------
 
-enum { MENU_TOC, MENU_MARKS, MENU_HLS, MENU_MARK, MENU_GOTO, MENU_LIGHT, MENU_CLEAN, MENU_SETTINGS, MENU_CACHE, MENU_HOME, MENU_COUNT };
+enum { MENU_TOC, MENU_MARKS, MENU_MARK, MENU_GOTO, MENU_LIGHT, MENU_CLEAN, MENU_SETTINGS, MENU_CACHE, MENU_HOME, MENU_COUNT };
 
 static void show_menu(void) {
-    const char *const labels[MENU_COUNT] = {"Mục lục", "Dấu trang", "Đoạn đã bôi đen", mark_on_page(shown_page) >= 0 ? "Bỏ dấu trang này" : "Đánh dấu trang này",
+    const char *const labels[MENU_COUNT] = {"Mục lục", "Dấu trang", mark_on_page(shown_page) >= 0 ? "Bỏ dấu trang này" : "Đánh dấu trang này",
                                             "Đi tới…", "Đèn", "Làm sạch màn hình", "Cài đặt", "Xoá bộ đệm cuốn này", "Màn hình chính"};
     screen = SCR_MENU;
     plain_frame("Menu", "Chạm một dòng để chọn  ·  ‹ để quay lại trang sách");
@@ -1768,18 +1642,15 @@ static void touch_init(void) {
 }
 
 // Gọi mỗi vòng lặp. Trả về 'H', 'P', 'N' khi vừa chạm phím viền HOME, PREV, NEXT. Trên màn hình, báo lúc nhả tay:
-// 'T' = chạm (toạ độ lúc đặt tay trong tap_x, tap_y); 'L', 'R', 'U', 'D' = vuốt sang trái, phải, lên, xuống;
-// 'K' = giữ tay yên một chỗ LONG_PRESS_MS (báo ngay lúc đủ giờ, lúc nhả tay không báo gì nữa)
+// 'T' = chạm (toạ độ lúc đặt tay trong tap_x, tap_y); 'L', 'R', 'U', 'D' = vuốt sang trái, phải, lên, xuống
 // (tay đi từ SWIPE_MIN điểm ảnh trở lên). Ngược lại 0.
 #define SWIPE_MIN 70
-#define LONG_PRESS_MS 600
 #define DOUBLE_TAP_MS 400
 static int tap_x, tap_y;
 
 static char touch_poll(void) {
-    static bool down, on_screen, held;
+    static bool down, on_screen;
     static int last_x, last_y;
-    static int64_t down_at;
     uint8_t b[5];
     if (!down && gpio_get_level(TOUCH_INT_PIN) != 0) return 0;
     if (!touch_read(0x02, b, sizeof(b))) return 0;
@@ -1789,7 +1660,7 @@ static char touch_poll(void) {
         if (!down) return 0;
         down = false;
         ESP_LOGI(TAG, "touch up at raw x=%d y=%d", last_x, last_y);
-        if (!on_screen || held) return 0;
+        if (!on_screen) return 0;
         const int dx = last_x - tap_x, dy = last_y - tap_y;
         if (abs(dx) >= SWIPE_MIN && abs(dx) >= abs(dy)) return dx < 0 ? 'L' : 'R';
         if (abs(dy) >= SWIPE_MIN) return dy < 0 ? 'U' : 'D';
@@ -1797,16 +1668,8 @@ static char touch_poll(void) {
     }
     last_x = ((b[1] & 0x0F) << 8) | b[2];
     last_y = ((b[3] & 0x0F) << 8) | b[4];
-    if (down) {
-        if (on_screen && !held && esp_timer_get_time() - down_at >= LONG_PRESS_MS * 1000 && abs(last_x - tap_x) < 25 && abs(last_y - tap_y) < 25) {
-            held = true;
-            return 'K';
-        }
-        return 0;
-    }
+    if (down) return 0;
     down = true;
-    held = false;
-    down_at = esp_timer_get_time();
     on_screen = last_y <= H;
     if (!on_screen) {
         const char *key = abs(last_x - TOUCH_VK_HOME_X) <= TOUCH_VK_TOL   ? "HOME"
@@ -1896,7 +1759,6 @@ enum { IN_TAP = 256, IN_HOME, IN_BACK, IN_NEXT, IN_PREV };
 
 // Phím HOME đã được bấm trong một màn hình có vòng chờ riêng: các màn hình đó lùi ra hết, về màn hình chính.
 static bool go_home;
-static bool no_back_zone;  // đang chọn chữ trên trang sách: chạm góc trên trái là chạm vào chữ, không phải nút quay lại
 
 // Chờ một thao tác: ký tự từ cổng log (1..255), hoặc IN_TAP (toạ độ trong tap_x, tap_y), IN_HOME, IN_NEXT, IN_PREV,
 // IN_BACK (vuốt sang phải như iOS, hoặc chạm nút quay lại ở góc trên bên trái) = lùi một cấp.
@@ -1906,7 +1768,7 @@ static int modal_input(void) {
         const int ch = fgetc(stdin);
         if (ch > 0 && ch < 256) return ch;
         const char touch = touch_poll();
-        if (touch == 'T') return !no_back_zone && BACK_ZONE(tap_x, tap_y) ? IN_BACK : IN_TAP;
+        if (touch == 'T') return BACK_ZONE(tap_x, tap_y) ? IN_BACK : IN_TAP;
         if (touch == 'H') {
             go_home = true;
             return IN_HOME;
@@ -1947,16 +1809,15 @@ static void transfer_notice(const char *title, const char *big, const char *smal
 
 // ---------- Dấu trang và "Đi tới" của menu khi đọc: màn hình riêng, có vòng chờ thao tác riêng ----------
 
-// Danh sách các chỗ trong sách (dấu trang, hoặc đoạn đã bôi đen): marks là count vị trí byte, to (có thể NULL) là
-// từ cuối của từng đoạn. Chọn một dòng thì đặt *page (đếm từ 1) và trả về true; HOME thì trả về false.
-static bool places_modal(const char *title, const char *empty, const long *marks, const long *to, int mark_count, int *page) {
+// Danh sách dấu trang. Chọn một dấu thì đặt *page (đếm từ 1) và trả về true; HOME thì trả về false.
+static bool bookmarks_modal(int *page) {
     for (int first = 0;;) {
-        list_frame(title, first / TOC_ROWS, mark_count, TOC_ROWS);
-        if (mark_count == 0) text_wrap(32, LIST_TOP + 20, 26, empty, W - 64, 3);
+        list_frame("Dấu trang", first / TOC_ROWS, mark_count, TOC_ROWS);
+        if (mark_count == 0) text_wrap(32, LIST_TOP + 20, 26, "Chưa có dấu trang. Mở menu khi đọc rồi chọn Đánh dấu trang này.", W - 64, 3);
         for (int row = 0; row < TOC_ROWS && first + row < mark_count; ++row) {
             char line[160];
             const int n = snprintf(line, sizeof(line), "%d  ·  ", reader_page_of_offset(marks[first + row]) + 1);
-            reader_snippet(marks[first + row], to ? to[first + row] : -1, line + n, (int)sizeof(line) - n);
+            reader_snippet(marks[first + row], line + n, (int)sizeof(line) - n);
             gfx_text(hl->front_fb, 32, LIST_TOP + row * TOC_ROW_H + S(14), 28, line, W - 64);
         }
         refresh("bookmarks", page_waveform(), MODE_GC16, true);
@@ -2015,130 +1876,6 @@ static bool goto_modal(int *page) {
             return true;
         }
     }
-}
-
-static void transfer_alert(const char *title, const char *big, const char *small);
-
-// ---------- Tra từ điển: giữ tay trên một từ của trang sách ----------
-
-static void dict_modal(const char *word) {
-    char head[128], tmp[300];
-    if (dict_count == 0) {
-        transfer_alert("Từ điển", "Chưa có từ điển",
-                       "Chép một từ điển StarDict (các file .ifo, .idx và .dict hoặc .dict.dz) vào thư mục dictionaries của thẻ nhớ.");
-        return;
-    }
-    if (!dict_is_open()) {
-        transfer_notice("Từ điển", "Đang mở từ điển…", "", "");
-        if (!dict_open(dict_files[set_dict])) {
-            transfer_alert("Từ điển", "Không mở được từ điển", "Thiếu file .idx hoặc .dict, file hỏng, hoặc từ điển quá lớn.");
-            return;
-        }
-    }
-    char *text = dict_lookup(word, head, sizeof(head));
-    struct line {
-        const char *s;
-        int n;
-    } *lines = text ? malloc(400 * sizeof(struct line)) : NULL;
-    if (lines == NULL) {
-        free(text);
-        transfer_alert("Từ điển", "Không tìm thấy từ này", word);
-        return;
-    }
-    // Chia nghĩa thành các dòng vừa bề rộng màn hình, rồi hiện từng trang.
-    const int px = 26, max_w = W - 64, line_h = S(px) * 13 / 10, rows = (LIST_BOTTOM - LIST_TOP - 8) / line_h;
-    const int space = gfx_width(px, " ");
-    int count = 0;
-    for (const char *p = text; *p && count < 400;) {
-        while (*p == ' ' || *p == '\t' || *p == '\r') ++p;
-        const char *start = p, *end = p;
-        for (int w = 0; *p && *p != '\n';) {
-            const char *from = p;
-            while (*from == ' ' || *from == '\t' || *from == '\r') ++from;
-            const char *to = from;
-            while (*to && strchr(" \t\r\n", *to) == NULL) ++to;
-            if (to == from) {
-                p = from;
-                break;
-            }
-            snprintf(tmp, 80, "%.*s", (int)(to - from), from);
-            const int add = (end > start ? space : 0) + gfx_width(px, tmp);
-            if (end > start && w + add > max_w) break;
-            w += add;
-            end = p = to;
-        }
-        if (*p == '\n') ++p;
-        lines[count].s = start;
-        lines[count++].n = (int)(end - start);
-    }
-    for (int first = 0;;) {
-        list_frame(head, first / rows, count, rows);
-        for (int row = 0; row < rows && first + row < count; ++row) {
-            snprintf(tmp, sizeof(tmp), "%.*s", lines[first + row].n, lines[first + row].s);
-            gfx_text(hl->front_fb, 32, LIST_TOP + 8 + row * line_h, px, tmp, max_w);
-        }
-        refresh("dictionary", page_waveform(), MODE_GC16, true);
-        const int in = list_input(0, 1);
-        if (in == IN_NEXT && first + rows < count) {
-            first += rows;
-        } else if (in == IN_PREV && first > 0) {
-            first -= rows;
-        } else if (in != IN_NEXT && in != IN_PREV) {
-            break;
-        }
-    }
-    free(lines);
-    free(text);
-}
-
-// ---------- Chọn chữ trên trang sách (như CrossPoint): giữ tay trên một từ ----------
-// Từ được chọn có nền xám đậm, đáy trang hiện thanh lựa chọn. Chạm một từ khác để kéo vùng chọn tới đó (thành một
-// đoạn). Dịch = tra từ điển; Bôi đen = lưu đoạn (hoặc bỏ, nếu vùng chọn là một đoạn đã bôi đen); Đánh dấu = dấu trang.
-// Từ cổng log: 0..3 = bốn ô của thanh.
-static void selection_modal(int page, long first) {
-    const int pw = set_orient != GFX_PORTRAIT ? H : W, ph = set_orient != GFX_PORTRAIT ? W : H;
-    sel_hl = hl_at(first);
-    sel_from = sel_hl >= 0 ? hls[sel_hl].from : first;
-    sel_to = sel_hl >= 0 ? hls[sel_hl].to : first;
-    sel_on = no_back_zone = true;
-    for (int action = -1, drawn = 0; action < 0;) {
-        if (!drawn) show_page(page, false);
-        drawn = 1;
-        const int in = modal_input();
-        if (in == 'h') go_home = true;
-        if (in == IN_HOME || in == IN_BACK || in == 'h' || in == 'B') break;
-        if (in >= '0' && in <= '3') action = in - '0';
-        if (in == IN_TAP) {
-            const int x = set_orient == GFX_LANDSCAPE ? tap_y : set_orient == GFX_LANDSCAPE_FLIP ? H - 1 - tap_y : tap_x;
-            const int y = set_orient == GFX_LANDSCAPE ? W - 1 - tap_x : set_orient == GFX_LANDSCAPE_FLIP ? tap_x : tap_y;
-            char word[96];
-            long at;
-            if (y >= ph - SEL_BAR_H) {
-                action = x * 4 / pw;
-            } else if (reader_word_at(page - 1, x, y, word, sizeof(word), &at)) {
-                sel_from = at < first ? at : first;
-                sel_to = at < first ? first : at;
-                sel_hl = -1;
-                drawn = 0;
-            }
-        }
-        sel_on = no_back_zone = action < 0;
-        if (action == 0) {
-            char text[200];
-            reader_snippet(sel_from, sel_to, text, sizeof(text));
-            dict_modal(text);
-        } else if (action == 1) {
-            if (sel_hl >= 0) {
-                hl_remove(sel_hl);
-            } else {
-                hl_add(sel_from, sel_to);
-            }
-            hl_save();
-        } else if (action == 2) {
-            mark_toggle(page);
-        }
-    }
-    sel_on = no_back_zone = false;
 }
 
 #define UPDATE_FILE SD_MOUNT_POINT "/firmware.bin"
@@ -2629,14 +2366,11 @@ void app_main(void) {
             if (nvs_get_str(nvs, "ui_font", ui_font_name, &len) != ESP_OK) ui_font_name[0] = 0;
             len = sizeof(read_font_name);
             if (nvs_get_str(nvs, "read_font", read_font_name, &len) != ESP_OK) read_font_name[0] = 0;
-            len = sizeof(dict_file);
-            if (nvs_get_str(nvs, "dict", dict_file, &len) != ESP_OK) dict_file[0] = 0;
             nvs_close(nvs);
         }
         fonts_scan();
         font_apply(false);
         font_apply(true);
-        dicts_scan();
         if (path[0] && strcmp(path, SAMPLE) != 0) page = open_book(path);
     }
     if (page == 0 && lib_count == 0) page = open_book(SAMPLE);
@@ -2798,7 +2532,6 @@ void app_main(void) {
                 strcpy(reopen, book_path);
                 reader_close();
                 zip_close();
-                dict_close();
                 book_path[0] = 0;
                 sd_unmount();
                 epd_board_adapter_pwr_key_pulse_train();
@@ -2841,29 +2574,6 @@ void app_main(void) {
         // Phím HOME về thẳng màn hình chính: pop-up đang mở thì đóng, rồi màn Cài đặt tự thoát ở dưới.
         if (home && screen == SCR_POPUP) screen = SCR_SETTINGS;
         if (!panel_ok) continue;
-
-        // Giữ tay trên một từ của trang sách (k từ cổng log = giữ ở khoảng giữa trang): chọn từ đó.
-        if ((touch == 'K' || ch == 'k') && screen == SCR_READ && book_path[0]) {
-            char word[96];
-            if (ch == 'k') {
-                tap_x = W / 2;
-                tap_y = H / 3;
-            }
-            const int x = orient == GFX_LANDSCAPE ? tap_y : orient == GFX_LANDSCAPE_FLIP ? H - 1 - tap_y : tap_x;
-            const int y = orient == GFX_LANDSCAPE ? W - 1 - tap_x : orient == GFX_LANDSCAPE_FLIP ? tap_x : tap_y;
-            long at;
-            if (reader_word_at(page - 1, x, y, word, sizeof(word), &at)) {
-                ESP_LOGI(TAG, "select: \"%s\" at page x=%d y=%d", word, x, y);
-                selection_modal(page, at);
-                last_input_us = esp_timer_get_time();
-                if (go_home) {
-                    show_home();
-                } else {
-                    show_page(page, true);
-                }
-            }
-            continue;
-        }
 
         if (open_settings) {
             settings_from = screen == SCR_READ || screen == SCR_MENU ? SCR_READ : SCR_HOME;
@@ -2923,7 +2633,6 @@ void app_main(void) {
                 const unsigned before = (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
                 reader_close();
                 zip_close();
-                dict_close();
                 book_path[0] = 0;
                 ESP_LOGI(TAG, "transfer: reading stopped, internal heap free %u -> %u bytes", before,
                          (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
@@ -2934,7 +2643,6 @@ void app_main(void) {
                 fonts_scan();
                 if (had_ui && set_ui_font == 0) font_apply(false);  // file phông đang dùng đã bị xoá
                 if (had_read && set_read_font == 0) font_apply(true);
-                dicts_scan();
                 if (reopen[0]) {
                     const int opened = open_book(reopen);  // 0 nếu cuốn đó vừa bị xoá hay đổi tên
                     if (opened > 0) page = opened;
@@ -3010,13 +2718,9 @@ void app_main(void) {
             if (row == MENU_TOC && toc_count > 0) {
                 toc_page = -1;  // mở ở trang mục lục chứa chương đang đọc
                 show_toc(page);
-            } else if (row == MENU_MARKS || row == MENU_HLS || row == MENU_GOTO) {
+            } else if (row == MENU_MARKS || row == MENU_GOTO) {
                 if (row == MENU_MARKS) {
-                    places_modal("Dấu trang", "Chưa có dấu trang. Mở menu khi đọc rồi chọn Đánh dấu trang này.", marks, NULL, mark_count, &page);
-                } else if (row == MENU_HLS) {
-                    static long from[HL_MAX], to[HL_MAX];
-                    for (int i = 0; i < hl_count; ++i) from[i] = hls[i].from, to[i] = hls[i].to;
-                    places_modal("Đoạn đã bôi đen", "Chưa bôi đen đoạn nào. Giữ tay trên một từ của trang sách rồi chọn Bôi đen.", from, to, hl_count, &page);
+                    bookmarks_modal(&page);
                 } else {
                     goto_modal(&page);
                 }
@@ -3097,7 +2801,6 @@ void app_main(void) {
                             transfer_notice("Cập nhật firmware", "Đã cập nhật", "Máy đang khởi động lại…", "");
                             reader_close();
                             zip_close();
-                            dict_close();
                             sd_unmount();
                             esp_restart();
                         }
@@ -3156,7 +2859,6 @@ void app_main(void) {
                     if (popup_setting == SET_LANG) lang_set(set_lang);
                     if (popup_setting == SET_UI_FONT) font_apply(false);
                     if (popup_setting == SET_READ_FONT) font_apply(true);
-                    if (popup_setting == SET_DICT) dict_close();
                     if (light_on) light_set(true);
                 }
                 show_settings();

@@ -109,7 +109,6 @@ static uint8_t line_style[MAX_LINE_CP];  // kiểu của từng ký tự
 static struct {
     uint16_t start, len;
     int width;
-    long off;  // vị trí byte của từ trong file
 } words[MAX_LINE_WORDS];
 static int n_words, n_cp, line_w;
 static uint8_t line_head;  // mức tiêu đề và căn giữa của dòng đang gom
@@ -121,19 +120,6 @@ static int px_of(uint8_t style) {
 static int line_h_of(uint8_t style) { return px_of(style) * layout.line / 10; }
 // Tiêu đề luôn đậm.
 static int font_of(uint8_t style) { return FONT_READ | (style & (FONT_BOLD | FONT_ITALIC)) | (style & ST_HEAD ? FONT_BOLD : 0); }
-
-// Tìm từ ở một điểm của trang (reader_word_at): flush_line so từng từ với điểm này thay vì vẽ.
-static struct {
-    bool on, found;
-    int x, y;
-    char *out;
-    int size;
-    long off;
-} probe;
-
-static int (*word_shade)(long word_offset);
-
-void reader_set_shade(int (*shade)(long word_offset)) { word_shade = shade; }
 
 static void utf8_put(char **p, const char *end, uint32_t cp) {
     const int n = cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
@@ -147,8 +133,7 @@ static void utf8_put(char **p, const char *end, uint32_t cp) {
 }
 
 static void flush_line(uint8_t *fb, int y, bool justify) {
-    const bool probing = probe.on && !probe.found && probe.y >= y && probe.y < y + line_h_of(line_head);
-    if ((fb != NULL || probing) && n_words > 0) {
+    if (fb != NULL && n_words > 0) {
         const int px = px_of(line_head), space_w = gfx_advance(px, FONT_READ, ' ');
         const int gaps = n_words - 1;
         int extra = justify && layout.justify && gaps > 0 && !line_head ? CONTENT_W - line_w : 0;
@@ -156,22 +141,10 @@ static void flush_line(uint8_t *fb, int y, bool justify) {
         int x = line_head & ST_CENTER ? MARGIN + (CONTENT_W - line_w) / 2 : MARGIN;
         const int ascent = font_ascent(px, FONT_READ);
         for (int i = 0; i < n_words; ++i) {
-            if (probing && probe.x >= x - space_w / 2 && probe.x < x + words[i].width + space_w / 2) {
-                char *p = probe.out;
-                for (int k = words[i].start; k < words[i].start + words[i].len; ++k) utf8_put(&p, probe.out + probe.size, line_cp[k]);
-                *p = 0;
-                probe.off = words[i].off;
-                probe.found = true;
-            }
-            const int gap = space_w + (gaps > 0 ? extra / gaps + (i < extra % gaps) : 0);
-            const int shade = fb != NULL && word_shade != NULL ? word_shade(words[i].off) : 0;
-            // Hai từ liền nhau cùng được tô thì tô luôn khoảng trắng giữa chúng.
-            if (shade) gfx_fill(fb, x, y, words[i].width + (i < gaps && word_shade(words[i + 1].off) ? gap : 0), line_h_of(line_head), (uint8_t)shade);
             for (int k = words[i].start; k < words[i].start + words[i].len; ++k) {
-                const int font = font_of(line_style[k] | (line_head & ST_HEAD));
-                x += fb != NULL ? gfx_char(fb, x, y + ascent, px, font, line_cp[k]) : gfx_advance(px, font, line_cp[k]);
+                x += gfx_char(fb, x, y + ascent, px, font_of(line_style[k] | (line_head & ST_HEAD)), line_cp[k]);
             }
-            if (i < gaps) x += gap;
+            if (i < gaps) x += space_w + extra / gaps + (i < extra % gaps);
         }
     }
     n_words = n_cp = line_w = 0;
@@ -309,7 +282,6 @@ static long layout_page(long start, uint8_t style, uint8_t *fb) {
         words[n_words].start = (uint16_t)n_cp;
         words[n_words].len = (uint16_t)wn;
         words[n_words].width = ww;
-        words[n_words].off = word_off;
         for (int k = 0; k < wn; ++k) {
             line_style[n_cp] = wstyle[k];
             line_cp[n_cp++] = word[k];
@@ -465,27 +437,10 @@ int reader_page_of_offset(long offset) {
 
 void reader_draw(int page, uint8_t *fb) { layout_page(pages[page], page_style[page], fb); }
 
-bool reader_word_at(int page, int x, int y, char *out, int size, long *offset) {
-    probe.on = true;
-    probe.found = false;
-    probe.x = x;
-    probe.y = y;
-    probe.out = out;
-    probe.size = size;
-    out[0] = 0;
-    layout_page(pages[page], page_style[page], NULL);
-    probe.on = false;
-    *offset = probe.off;
-    return probe.found;
-}
-
-void reader_snippet(long offset, long last_word, char *out, int size) {
+void reader_snippet(long offset, char *out, int size) {
     char *p = out;
     rd_seek(offset);
-    for (int32_t c; p + 5 < out + size;) {
-        const long at = rd_tell();
-        if ((c = rd_char()) < 0) break;
-        if (last_word >= 0 && at > last_word && (c < ' ' || is_space(c))) break;
+    for (int32_t c; p + 5 < out + size && (c = rd_char()) >= 0;) {
         if (c == TEXT_IMAGE) {
             while ((c = rd_byte()) >= 0 && c != '\n') {}
         } else if (c < ' ' || is_space(c)) {

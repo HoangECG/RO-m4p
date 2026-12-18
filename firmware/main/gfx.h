@@ -24,8 +24,5 @@ int gfx_width(int px, const char *utf8);
 // Một điểm ảnh, mức xám 0 (đen) .. 15 (trắng); chỉ làm tối đi.
 void gfx_pixel(uint8_t *fb, int x, int y, uint8_t gray);
 
-// Tô một hình chữ nhật bằng một mức xám (ghi đè, khác gfx_pixel), theo hướng vẽ đang đặt.
-void gfx_fill(uint8_t *fb, int x, int y, int w, int h, uint8_t gray);
-
 // Vẽ một dòng UTF-8 chữ giao diện, mép trên của dòng ở y. Dài hơn max_w thì cắt và thêm dấu ba chấm. Trả về bề rộng đã vẽ.
 int gfx_text(uint8_t *fb, int x, int y, int px, const char *utf8, int max_w);

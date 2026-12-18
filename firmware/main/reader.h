@@ -44,13 +44,5 @@ int reader_page_of_offset(long offset);  // trang chứa vị trí byte này (d�
 // Vẽ một trang vào bộ đệm 4 bit/điểm ảnh của panel (ngang gốc 1216x684), bộ đệm đã được xoá trắng.
 void reader_draw(int page, uint8_t *fb);
 
-// Từ nằm ở điểm (x, y) của một trang, theo toạ độ của trang, và vị trí byte của nó; false nếu ở đó không có chữ.
-bool reader_word_at(int page, int x, int y, char *out, int size, long *offset);
-
-// Chữ kể từ vị trí byte offset, bỏ mã kiểu chữ và ảnh: tới hết từ bắt đầu ở last_word, hoặc tới khi đầy out
-// nếu last_word âm (cho danh sách dấu trang).
-void reader_snippet(long offset, long last_word, char *out, int size);
-
-// Nền của từng từ khi vẽ trang: shade nhận vị trí byte của từ, trả về mức xám của nền (0 = không tô).
-// Dùng cho vùng đang chọn và các đoạn đã bôi đen.
-void reader_set_shade(int (*shade)(long word_offset));
+// Mấy chữ đầu tiên kể từ vị trí byte offset, bỏ mã kiểu chữ và ảnh (cho danh sách dấu trang).
+void reader_snippet(long offset, char *out, int size);
