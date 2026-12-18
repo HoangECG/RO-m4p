@@ -2,7 +2,7 @@
 
 Cập nhật: 2026-12-18.
 
-File này là bản tổng hợp đầy đủ để bắt đầu viết ROM. Thông số phần cứng chi tiết nằm ở [metalio-4plus.yaml](metalio-4plus.yaml); cách build và ghi máy nằm ở [../firmware/README.md](../firmware/README.md).
+File này là bản tổng hợp đầy đủ để bắt đầu viết ROM. Thông số phần cứng chi tiết nằm ở [metalio-4plus.yaml](metalio-4plus.yaml); cách cài môi trường, build và ghi máy nằm ở [../README.md](../README.md).
 
 ## 0. Trạng thái hiện tại
 
