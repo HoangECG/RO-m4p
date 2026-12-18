@@ -295,9 +295,9 @@ Kết quả đo ngày 2026-12-18: 6/6 chip I2C; pin 4337–4345 mV khi cắm s�
 - [x] Khởi tạo panel theo trình tự của hãng; đọc VCOM (5.5). Máy này không có bản ghi hiệu chỉnh nên dùng 1200 mV.
 - [ ] Hình thử: xoá trắng, 16 dải xám, một trang chữ, viền 2 px. Đã vẽ không lỗi theo log; **chờ chủ máy xác nhận bằng mắt**.
 - [x] Ghi log cho từng kiểu làm mới: số pha, thời gian bật nguồn, thời gian vẽ.
-- [ ] Driver cảm ứng và phím viền; in toạ độ ra log và vẽ dấu tại điểm chạm. Chip nhận đúng (0x64, firmware 0x04); **chờ chủ máy chạm thử**.
-- [ ] Sự kiện phím có bấm ngắn / giữ. Đã viết; **chờ chủ máy bấm thử**.
-- [ ] Phân vùng core dump hoạt động. Đã bật; **chờ thử treo có chủ đích** (giữ Vol+ và Vol− 3 giây).
+- [x] Driver cảm ứng và phím viền; in toạ độ ra log và vẽ dấu tại điểm chạm. Chủ máy đã chạm thử: bốn góc, giữa và ba phím viền (HOME 100, PREV 200, NEXT 300 tại y = 1600) đều đúng toạ độ.
+- [x] Sự kiện phím có bấm ngắn / giữ.
+- [x] Phân vùng core dump hoạt động: thử treo có chủ đích lưu được 6272 byte, đọc lại đúng checksum sau khi khởi động lại.
 
 Số đo ngày 2026-12-18 (bản thử M1, toàn màn hình, CPU 320 MHz, log ở `backup/logs/m1-benchmark.txt`):
 

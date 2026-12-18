@@ -1,0 +1,152 @@
+I (4091) epd_eink4p: TP RST pulse on TCA P12 (io=10)
+I (4091) m1: touch: ok chip=0x64 fw=0x04
+I (4091) m1: keys: Vol+/Vol- = next/previous pattern, AI short = light, AI hold = refresh benchmark, hold POWER 3 s = off, hold Vol+ and Vol- 3 s = crash test
+I (4091) m1: pattern 1: 16-gray-bars
+I (4311) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (4311) epdiy: suspect clk val=c0000201 cnt_n=1 equ=0 idle=0 edge=0 div=1 a=0 b=0 sel=2 en=1
+I (4311) epdiy: suspect hp src=1 en=1 div=3 num=0 den=2
+I (4311) epdiy: suspect user val=01002000 cmd=0 cmd2=0 dummy=0 dmy=0 dout_en=1 dout_len=0 always=1 byte=0 bit=0
+I (4311) epdiy: suspect misc val=04000008 rgb=1 wire=0 bk=1 vfk=0 vbk=0 next=0 conv=0 conv8=0 rgb888=0
+I (4311) epdiy: suspect rgb hsw=9 hb=12 ha=304 ht=338 va=683 vt=685
+I (4311) epdiy: suspect dma bb=2432 desc_size=2432 desc_len=2432 line_bytes=304 dummy_bytes=0 bounce=8
+I (5121) epd_path: [upd] from_white mode=0x2 temp=25 fb=1216x684/% wf=0x4003fec8 front=0x5006b5c0 back=0x50005d00
+I (5151) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (5151) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (5761) EpdStack: epd_prep core=0 min_free=3576/4096B (87%) used_peak=520B reserve=820B OK
+I (5761) EpdStack: epd_prep core=1 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (5771) epdiy: full diff: 26ms, draw: 606ms, buffer update: 8ms, total: 640ms
+I (5781) m1: refresh GC16: phases=48 full after-clear poweron=46 ms draw=1461 ms (0 ms/phase) err=0x0
+I (46801) m1: touch down raw x=634 y=1155 points=1
+I (46851) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (46871) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (47051) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (47061) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=50 ms draw=203 ms (14 ms/phase) err=0x0
+I (47081) m1: touch up at raw x=634 y=1155
+I (47401) m1: touch down raw x=53 y=1098 points=1
+I (47451) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (47471) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (47651) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (47661) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=50 ms draw=203 ms (14 ms/phase) err=0x0
+I (47681) m1: touch up at raw x=53 y=1098
+I (47881) m1: touch down raw x=15 y=1214 points=1
+I (47921) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (47941) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (48121) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (48131) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=40 ms draw=203 ms (14 ms/phase) err=0x0
+I (48151) m1: touch up at raw x=15 y=1214
+I (49591) m1: touch down raw x=625 y=1169 points=1
+I (49641) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (49661) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (49841) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (49851) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=50 ms draw=203 ms (14 ms/phase) err=0x0
+I (49871) m1: touch up at raw x=625 y=1169
+I (50731) m1: touch down raw x=49 y=67 points=1
+I (50781) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (50801) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (50981) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (50991) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=50 ms draw=203 ms (14 ms/phase) err=0x0
+I (51011) m1: touch up at raw x=49 y=67
+I (51511) m1: touch down raw x=44 y=68 points=1
+I (51551) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (51571) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (51751) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (51761) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=40 ms draw=203 ms (14 ms/phase) err=0x0
+I (51781) m1: touch up at raw x=44 y=68
+I (52961) m1: touch down raw x=632 y=68 points=1
+I (53001) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (53021) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (53201) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (53211) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=40 ms draw=203 ms (14 ms/phase) err=0x0
+I (53231) m1: touch up at raw x=632 y=68
+I (54011) m1: touch down raw x=680 y=582 points=1
+I (54061) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (54081) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (54261) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (54271) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=50 ms draw=203 ms (14 ms/phase) err=0x0
+I (54291) m1: touch up at raw x=680 y=582
+I (54791) m1: touch down raw x=10 y=562 points=1
+I (54831) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (54851) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (55031) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (55041) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=40 ms draw=203 ms (14 ms/phase) err=0x0
+I (55061) m1: touch up at raw x=10 y=562
+I (58241) m1: touch down raw x=17 y=15 points=1
+I (58281) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (58301) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (58481) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (58491) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=40 ms draw=203 ms (14 ms/phase) err=0x0
+I (58511) m1: touch up at raw x=17 y=15
+I (60011) m1: touch down raw x=645 y=0 points=1
+I (60051) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (60071) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (60251) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (60261) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=40 ms draw=203 ms (14 ms/phase) err=0x0
+I (60281) m1: touch up at raw x=645 y=0
+I (60521) m1: touch down raw x=654 y=63 points=1
+I (60561) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (60581) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (60761) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (60771) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=40 ms draw=203 ms (14 ms/phase) err=0x0
+I (60791) m1: touch up at raw x=654 y=63
+I (61051) m1: touch down raw x=660 y=29 points=1
+I (61091) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (61111) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (61291) EpdStack: epd_prep core=0 min_free=3576/4096B (87%) used_peak=520B reserve=820B OK
+I (61291) EpdStack: epd_prep core=1 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (61291) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (61301) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=40 ms draw=203 ms (14 ms/phase) err=0x0
+I (61321) m1: touch up at raw x=660 y=29
+I (61861) m1: touch down raw x=638 y=1215 points=1
+I (61911) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (61931) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (62111) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (62121) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=50 ms draw=203 ms (14 ms/phase) err=0x0
+I (62141) m1: touch up at raw x=638 y=1215
+I (63021) m1: touch down raw x=661 y=1215 points=1
+I (63061) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (63081) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (63261) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (63271) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=40 ms draw=203 ms (14 ms/phase) err=0x0
+I (63291) m1: touch up at raw x=661 y=1215
+I (67871) m1: touch down bezel HOME raw x=100 y=1600
+I (67991) m1: touch up at raw x=100 y=1600
+I (68731) m1: touch down bezel PREV raw x=200 y=1600
+I (68851) m1: touch up at raw x=200 y=1600
+I (69291) m1: touch down bezel NEXT raw x=300 y=1600
+I (69411) m1: touch up at raw x=300 y=1600
+I (70451) m1: touch down bezel HOME raw x=100 y=1600
+I (70551) m1: touch up at raw x=100 y=1600
+I (70891) m1: touch down bezel PREV raw x=200 y=1600
+I (70991) m1: touch up at raw x=200 y=1600
+I (71191) m1: touch down bezel NEXT raw x=300 y=1600
+I (71291) m1: touch up at raw x=300 y=1600
+I (110831) m1: touch down raw x=368 y=573 points=1
+I (110881) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (110901) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (111081) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (111091) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=50 ms draw=203 ms (14 ms/phase) err=0x0
+I (111111) m1: touch up at raw x=368 y=573
+I (111791) m1: touch down raw x=330 y=641 points=1
+I (111831) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (111851) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (112031) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (112041) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=40 ms draw=203 ms (14 ms/phase) err=0x0
+I (112061) m1: touch up at raw x=330 y=641
+I (112301) m1: touch down raw x=242 y=588 points=1
+I (112351) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (112371) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (112551) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (112561) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=50 ms draw=203 ms (14 ms/phase) err=0x0
+I (112581) m1: touch up at raw x=242 y=588
+I (112781) m1: touch down raw x=406 y=635 points=1
+I (112821) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (112841) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (113021) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (113031) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=40 ms draw=203 ms (14 ms/phase) err=0x0
+I (113051) m1: touch up at raw x=406 y=635
+I (113211) m1: touch down raw x=306 y=614 points=1
+I (113251) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (113271) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (113451) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (113461) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=40 ms draw=203 ms (14 ms/phase) err=0x0
+I (113481) m1: touch up at raw x=306 y=614

@@ -269,22 +269,23 @@ static void touch_init(void) {
 }
 
 // Gọi mỗi vòng lặp. Ghi toạ độ lúc chạm và lúc nhả; vẽ dấu cộng tại điểm chạm.
-static void touch_poll(void) {
+// Trả về 'H', 'P', 'N' khi vừa chạm phím viền HOME, PREV, NEXT; ngược lại 0.
+static char touch_poll(void) {
     static bool down;
     static int last_x, last_y;
     uint8_t b[5];
-    if (!down && gpio_get_level(TOUCH_INT_PIN) != 0) return;
-    if (!touch_read(0x02, b, sizeof(b))) return;
+    if (!down && gpio_get_level(TOUCH_INT_PIN) != 0) return 0;
+    if (!touch_read(0x02, b, sizeof(b))) return 0;
     const int count = b[0] & 0x0F;
     const int event = b[1] >> 6;  // 0 = chạm, 1 = nhả, 2 = đang giữ
     if (count == 0 || count > 2 || event == 1) {
         if (down) ESP_LOGI(TAG, "touch up at raw x=%d y=%d", last_x, last_y);
         down = false;
-        return;
+        return 0;
     }
     last_x = ((b[1] & 0x0F) << 8) | b[2];
     last_y = ((b[3] & 0x0F) << 8) | b[4];
-    if (down) return;
+    if (down) return 0;
     down = true;
     if (last_y > H) {
         const char *key = abs(last_x - TOUCH_VK_HOME_X) <= TOUCH_VK_TOL   ? "HOME"
@@ -292,7 +293,7 @@ static void touch_poll(void) {
                           : abs(last_x - TOUCH_VK_NEXT_X) <= TOUCH_VK_TOL ? "NEXT"
                                                                           : "?";
         ESP_LOGI(TAG, "touch down bezel %s raw x=%d y=%d", key, last_x, last_y);
-        return;
+        return key[0] == '?' ? 0 : key[0];
     }
     ESP_LOGI(TAG, "touch down raw x=%d y=%d points=%d", last_x, last_y, count);
     const int x = last_x < 20 ? 20 : last_x > W - 21 ? W - 21 : last_x;
@@ -300,6 +301,7 @@ static void touch_poll(void) {
     fill(x - 20, y - 1, 41, 3, BLACK);
     fill(x - 1, y - 20, 3, 41, BLACK);
     refresh("DU-14 touch mark", my_waveform_fast_du(), MODE_DU, false);
+    return 0;
 }
 
 // ---------- Đèn nền ----------
@@ -447,6 +449,11 @@ void app_main(void) {
             ESP_LOGW(TAG, "still powered (USB connected?)");
         }
 
-        if (panel_ok) touch_poll();
+        // Phím viền: NEXT / PREV đổi hình thử, HOME về trang trắng.
+        const char bezel = panel_ok ? touch_poll() : 0;
+        if (bezel) {
+            pattern = bezel == 'H' ? 0 : (pattern + (bezel == 'N' ? 1 : PATTERN_COUNT - 1)) % PATTERN_COUNT;
+            show_pattern(pattern);
+        }
     }
 }
