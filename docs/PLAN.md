@@ -12,7 +12,8 @@ File này là bản tổng hợp đầy đủ để bắt đầu viết ROM. Th�
 | Môi trường build | Đã cài: ESP-IDF 6.1 tại `~/esp/esp-idf-v6.1`, công cụ tại `~/.espressif` (khoảng 4,3 GB) |
 | M0 (bản chẩn đoán) | **Đạt trên máy thật ngày 2026-12-18** (build và ghi từ Windows, cổng COM3) |
 | Sao lưu flash gốc | Xong ngày 2026-12-18: 16.777.216 byte, SHA-256 `33F7F982B8A6B5BC1D3EC616F5E8993BFC3C60B564252CD6D6E55F3E1A21B2B4`, lưu ở `backup/metalio-backup-16MB.bin` trong thư mục dự án (log M0 ở `backup/logs/`) |
-| Việc kế tiếp không cần máy | Dựng trình giả lập và bộ đọc sách (M2) |
+| Lưu ảnh (bóng chữ) | Chủ máy báo màn hình còn lưu ảnh chữ. Đang so sánh 8 cách xoá bằng phép thử trong bản M1 (bấm ngắn POWER); chờ chủ máy cho biết cách nào sạch |
+| Việc kế tiếp | Chốt cách hạn chế lưu ảnh, rồi M2 (bộ đọc) làm thẳng trên máy thật |
 | M1 (panel và cảm ứng) | **Đạt ngày 2026-12-18**: hình thử đúng, cảm ứng và phím viền đúng toạ độ, có số đo waveform, core dump chạy |
 | Việc kế tiếp cần máy | M2: thẻ nhớ (5.9); M3: lật trang nhanh |
 
@@ -38,7 +39,7 @@ Một firmware viết mới, chỉ để đọc sách:
 | Ngôn ngữ | Mặc định tiếng Anh, đổi được sang tiếng Việt |
 | Font | Roboto mặc định cho giao diện và đọc sách; nạp được font khác từ thẻ |
 | Cách cài | Bộ đầy đủ ghi qua USB, không phụ thuộc firmware đang cài |
-| Giả lập | Phần mềm thử trên trình giả lập ở Mac; phần cứng thử trên máy thật |
+| Giả lập | **Đổi ngày 2026-12-18:** bỏ trình giả lập, viết và thử thẳng trên máy thật. Các việc ghi [SIM] ở mục 8 nay làm trên máy; không có bước so ảnh trang tự động |
 
 ## 3. Phạm vi
 

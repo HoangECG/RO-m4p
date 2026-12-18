@@ -184,6 +184,47 @@ static void benchmark(void) {
     ESP_LOGI(TAG, "benchmark done");
 }
 
+// Thử lưu ảnh: với từng cách, vẽ trang chữ rồi xoá về trang trắng và dừng lại để nhìn.
+// Trang trắng có số thứ tự của cách ở cuối màn hình; chữ mờ còn sót lại phía trên là ảnh lưu.
+static int base_vcom_mv = EPD_VCOM_MV;
+
+static void ghost_test(void) {
+    const struct {
+        const char *label;
+        const EpdWaveform *wf;
+        enum EpdDrawMode mode;
+        bool full;
+        bool clear_first;  // 3 chu kỳ đen/trắng trước khi vẽ, như đường "clean" của hãng
+        int vcom_mv;       // 0 = giữ VCOM đang dùng
+    } steps[] = {
+        {"1 GC16-48", &MY_WAVEFORM, MODE_GC16, true, false, 0},
+        {"2 GC16-36", my_waveform_fast(), MODE_GC16, true, false, 0},
+        {"3 CLEAR+GC16", &MY_WAVEFORM, MODE_GC16, true, true, 0},
+        {"4 GL16-48", &MY_WAVEFORM, MODE_GL16, false, false, 0},
+        {"5 DU-20", &MY_WAVEFORM, MODE_DU, false, false, 0},
+        {"6 DU-14", my_waveform_fast_du(), MODE_DU, false, false, 0},
+        {"7 GC16 VCOM1600", &MY_WAVEFORM, MODE_GC16, true, false, 1600},
+        {"8 GC16 VCOM2000", &MY_WAVEFORM, MODE_GC16, true, false, 2000},
+    };
+    ESP_LOGI(TAG, "ghost test start");
+    for (size_t i = 0; i < sizeof(steps) / sizeof(steps[0]); ++i) {
+        if (steps[i].wf == NULL) continue;
+        epd_set_vcom(steps[i].vcom_mv ? steps[i].vcom_mv : base_vcom_mv);
+        // Trang chữ luôn được vẽ bằng đường sạch nhất, để mỗi cách bắt đầu từ cùng một trạng thái.
+        draw_pattern(2, 0);
+        panel_state_unknown = true;
+        refresh("ghost: text page", &MY_WAVEFORM, MODE_GC16, true);
+        vTaskDelay(pdMS_TO_TICKS(2000));
+        epd_hl_set_all_white(hl);
+        text(40, H - 120, 5, steps[i].label);
+        panel_state_unknown = steps[i].clear_first;
+        refresh(steps[i].label, steps[i].wf, steps[i].mode, steps[i].full);
+        vTaskDelay(pdMS_TO_TICKS(7000));
+    }
+    epd_set_vcom(base_vcom_mv);
+    ESP_LOGI(TAG, "ghost test done");
+}
+
 // ---------- VCOM từ chip Bluetooth audio ----------
 
 // Trả về VCOM (mV, số dương) đọc từ bản ghi "V1|-mV|panel" ở slot 470, hoặc 0 nếu không đọc được.
@@ -393,12 +434,13 @@ void app_main(void) {
 
     const int vcom = read_vcom_mv();
     ESP_LOGI(TAG, "vcom: %d mV (%s)", vcom ? vcom : EPD_VCOM_MV, vcom ? "from panel calibration record" : "DEFAULT, record not read");
-    epd_set_vcom(vcom ? vcom : EPD_VCOM_MV);
+    base_vcom_mv = vcom ? vcom : EPD_VCOM_MV;
+    epd_set_vcom(base_vcom_mv);
 
     touch_init();
     light_init();
     ESP_LOGI(TAG, "keys: Vol+/Vol- = next/previous pattern, AI short = light, AI hold = refresh benchmark, "
-                  "hold POWER 3 s = off, hold Vol+ and Vol- 3 s = crash test");
+                  "POWER short = ghost test, hold POWER 3 s = off, hold Vol+ and Vol- 3 s = crash test");
 
     int pattern = 1;
     if (panel_ok) show_pattern(pattern);
@@ -413,9 +455,10 @@ void app_main(void) {
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(POLL_MS));
 
-        // Điều khiển từ máy tính qua cổng log: b = đo các waveform, + / - = đổi hình thử.
+        // Điều khiển từ máy tính qua cổng log: b = đo các waveform, g = thử lưu ảnh, + / - = đổi hình thử.
         const int ch = fgetc(stdin);
         if (panel_ok && ch == 'b') benchmark();
+        if (panel_ok && ch == 'g') ghost_test();
         if (panel_ok && (ch == '+' || ch == '-')) {
             pattern = (pattern + (ch == '+' ? 1 : PATTERN_COUNT - 1)) % PATTERN_COUNT;
             show_pattern(pattern);
@@ -442,7 +485,9 @@ void app_main(void) {
             pattern = (pattern + (e_up == KEY_SHORT ? 1 : PATTERN_COUNT - 1)) % PATTERN_COUNT;
             show_pattern(pattern);
         }
-        if (key_update(&k_power, !(in[1] & P1_POWER)) == KEY_LONG) {
+        const key_event_t power = key_update(&k_power, !(in[1] & P1_POWER));
+        if (power == KEY_SHORT && panel_ok) ghost_test();
+        if (power == KEY_LONG) {
             ESP_LOGI(TAG, "power off");
             light_set(false);
             epd_board_adapter_pwr_key_pulse_train();
