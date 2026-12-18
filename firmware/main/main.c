@@ -40,6 +40,7 @@
 #include "reader.h"
 #include "sdcard.h"
 #include "transfer.h"
+#include "usbdrive.h"
 #include "zip.h"
 
 #define W DISPLAY_WIDTH   // 684, màn hình dọc
@@ -366,14 +367,16 @@ static bool book_data_dir(const char *path, char *out, size_t out_size) {
 
 // Mục lục của cuốn đang mở: vị trí byte trong file chữ và tên mục.
 #define TOC_MAX 3000
-static struct {
+static struct toc_entry {
     long offset;
     char *title;
-} toc[TOC_MAX];
+} *toc;  // TOC_MAX mục, nằm ở PSRAM: RAM trong để dành cho Wi-Fi và USB
 static int toc_count;
 
 static void toc_load(void) {
     while (toc_count > 0) free(toc[--toc_count].title);
+    if (toc == NULL) toc = heap_caps_calloc(TOC_MAX, sizeof(*toc), MALLOC_CAP_SPIRAM);
+    if (toc == NULL) return;
     char path[96], line[320];
     snprintf(path, sizeof(path), "%s/toc", book_dir);
     FILE *f = book_dir[0] ? fopen(path, "r") : NULL;
@@ -1730,15 +1733,37 @@ static void transfer_server(const char *ssid) {
     }
 }
 
+// Ổ đĩa USB: thẻ nhớ giao hẳn cho máy tính tới khi máy tính bấm Eject hoặc người dùng bấm HOME.
+// Trong lúc này cổng USB không còn là cổng log, nên không điều khiển được qua cổng log.
+static void transfer_usb(void) {
+    transfer_notice("Chuyển file", "Đang bật ổ đĩa USB…", "", "");
+    if (!usb_drive_start()) {
+        transfer_alert("Chuyển file", "Không bật được ổ đĩa USB", "Kiểm tra thẻ nhớ rồi thử lại.");
+        return;
+    }
+    plain_frame("Chuyển file", "HOME để ngắt và quay lại");
+    int y = text_wrap(32, LIST_TOP + 60, 34, "Ổ đĩa USB đang bật", W - 64, 2);
+    y = text_wrap(32, y + 20, 26, "Cắm cáp USB vào máy tính. Thẻ nhớ của máy hiện thành một ổ đĩa; chép sách vào thư mục books.", W - 64, 4);
+    y = text_wrap(32, y + 20, 26, "Chép xong, bấm Eject (ngắt an toàn) ổ đĩa trên máy tính: máy sẽ tự quay lại. Hoặc bấm HOME sau khi đã Eject.", W - 64,
+                  5);
+    text_wrap(32, y + 20, 24, "Trong lúc này máy dừng đọc sách và không dùng thẻ nhớ.", W - 64, 3);
+    refresh("usb drive", page_waveform(), MODE_GC16, true);
+    while (!usb_drive_ejected() && touch_poll() != 'H') vTaskDelay(pdMS_TO_TICKS(POLL_MS));
+    transfer_notice("Chuyển file", "Đang ngắt ổ đĩa USB…", "", "");
+    usb_drive_stop();
+}
+
 #define MODE_ROW_H 150
+#define MODE_COUNT 3
 
 static void transfer_modal(void) {
-    static const char *const names[2] = {"Vào mạng Wi-Fi", "Tạo điểm phát Wi-Fi"};
-    static const char *const notes[2] = {"Máy vào Wi-Fi nhà; chép file từ máy khác cùng mạng.",
-                                         "Máy tự phát Wi-Fi; nối thẳng điện thoại hay máy tính vào."};
+    static const char *const names[MODE_COUNT] = {"Vào mạng Wi-Fi", "Tạo điểm phát Wi-Fi", "Kết nối USB"};
+    static const char *const notes[MODE_COUNT] = {"Máy vào Wi-Fi nhà; chép file từ máy khác cùng mạng.",
+                                                  "Máy tự phát Wi-Fi; nối thẳng điện thoại hay máy tính vào.",
+                                                  "Cắm cáp vào máy tính; thẻ nhớ hiện thành ổ đĩa."};
     for (;;) {
         plain_frame("Chuyển file", "Chạm một dòng để chọn  ·  HOME để quay lại");
-        for (int i = 0; i < 2; ++i) {
+        for (int i = 0; i < MODE_COUNT; ++i) {
             const int y = LIST_TOP + i * MODE_ROW_H;
             gfx_text(hl->front_fb, 32, y + 30, 34, names[i], W - 110);
             gfx_text(hl->front_fb, 32, y + 84, 23, notes[i], W - 110);
@@ -1748,10 +1773,14 @@ static void transfer_modal(void) {
         refresh("transfer", page_waveform(), MODE_GC16, true);
         ESP_LOGI(TAG, "transfer: mode picker shown");
         int row = -1;
-        while (row < 0 || row > 1) {
+        while (row < 0 || row >= MODE_COUNT) {
             const int in = list_input(LIST_TOP, MODE_ROW_H);
             if (in == IN_HOME) return;
             if (in == IN_TAP && tap_y >= LIST_TOP) row = (tap_y - LIST_TOP) / MODE_ROW_H;
+        }
+        if (row == 2) {
+            transfer_usb();
+            return;
         }
         char ssid[NET_SSID_MAX + 1] = "";
         bool up;
@@ -2010,8 +2039,21 @@ void app_main(void) {
                 files_page = 0;
                 show_files();
             } else if (tab == 2) {
+                // Chuyển file được ưu tiên: dừng phần đọc sách (đóng cuốn đang mở và file EPUB của nó), xong thì mở lại.
+                char reopen[sizeof(book_path)];
+                strcpy(reopen, book_path);
+                const unsigned before = (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
+                reader_close();
+                zip_close();
+                book_path[0] = 0;
+                ESP_LOGI(TAG, "transfer: reading stopped, internal heap free %u -> %u bytes", before,
+                         (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
                 transfer_modal();
                 library_scan();  // sách có thể vừa được chép vào
+                if (reopen[0]) {
+                    const int opened = open_book(reopen);  // 0 nếu cuốn đó vừa bị xoá hay đổi tên
+                    if (opened > 0) page = opened;
+                }
                 show_home();
             } else if (tab == 3) {
                 settings_from = SCR_HOME;

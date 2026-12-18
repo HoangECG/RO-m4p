@@ -344,9 +344,14 @@ static bool page_add(long off, uint8_t style) {
     return true;
 }
 
-bool reader_open(FILE *f, const char *path, const char *index_path) {
+void reader_close(void) {
     if (file) fclose(file);
+    file = NULL;
     pages_free();
+}
+
+bool reader_open(FILE *f, const char *path, const char *index_path) {
+    reader_close();
     buf_pos = 0;
     buf_len = buf_i = 0;
     file = f;

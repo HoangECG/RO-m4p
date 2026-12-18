@@ -1,0 +1,62 @@
+I (98282) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (98302) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (98302) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (98762) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (98762) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (98772) epdiy: full diff: 26ms, draw: 455ms, buffer update: 8ms, total: 489ms
+I (98782) m1: refresh settings: phases=36 full poweron=50 ms draw=489 ms (13 ms/phase) err=0x0
+I (98782) m1: settings shown
+I (103312) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (103332) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (103332) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (103802) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (103812) m1: refresh popup: phases=36 full poweron=44 ms draw=489 ms (13 ms/phase) err=0x0
+I (103812) m1: popup shown: Giãn dòng
+I (108182) m1: setting line = 14
+I (108242) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (108262) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (108262) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (108732) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (108742) m1: refresh settings: phases=36 full poweron=42 ms draw=489 ms (13 ms/phase) err=0x0
+I (108742) m1: settings shown
+I (114222) reader: opened /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub: 1226684 bytes, pages will be laid out as needed in 3 ms
+I (114312) m1: book: /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub, page 1, 2 pages known, 1 contents entries
+I (116292) image: cover.jpeg: JPEG 1110x1500 -> 620x837, decoded in 1976 ms
+I (116502) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (116522) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (116522) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (117142) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (117152) m1: refresh page clean GC16-48: phases=48 full poweron=43 ms draw=640 ms (13 ms/phase) err=0x0
+I (117152) m1: page 1 shown, clean, clean in 10
+I (120092) reader: pagination complete: 2472 pages, 1808 ms of layout
+I (144342) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (144362) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (144362) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (144832) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (144842) m1: refresh settings: phases=36 full poweron=42 ms draw=489 ms (13 ms/phase) err=0x0
+I (144842) m1: settings shown
+I (149432) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (149452) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (149452) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (149922) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (149932) m1: refresh popup: phases=36 full poweron=49 ms draw=489 ms (13 ms/phase) err=0x0
+I (149932) m1: popup shown: Giãn dòng
+I (154322) m1: setting line = 13
+I (154382) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (154402) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (154402) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (154872) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (154882) m1: refresh settings: phases=36 full poweron=42 ms draw=489 ms (13 ms/phase) err=0x0
+I (154882) m1: settings shown
+I (160342) reader: opened /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub: 1226684 bytes, pages will be laid out as needed in 3 ms
+I (160432) m1: book: /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub, page 1, 2 pages known, 1 contents entries
+I (162412) image: cover.jpeg: JPEG 1110x1500 -> 620x837, decoded in 1976 ms
+I (162632) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (162652) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (162652) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (163262) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (163262) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (163272) epdiy: full diff: 26ms, draw: 606ms, buffer update: 8ms, total: 640ms
+I (163282) m1: refresh page clean GC16-48: phases=48 full poweron=50 ms draw=641 ms (13 ms/phase) err=0x0
+I (163282) m1: page 1 shown, clean, clean in 10
+I (165722) reader: pagination complete: 2269 pages, 1479 ms of layout

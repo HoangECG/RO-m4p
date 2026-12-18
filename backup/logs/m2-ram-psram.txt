@@ -1,0 +1,319 @@
+I (437) esp_image: segment 1: paddr=002692e8 vaddr=2e000000 size=00024h (    36) load
+I (439) esp_image: segment 2: paddr=00269314 vaddr=2f000000 size=06d04h ( 27908) load
+I (446) esp_image: segment 3: paddr=00270020 vaddr=40000020 size=123a90h (1194640) map
+I (642) esp_image: segment 4: paddr=00393ab8 vaddr=2f006d04 size=0ee5ch ( 61020) load
+I (655) esp_image: segment 5: paddr=003a291c vaddr=2f015b80 size=07b98h ( 31640) load
+I (668) boot: Loaded app from partition at offset 0x10000
+I (668) boot: Disabling RNG early entropy source...
+I (672) oct_psram: vendor id    : 0x0d (AP)
+I (672) oct_psram: Latency      : 0x01 (Fixed)
+I (673) oct_psram: DriveStr.    : 0x00 (25 Ohm)
+I (673) oct_psram: dev id       : 0x03 (generation 4)
+I (673) oct_psram: density      : 0x05 (128 Mbit)
+I (674) oct_psram: good-die     : 0x06 (Pass)
+I (674) oct_psram: SRF          : 0x02 (Slow Refresh)
+I (674) oct_psram: BurstType    : 0x00 ( Wrap)
+I (675) oct_psram: BurstLen     : 0x03 (2048 Byte)
+I (675) oct_psram: BitMode      : 0x00 (X8 Mode)
+I (675) oct_psram: Readlatency  : 0x04 (14 cycles@Fixed)
+I (676) oct_psram: DriveStrength: 0x00 (1/1)
+I (676) MSPI Timing: Enter psram timing tuning
+I (823) esp_psram: Found 16MB PSRAM device
+I (823) esp_psram: Speed: 200MHz
+I (824) oct_psram: psram CS IO is dedicated
+I (824) cpu_start: Multicore app
+I (1164) esp_psram: SPI SRAM memory test OK
+I (1173) cpu_start: Pro cpu start user code
+I (1173) cpu_start: cpu freq: 320000000 Hz
+I (1173) app_init: Application information:
+I (1173) app_init: Project name:     ro_m4p
+I (1173) app_init: App version:      1
+I (1174) app_init: Compile time:     Dec 18 2026 17:27:01
+I (1174) app_init: ELF file SHA256:  7ddf3e3eb...
+I (1174) app_init: ESP-IDF:          v6.1.0
+I (1174) efuse_init: Min chip rev:     v0.0
+I (1174) efuse_init: Max chip rev:     v0.99 
+I (1175) efuse_init: Chip rev:         v0.0
+I (1175) heap_init: Initializing. RAM available for dynamic allocation:
+I (1175) heap_init: At 2F02F390 len 0004BC20 (303 KiB): RAM
+I (1175) heap_init: At 2F07AFB0 len 000041C0 (16 KiB): RAM
+I (1176) heap_init: At 2E000024 len 00007FC4 (31 KiB): RTCRAM
+I (1176) esp_psram: Adding pool of 16384K of PSRAM memory to heap allocator
+I (1177) spi_flash: detected chip: generic
+I (1177) spi_flash: flash io: dio
+I (1178) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1178) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1179) oct_psram: psram CS IO is dedicated
+I (1179) esp_core_dump_flash: Init core dump to flash
+I (1180) esp_core_dump_flash: Found partition 'coredump' @ ff0000 65536 bytes
+I (1181) main_task: Started on CPU0
+I (1181) esp_psram: Reserving pool of 64K of internal memory for DMA/internal allocations
+I (1181) main_task: Calling app_main()
+I (1181) m1: RO-m4p M1 panel + touch test, reset reason 11
+I (1181) m1: PSRAM free 16381 KB, internal free 301 KB
+I (1181) m1: core dump: none stored
+I (1181) EpdPanel: EPDiy init E0470A14-AF 34Pin VCOM=1200 mV
+I (1181) epd_eink4p: boot: released EPD/SD/I2C/FL gpio holds
+W (1181) i2c.common: GPIO 0 is not usable, maybe conflict with others
+W (1181) i2c.common: GPIO 1 is not usable, maybe conflict with others
+I (1181) I2cBus: new master I2C1 ready SDA=0 SCL=1 100kHz synchronous
+I (1181) epd_eink4p: TCA/PCA9555 ACK at 0x20
+I (1191) epd_eink4p: TPS↔TCA: VCOM=P0 PWRUP=P1 WAKE=P2 PG=P7 | P5/P12/P14 out P16=RTC_IN | P0=0x7F
+I (1271) epd_eink4p: I2C scan SDA=0 SCL=1 (probe only):
+I (1271) epd_eink4p:   found 0x19
+I (1271) epd_eink4p:   found 0x20
+I (1271) epd_eink4p:   found 0x38
+I (1281) epd_eink4p:   found 0x51
+I (1281) epd_eink4p:   found 0x55
+I (1281) epd_eink4p:   found 0x6B
+I (1281) epdiy: using resolution 304x684 (LCD clocks x lines; panel FB is 1216x684, line_bytes=304)
+W (1281) epd_dram: LCD bounce×2=4864 B (2432×2) + dma_desc=32 B (align=64) INTERNAL|DMA
+I (1281) epdiy: S31 data D0..D7 via IOMUX LCD_DATA0..7 (GPIO8..15)
+I (1281) epdiy: CKV RMT src=80000000Hz div=8 → 10000000Hz
+I (1291) epdiy: PCLK gate clk_en=1 sel=2 clkm_div=1 clkcnt_n=1 equ=0 hp_en=1 hp_div=3
+I (1291) epdiy: pclk freq: 20000000 Hz (requested 20000000)
+I (1291) epdiy: line width: 16.9us, 338 cycles
+I (1291) epdiy: PROBE bounce=8 always_on=1 d0_toggle=0 | expect EOF≈135us | scope: D0=GPIO8 XCL=GPIO16 XLE=GPIO17 CKV=GPIO40
+I (1291) epdiy: LCD init done.
+I (1291) epd_eink4p: init ok 1216x684 bus=8 pclk=20MHz I2C SDA=0 SCL=1 ioexp=ok addr=0x20
+I (1291) epd: Space used for waveform LUT: 1K
+I (1291) EpdStack: epd_prep x2 stack=4096B in SPIRAM
+I (1291) EpdStack: epd_prep core=0 min_free=3760/4096B (91%) used_peak=336B reserve=820B OK
+I (1291) EpdStack: epd_prep core=1 min_free=3768/4096B (91%) used_peak=328B reserve=820B OK
+W (1291) epd_dram: hl FB in PSRAM: front+back+diff=1624 KB; dirty_cols INTERNAL=608 B
+I (1301) EpdPanel: EPDiy DRAM base: INTERNAL used=29352 B (28 KB) DMA-cap used=29352 B (28 KB) | free INTERNAL 301→272 KB
+I (1301) EpdPanel: path: rotation=LANDSCAPE waveform=MY_WAVEFORM modes=3 hl.front=0x5006b600 VE_pack=REV
+I (1351) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (1361) EpdPanel: ready native=1216x684 (UI logical 684x1216)
+I (3181) m1: vcom attempt 1: 10 bytes: AT ERROR  
+I (4301) m1: vcom: chip version reply: 15 bytes: AT+GVER=V1.00  
+I (4301) m1: vcom: 1600 mV (medium level, record not read)
+I (4301) m1: setting font = 48
+I (4301) m1: setting line = 13
+I (4301) m1: setting margin = 32
+I (4301) m1: setting justify = 1
+I (4301) m1: setting images = 1
+I (4301) m1: setting clean_every = 10
+I (4301) m1: setting status = 1
+I (4301) m1: setting bright = 60
+I (4301) m1: setting warm = 50
+I (4301) m1: setting swap_vol = 0
+I (4301) m1: nvs: ESP_OK, clean every 10 pages (0 = off), page waveform: 36 phases
+I (4621) epd_eink4p: TP RST pulse on TCA P12 (io=10)
+I (4621) m1: touch: ok chip=0x64 fw=0x04
+I (4621) SD_HOST: src_freq_hz: 400000000
+I (4651) sd: mounted: asdfg, 20000 kHz, 14995 MB total, 14532 MB free
+I (4651) sd:   [dir] System Volume Information (0 bytes)
+I (4651) sd:   [dir] .Spotlight-V100 (0 bytes)
+I (4651) sd:   [dir] .crosspoint (0 bytes)
+I (4651) sd:   [dir] .ro-m4p (0 bytes)
+I (4651) sd:   [dir] .fonts (0 bytes)
+I (4651) sd:   [dir] .dpreader (0 bytes)
+I (4661) sd:   [dir] sleep (0 bytes)
+I (4661) sd:   [dir] bookshelf (0 bytes)
+I (4661) sd:   [dir] .Trashes (0 bytes)
+I (4661) sd:   [dir] voices (0 bytes)
+I (4661) sd:   [dir] fonts (0 bytes)
+I (4661) sd:   [dir] books (0 bytes)
+I (4661) sd: /sd: 12 entries
+I (4711) reader: opened /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub: 1226684 bytes, page index loaded in 6 ms
+I (4801) m1: book: /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub, page 1, 2269 pages known (all), 1 contents entries
+I (4801) m1: keys: Vol+/PREV = previous page, Vol-/NEXT = next page, HOME = library / back, tap left / middle / right third = previous / contents / next, AI short = light, AI hold = change clean interval, hold POWER 3 s = off, hold Vol+ and Vol- 3 s = crash test
+I (6781) image: cover.jpeg: JPEG 1110x1500 -> 620x837, decoded in 1975 ms
+I (7011) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (7031) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (7031) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (7041) epdiy: suspect clk val=c0000201 cnt_n=1 equ=0 idle=0 edge=0 div=1 a=0 b=0 sel=2 en=1
+I (7041) epdiy: suspect hp src=1 en=1 div=3 num=0 den=2
+I (7041) epdiy: suspect user val=01002000 cmd=0 cmd2=0 dummy=0 dmy=0 dout_en=1 dout_len=0 always=1 byte=0 bit=0
+I (7041) epdiy: suspect misc val=04000008 rgb=1 wire=0 bk=1 vfk=0 vbk=0 next=0 conv=0 conv8=0 rgb888=0
+I (7041) epdiy: suspect rgb hsw=9 hb=12 ha=304 ht=338 va=683 vt=685
+I (7041) epdiy: suspect dma bb=2432 desc_size=2432 desc_len=2432 line_bytes=304 dummy_bytes=0 bounce=8
+I (7641) EpdStack: epd_prep core=0 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (7641) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (7651) epdiy: full diff: 26ms, draw: 607ms, buffer update: 9ms, total: 642ms
+I (7661) m1: refresh page clean GC16-48: phases=48 full resync poweron=50 ms draw=642 ms (13 ms/phase) err=0x0
+I (7661) m1: page 1 shown, clean, clean in 10
+I (13481) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (13501) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (13501) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (13971) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (13981) m1: refresh settings: phases=36 full poweron=48 ms draw=489 ms (13 ms/phase) err=0x0
+I (13981) m1: settings shown
+I (18491) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (18511) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (18511) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (18981) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (18991) m1: refresh popup: phases=36 full poweron=47 ms draw=489 ms (13 ms/phase) err=0x0
+I (18991) m1: popup shown: Giãn dòng
+I (23361) m1: setting line = 14
+I (23421) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (23441) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (23441) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (23911) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (23921) m1: refresh settings: phases=36 full poweron=42 ms draw=489 ms (13 ms/phase) err=0x0
+I (23921) m1: settings shown
+I (29401) reader: opened /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub: 1226684 bytes, pages will be laid out as needed in 3 ms
+I (29491) m1: book: /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub, page 1, 2 pages known, 1 contents entries
+I (31471) image: cover.jpeg: JPEG 1110x1500 -> 620x837, decoded in 1975 ms
+I (31691) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (31711) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (31711) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (32331) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (32341) m1: refresh page clean GC16-48: phases=48 full poweron=50 ms draw=640 ms (13 ms/phase) err=0x0
+I (32341) m1: page 1 shown, clean, clean in 10
+I (34941) reader: pagination complete: 2472 pages, 1613 ms of layout
+I (59501) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (59521) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (59521) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (59991) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (60001) m1: refresh settings: phases=36 full poweron=42 ms draw=489 ms (13 ms/phase) err=0x0
+I (60001) m1: settings shown
+I (64601) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (64621) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (64621) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (65081) EpdStack: epd_prep core=0 min_free=3536/4096B (86%) used_peak=560B reserve=820B OK
+I (65081) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (65091) epdiy: full diff: 27ms, draw: 454ms, buffer update: 9ms, total: 490ms
+I (65101) m1: refresh popup: phases=36 full poweron=42 ms draw=489 ms (13 ms/phase) err=0x0
+I (65101) m1: popup shown: Giãn dòng
+I (69471) m1: setting line = 13
+I (69531) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (69551) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (69551) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (70021) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (70031) m1: refresh settings: phases=36 full poweron=42 ms draw=489 ms (13 ms/phase) err=0x0
+I (70031) m1: settings shown
+I (75491) reader: opened /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub: 1226684 bytes, pages will be laid out as needed in 3 ms
+I (75581) m1: book: /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub, page 1, 2 pages known, 1 contents entries
+I (77561) image: cover.jpeg: JPEG 1110x1500 -> 620x837, decoded in 1975 ms
+I (77771) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (77791) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (77791) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (78411) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (78421) m1: refresh page clean GC16-48: phases=48 full poweron=42 ms draw=640 ms (13 ms/phase) err=0x0
+I (78421) m1: page 1 shown, clean, clean in 10
+I (80551) reader: pagination complete: 2269 pages, 1295 ms of layout
+I (105961) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (105981) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (105981) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (106601) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (106611) m1: refresh home: phases=48 full poweron=48 ms draw=640 ms (13 ms/phase) err=0x0
+I (106611) m1: home: 5 recent books
+I (110551) m1: transfer: reading stopped, internal heap free 272107 -> 272283 bytes
+I (110651) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (110671) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (110671) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (111141) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (111151) m1: refresh transfer: phases=36 full poweron=47 ms draw=489 ms (13 ms/phase) err=0x0
+I (111151) m1: transfer: mode picker shown
+I (115631) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (115651) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (115651) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (116121) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (116131) m1: refresh notice: phases=36 full poweron=45 ms draw=489 ms (13 ms/phase) err=0x0
+I (116131) net: before wifi: internal heap free 258 KB, largest block 160 KB
+I (116131) pp: pp rom version: 395df10
+I (116131) net80211: net80211 rom version: 395df10
+I (116141) wifi:wifi driver task: 2f054b74, prio:23, stack:6656, core=0
+I (116141) wifi:wifi firmware version: e12a754
+I (116141) wifi:wifi certification version: v7.0
+I (116141) wifi:config NVS flash: enabled
+I (116141) wifi:config nano formatting: disabled
+I (116141) wifi:mac_version:HAL_MAC_ESP32AX_764,ut_version:N, band mode:0x1
+I (116141) wifi:Init data frame dynamic rx buffer num: 16
+I (116141) wifi:Init static rx mgmt buffer num: 5
+I (116141) wifi:Init management short buffer num: 32
+I (116141) wifi:Init static tx buffer num: 8
+I (116141) wifi:Init tx cache buffer num: 16
+I (116141) wifi:Init static tx FG buffer num: 2
+I (116141) wifi:Init static rx buffer size: 1700 (rxctrl:64, csi:512)
+I (116141) wifi:Init static rx buffer num: 6
+I (116141) wifi:Init dynamic rx buffer num: 16
+I (116141) wifi_init: rx ba win: 6
+I (116141) wifi_init: accept mbox: 6
+I (116141) wifi_init: tcpip mbox: 32
+I (116141) wifi_init: udp mbox: 6
+I (116141) wifi_init: tcp mbox: 6
+I (116141) wifi_init: tcp tx win: 5760
+I (116141) wifi_init: tcp rx win: 5760
+I (116141) wifi_init: tcp mss: 1440
+I (116141) wifi_init: WiFi/LWIP prefer SPIRAM
+I (116141) wifi_init: WiFi IRAM OP enabled
+I (116141) wifi_init: WiFi RX IRAM OP enabled
+I (116141) wifi_init: WiFi SLP IRAM OP enabled
+I (116141) phy_init: phy_version 100,dd4c590,Jul 14 2026,10:33:03
+W (116241) wifi:(phy)rate:0x0(  LP-1Mbps), pwr:20, txing:20
+W (116241) wifi:(phy)rate:0x1(  LP-2Mbps), pwr:20, txing:20
+W (116241) wifi:(phy)rate:0x2(LP-5.5Mbps), pwr:20, txing:20
+W (116241) wifi:(phy)rate:0x3( LP-11Mbps), pwr:20, txing:20
+W (116241) wifi:(phy)rate:0x5(  SP-2Mbps), pwr:20, txing:20
+W (116241) wifi:(phy)rate:0x6(SP-5.5Mbps), pwr:20, txing:20
+W (116241) wifi:(phy)rate:0x7( SP-11Mbps), pwr:20, txing:20
+W (116241) wifi:(phy)rate:0x8(    48Mbps), pwr:18, txing:18
+W (116241) wifi:(phy)rate:0x9(    24Mbps), pwr:19, txing:19
+W (116241) wifi:(phy)rate:0xa(    12Mbps), pwr:20, txing:20
+W (116241) wifi:(phy)rate:0xb(     6Mbps), pwr:20, txing:20
+W (116241) wifi:(phy)rate:0xc(    54Mbps), pwr:18, txing:18
+W (116251) wifi:(phy)rate:0xd(    36Mbps), pwr:19, txing:19
+W (116251) wifi:(phy)rate:0xe(    18Mbps), pwr:20, txing:20
+W (116251) wifi:(phy)rate:0xf(     9Mbps), pwr:20, txing:20
+W (116251) wifi:(phy)rate:0x10, mcs:0x0, pwr(bw20:20, bw40:19), txing:20
+W (116251) wifi:(phy)rate:0x11, mcs:0x1, pwr(bw20:20, bw40:19), txing:20
+W (116251) wifi:(phy)rate:0x12, mcs:0x2, pwr(bw20:20, bw40:19), txing:20
+W (116251) wifi:(phy)rate:0x13, mcs:0x3, pwr(bw20:20, bw40:19), txing:20
+W (116251) wifi:(phy)rate:0x14, mcs:0x4, pwr(bw20:19, bw40:18), txing:19
+W (116251) wifi:(phy)rate:0x15, mcs:0x5, pwr(bw20:19, bw40:18), txing:19
+W (116251) wifi:(phy)rate:0x16, mcs:0x6, pwr(bw20:18, bw40:17), txing:18
+W (116251) wifi:(phy)rate:0x17, mcs:0x7, pwr(bw20:18, bw40:17), txing:18
+W (116251) wifi:(phy)rate:0x18, mcs:0x8, pwr(bw20:16, bw40:16), txing:16
+W (116251) wifi:(phy)rate:0x19, mcs:0x9, pwr(bw20:15, bw40:15), txing:15
+I (116251) wifi:11ax coex: WDEVAX_PTI0(0x55777555), WDEVAX_PTI1(0x00003377).
+
+I (116251) wifi:mode : sta (1c:29:04:d5:38:ca)
+I (116251) wifi:enable tsf
+I (116251) wifi:Set ps type: 0, coexist: 0
+
+I (116251) net: wifi started, internal heap free 220 KB
+I (116251) wifi:mode : softAP (1e:29:04:d5:38:ca)
+I (116251) wifi:Total power save buffer number: 4
+I (116251) wifi:Init max length of beacon: 752/752
+I (116261) wifi:Init max length of beacon: 752/752
+I (116261) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+I (116261) wifi:Total power save buffer number: 4
+I (116261) net: hotspot up
+I (116261) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+I (116261) mdns_mem: mDNS task will be created from internal RAM
+I (116261) net: web server started, hotspot mode, internal heap free 196 KB
+I (116291) QRCODE: Encoding below text with ECC LVL 0 & QR Code Version 10
+I (116291) QRCODE: WIFI:T:nopass;S:RO-m4p;;
+I (116331) QRCODE: Encoding below text with ECC LVL 0 & QR Code Version 10
+I (116331) QRCODE: http://192.168.4.1/
+I (116401) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (116421) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (116421) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (116891) epdiy: full diff: 26ms, draw: 455ms, buffer update: 9ms, total: 490ms
+I (116901) m1: refresh transfer server: phases=36 full poweron=43 ms draw=490 ms (13 ms/phase) err=0x0
+I (116901) m1: transfer: serving at http://192.168.4.1/ (hotspot)
+I (126421) wifi:flush txq
+I (126421) wifi:stop sw txq
+I (126421) wifi:lmac stop hw txq
+I (126421) wifi:Deinit lldesc rx mblock:6
+I (126431) net: wifi off
+I (126471) reader: opened /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub: 1226684 bytes, page index loaded in 6 ms
+I (126561) m1: book: /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub, page 1, 2269 pages known (all), 1 contents entries
+I (126931) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (126951) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (126951) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (127561) EpdStack: epd_prep core=0 min_free=3536/4096B (86%) used_peak=560B reserve=820B OK
+I (127561) EpdStack: epd_prep core=1 min_free=3544/4096B (86%) used_peak=552B reserve=820B OK
+I (127571) epdiy: full diff: 26ms, draw: 606ms, buffer update: 9ms, total: 641ms
+I (127581) m1: refresh home: phases=48 full poweron=51 ms draw=641 ms (13 ms/phase) err=0x0
+I (127581) m1: home: 5 recent books
+I (136591) image: cover.jpeg: JPEG 1110x1500 -> 620x837, decoded in 1973 ms
+I (136801) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (136821) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (136821) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (137441) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (137451) m1: refresh page clean GC16-48: phases=48 full poweron=42 ms draw=640 ms (13 ms/phase) err=0x0
+I (137451) m1: page 1 shown, clean, clean in 10

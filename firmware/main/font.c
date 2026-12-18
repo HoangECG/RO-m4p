@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "ft2build.h"
 #include FT_FREETYPE_H
@@ -23,11 +24,12 @@ static int face_px[4];
 
 // Bảng băm địa chỉ mở, khoá là (cỡ chữ, mã ký tự) + 1 (0 = ô trống). Một cuốn sách tiếng Việt dùng vài trăm
 // ký tự; giao diện thêm hai cỡ chữ nhỏ.
+// Bảng (164 KB) nằm ở PSRAM: RAM trong chỉ có khoảng 130 KB, phải để dành cho Wi-Fi và USB.
 #define SLOTS 8192
-static struct {
+static struct slot {
     uint32_t key;
     glyph_t glyph;
-} cache[SLOTS];
+} *cache;
 static int cached;
 
 // Kiểu chữ ở cỡ px, hoặc NULL nếu font không nạp được.
@@ -66,6 +68,8 @@ static uint8_t coverage_to_gray(uint8_t c) { return c >= 192 ? 0 : c >= 128 ? 3 
 
 const glyph_t *font_glyph(int px, int style, uint32_t cp) {
     const uint32_t key = ((uint32_t)px << 23 | (uint32_t)(style & 3) << 21 | cp) + 1;  // mã Unicode dài nhất 21 bit
+    if (cache == NULL) cache = heap_caps_calloc(SLOTS, sizeof(*cache), MALLOC_CAP_SPIRAM);
+    if (cache == NULL) return NULL;
     uint32_t i = (key * 2654435761u) % SLOTS;
     for (; cache[i].key != 0; i = (i + 1) % SLOTS) {
         if (cache[i].key == key) return &cache[i].glyph;

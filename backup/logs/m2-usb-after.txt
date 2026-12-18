@@ -1,0 +1,34 @@
+I (229281) sd:   [dir] System Volume Information (0 bytes)
+I (229281) sd:   [dir] .Spotlight-V100 (0 bytes)
+I (229281) sd:   [dir] .crosspoint (0 bytes)
+I (229281) sd:   [dir] .ro-m4p (0 bytes)
+I (229281) sd:   [dir] .fonts (0 bytes)
+I (229281) sd:   [dir] .dpreader (0 bytes)
+I (229281) sd:   [dir] sleep (0 bytes)
+I (229281) sd:   [dir] bookshelf (0 bytes)
+I (229281) sd:   [dir] .Trashes (0 bytes)
+I (229281) sd:   [dir] voices (0 bytes)
+I (229281) sd:   [dir] fonts (0 bytes)
+I (229291) sd:   [dir] books (0 bytes)
+I (229291) sd: /sd: 12 entries
+I (234271) image: cover.jpeg: JPEG 1110x1500 -> 620x837, decoded in 1976 ms
+I (234481) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (234501) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (234501) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (235121) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (235131) m1: refresh page clean GC16-48: phases=48 full poweron=46 ms draw=640 ms (13 ms/phase) err=0x0
+I (235131) m1: page 1 shown, clean, clean in 10
+I (241241) image: images/image3.jpeg: JPEG 891x1186 -> 620x825, decoded in 907 ms
+I (241441) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (241461) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (241461) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (241931) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (241941) m1: refresh page turn GC16-36: phases=36 full poweron=42 ms draw=489 ms (13 ms/phase) err=0x0
+I (241941) m1: page 2 shown, turn, clean in 9
+I (246321) image: cover.jpeg: JPEG 1110x1500 -> 620x837, decoded in 1976 ms
+I (246531) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (246551) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0ec0
+I (246551) epd_path: [upd] waveform_idx=0 type=2 phases=36 temp_range=0 mode=0x102
+I (247021) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (247031) m1: refresh page turn GC16-36: phases=36 full poweron=47 ms draw=489 ms (13 ms/phase) err=0x0
+I (247031) m1: page 1 shown, turn, clean in 8

@@ -383,8 +383,9 @@ Một pha mất khoảng 12,6 ms. Mỗi lần vẽ cộng thêm 26 ms tính đi�
 - [ ] **[MÁY]** Wi-Fi tự phát (mạng mở `RO-m4p`, 192.168.4.1, `ro-m4p.local`, DNS bắt mọi tên miền): QR để vào mạng và QR địa chỉ trang web. Chờ thử bằng điện thoại.
 - [ ] **[MÁY]** Wi-Fi vào mạng có sẵn: quét, chọn, nhập mật khẩu, nhớ mạng (tối đa 8, tự vào lại), mạng ẩn, QR địa chỉ. Chờ thử.
 - [ ] Chưa làm so với CrossPoint: Calibre Wireless, OPDS, tải lên qua WebSocket, WebDAV, các trang web Cài đặt / Phông chữ, xoá thư mục còn file bên trong.
-- Lưu ý RAM: RAM trong còn khoảng 84 KB trước khi bật Wi-Fi và 22 KB khi máy chủ đang chạy; bộ đệm Wi-Fi đã giảm trong `sdkconfig.defaults`.
-- [ ] **[MÁY]** USB ổ đĩa (5.10).
+- [x] Chuyển file được ưu tiên (chủ máy yêu cầu 2026-12-18): vào màn Chuyển file (Wi-Fi hay USB) thì phần đọc sách dừng, cuốn đang mở và file EPUB của nó được đóng; thoát ra thì mở lại đúng trang.
+- [x] RAM trong: bảng nhớ đệm chữ (164 KB) và bảng mục lục (24 KB) trước nằm cố định ở RAM trong, làm Wi-Fi không khởi động được; đã chuyển sang PSRAM. RAM trong trống: 301 KB lúc bật máy, 166 KB khi máy chủ web đang chạy (bộ đệm Wi-Fi mặc định). Dàn trang không chậm đi (cuốn 1,2 MB: 1,30 giây so với 1,48 giây trước đó).
+- [x] **[MÁY]** USB ổ đĩa (5.10): dòng "Kết nối USB" trong màn Chuyển file; `main/usbdrive.c` dùng esp_tinyusb 3.0.1, GPIO36 xuống thấp, thẻ tháo khỏi máy rồi giao cho máy tính. Đã thử với Windows 2026-12-18: hiện ổ đĩa 14,6 GB FAT32, ghi 4 MB mất khoảng 1 giây, đọc lại đúng; bấm Eject thì máy tự thoát, gắn lại thẻ, mở lại sách, cổng log trở lại. Chưa thử trên Mac và chưa thử thoát bằng phím HOME (trong chế độ này không có cổng log để ra lệnh).
 - [ ] **[MÁY]** Đặt giờ từ trình duyệt (5.8).
 - [ ] Thư viện tự cập nhật sau khi nhận file.
 

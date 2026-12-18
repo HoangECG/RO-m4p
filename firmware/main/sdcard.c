@@ -37,9 +37,8 @@ static esp_err_t transaction(int slot, sdmmc_command_t *cmd) {
     return sdmmc_host_do_transaction(slot, cmd);
 }
 
-bool sd_mount(void) {
-    if (card) return true;
-
+// Cấu hình host và khe thẻ, dùng chung cho lúc gắn hệ thống file và lúc mở thô.
+static bool setup(sdmmc_host_t *host_out, sdmmc_slot_config_t *slot_out) {
     sdmmc_host_t host = SDMMC_HOST_DEFAULT();
     host.do_transaction = transaction;
     host.check_buffer_alignment = internal_buffer_ok;
@@ -64,6 +63,67 @@ bool sd_mount(void) {
     slot.d3 = SDMMC_D3_PIN;
     slot.width = 4;
     slot.flags = SDMMC_SLOT_FLAG_INTERNAL_PULLUP;
+    *host_out = host;
+    *slot_out = slot;
+    return true;
+}
+
+void sd_unmount(void) {
+    if (card == NULL) return;
+    const esp_err_t err = esp_vfs_fat_sdcard_unmount(SD_MOUNT_POINT, card);
+    ESP_LOGI(TAG, "unmounted: %s", esp_err_to_name(err));
+    card = NULL;
+}
+
+static sdmmc_card_t *raw_card;
+static sdmmc_host_t raw_host;
+
+static void raw_host_deinit(void) {
+    if (raw_host.flags & SDMMC_HOST_FLAG_DEINIT_ARG) {
+        raw_host.deinit_p(raw_host.slot);
+    } else {
+        raw_host.deinit();
+    }
+}
+
+sdmmc_card_t *sd_raw_open(void) {
+    sdmmc_slot_config_t slot;
+    if (card != NULL || raw_card != NULL || !setup(&raw_host, &slot)) return NULL;
+    raw_card = calloc(1, sizeof(*raw_card));
+    if (raw_card == NULL || raw_host.init() != ESP_OK) {
+        free(raw_card);
+        raw_card = NULL;
+        return NULL;
+    }
+    init_khz = SDMMC_FREQ_PROBING;
+    esp_err_t err = sdmmc_host_init_slot(raw_host.slot, &slot);
+    if (err == ESP_OK) err = sdmmc_card_init(&raw_host, raw_card);
+    if (err != ESP_OK) {
+        init_khz = 100;
+        err = sdmmc_card_init(&raw_host, raw_card);
+    }
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "raw open FAILED: %s", esp_err_to_name(err));
+        raw_host_deinit();
+        free(raw_card);
+        raw_card = NULL;
+    }
+    return raw_card;
+}
+
+void sd_raw_close(void) {
+    if (raw_card == NULL) return;
+    raw_host_deinit();
+    free(raw_card);
+    raw_card = NULL;
+}
+
+bool sd_mount(void) {
+    if (card) return true;
+
+    sdmmc_host_t host;
+    sdmmc_slot_config_t slot;
+    if (!setup(&host, &slot)) return false;
 
     const esp_vfs_fat_sdmmc_mount_config_t mount = {
         .format_if_mount_failed = false,

@@ -24,6 +24,9 @@
 // reader_paginate lúc rảnh cho tới khi reader_complete() (lúc đó bảng trang được lưu).
 bool reader_open(FILE *f, const char *path, const char *index_path);
 
+// Đóng file và bỏ bảng trang của cuốn đang mở (bảng trang dàn dở thì mất, lần mở sau dàn lại).
+void reader_close(void);
+
 // Cỡ chữ (px), giãn dòng (phần mười: 13 = 1,3), lề trái phải (px), căn đều, có hiện ảnh không. Gọi trước reader_open.
 void reader_set_layout(int font_px, int line_tenths, int margin, bool justify, bool images);
 
