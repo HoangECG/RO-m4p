@@ -1,0 +1,132 @@
+RO-m4p: văn bản thử cho bộ đọc
+
+Mọi chữ có dấu của tiếng Việt, dạng dựng sẵn (NFC):
+a á à ả ã ạ  ă ắ ằ ẳ ẵ ặ  â ấ ầ ẩ ẫ ậ  e é è ẻ ẽ ẹ  ê ế ề ể ễ ệ  i í ì ỉ ĩ ị  o ó ò ỏ õ ọ  ô ố ồ ổ ỗ ộ  ơ ớ ờ ở ỡ ợ  u ú ù ủ ũ ụ  ư ứ ừ ử ữ ự  y ý ỳ ỷ ỹ ỵ đ
+A Á À Ả Ã Ạ  Ă Ắ Ằ Ẳ Ẵ Ặ  Â Ấ Ầ Ẩ Ẫ Ậ  E É È Ẻ Ẽ Ẹ  Ê Ế Ề Ể Ễ Ệ  I Í Ì Ỉ Ĩ Ị  O Ó Ò Ỏ Õ Ọ  Ô Ố Ồ Ổ Ỗ Ộ  Ơ Ớ Ờ Ở Ỡ Ợ  U Ú Ù Ủ Ũ Ụ  Ư Ứ Ừ Ử Ữ Ự  Y Ý Ỳ Ỷ Ỹ Ỵ Đ
+
+Cùng một câu ở dạng tách dấu (NFD), dấu phải nằm đúng trên chữ:
+Tiếng Việt: những cánh đồng lúa chín vàng trải rộng đến tận chân trời.
+
+Một từ dài hơn một dòng phải được cắt: 012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789
+
+Chương 1
+
+(1.1) Thằng Tí lên tám, năm nay học lớp hai. Nó thích nhất là những ngày mưa, khi nước ngập sân và lũ cá rô theo dòng nước lách vào tận bậc thềm. "Bà ơi, cho cháu ra đồng một lát!" — nó nài nỉ, mắt sáng rỡ.
+(1.2) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+(1.3) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+(1.4) Ông giáo già vẫn giữ thói quen chép lại những câu ông thích vào một quyển vở kẻ ô. Chữ ông nghiêng nghiêng, đều tăm tắp, nét thanh nét đậm rõ ràng; học trò cũ về thăm, ai cũng xin được xem quyển vở ấy.
+(1.5) Buổi sáng ở làng bắt đầu bằng tiếng gà gáy và mùi khói bếp. Bà cụ Tư dậy từ lúc trời còn mờ sương, quét sân, nhóm lửa, rồi ngồi têm trầu bên hiên nhà nhìn ra con đường đất chạy dọc bờ ruộng.
+(1.6) Thằng Tí lên tám, năm nay học lớp hai. Nó thích nhất là những ngày mưa, khi nước ngập sân và lũ cá rô theo dòng nước lách vào tận bậc thềm. "Bà ơi, cho cháu ra đồng một lát!" — nó nài nỉ, mắt sáng rỡ.
+(1.7) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+(1.8) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+(1.9) Ông giáo già vẫn giữ thói quen chép lại những câu ông thích vào một quyển vở kẻ ô. Chữ ông nghiêng nghiêng, đều tăm tắp, nét thanh nét đậm rõ ràng; học trò cũ về thăm, ai cũng xin được xem quyển vở ấy.
+(1.10) Buổi sáng ở làng bắt đầu bằng tiếng gà gáy và mùi khói bếp. Bà cụ Tư dậy từ lúc trời còn mờ sương, quét sân, nhóm lửa, rồi ngồi têm trầu bên hiên nhà nhìn ra con đường đất chạy dọc bờ ruộng.
+(1.11) Thằng Tí lên tám, năm nay học lớp hai. Nó thích nhất là những ngày mưa, khi nước ngập sân và lũ cá rô theo dòng nước lách vào tận bậc thềm. "Bà ơi, cho cháu ra đồng một lát!" — nó nài nỉ, mắt sáng rỡ.
+(1.12) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+
+Chương 2
+
+(2.1) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+(2.2) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+(2.3) Ông giáo già vẫn giữ thói quen chép lại những câu ông thích vào một quyển vở kẻ ô. Chữ ông nghiêng nghiêng, đều tăm tắp, nét thanh nét đậm rõ ràng; học trò cũ về thăm, ai cũng xin được xem quyển vở ấy.
+(2.4) Buổi sáng ở làng bắt đầu bằng tiếng gà gáy và mùi khói bếp. Bà cụ Tư dậy từ lúc trời còn mờ sương, quét sân, nhóm lửa, rồi ngồi têm trầu bên hiên nhà nhìn ra con đường đất chạy dọc bờ ruộng.
+(2.5) Thằng Tí lên tám, năm nay học lớp hai. Nó thích nhất là những ngày mưa, khi nước ngập sân và lũ cá rô theo dòng nước lách vào tận bậc thềm. "Bà ơi, cho cháu ra đồng một lát!" — nó nài nỉ, mắt sáng rỡ.
+(2.6) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+(2.7) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+(2.8) Ông giáo già vẫn giữ thói quen chép lại những câu ông thích vào một quyển vở kẻ ô. Chữ ông nghiêng nghiêng, đều tăm tắp, nét thanh nét đậm rõ ràng; học trò cũ về thăm, ai cũng xin được xem quyển vở ấy.
+(2.9) Buổi sáng ở làng bắt đầu bằng tiếng gà gáy và mùi khói bếp. Bà cụ Tư dậy từ lúc trời còn mờ sương, quét sân, nhóm lửa, rồi ngồi têm trầu bên hiên nhà nhìn ra con đường đất chạy dọc bờ ruộng.
+(2.10) Thằng Tí lên tám, năm nay học lớp hai. Nó thích nhất là những ngày mưa, khi nước ngập sân và lũ cá rô theo dòng nước lách vào tận bậc thềm. "Bà ơi, cho cháu ra đồng một lát!" — nó nài nỉ, mắt sáng rỡ.
+(2.11) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+(2.12) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+
+Chương 3
+
+(3.1) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+(3.2) Ông giáo già vẫn giữ thói quen chép lại những câu ông thích vào một quyển vở kẻ ô. Chữ ông nghiêng nghiêng, đều tăm tắp, nét thanh nét đậm rõ ràng; học trò cũ về thăm, ai cũng xin được xem quyển vở ấy.
+(3.3) Buổi sáng ở làng bắt đầu bằng tiếng gà gáy và mùi khói bếp. Bà cụ Tư dậy từ lúc trời còn mờ sương, quét sân, nhóm lửa, rồi ngồi têm trầu bên hiên nhà nhìn ra con đường đất chạy dọc bờ ruộng.
+(3.4) Thằng Tí lên tám, năm nay học lớp hai. Nó thích nhất là những ngày mưa, khi nước ngập sân và lũ cá rô theo dòng nước lách vào tận bậc thềm. "Bà ơi, cho cháu ra đồng một lát!" — nó nài nỉ, mắt sáng rỡ.
+(3.5) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+(3.6) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+(3.7) Ông giáo già vẫn giữ thói quen chép lại những câu ông thích vào một quyển vở kẻ ô. Chữ ông nghiêng nghiêng, đều tăm tắp, nét thanh nét đậm rõ ràng; học trò cũ về thăm, ai cũng xin được xem quyển vở ấy.
+(3.8) Buổi sáng ở làng bắt đầu bằng tiếng gà gáy và mùi khói bếp. Bà cụ Tư dậy từ lúc trời còn mờ sương, quét sân, nhóm lửa, rồi ngồi têm trầu bên hiên nhà nhìn ra con đường đất chạy dọc bờ ruộng.
+(3.9) Thằng Tí lên tám, năm nay học lớp hai. Nó thích nhất là những ngày mưa, khi nước ngập sân và lũ cá rô theo dòng nước lách vào tận bậc thềm. "Bà ơi, cho cháu ra đồng một lát!" — nó nài nỉ, mắt sáng rỡ.
+(3.10) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+(3.11) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+(3.12) Ông giáo già vẫn giữ thói quen chép lại những câu ông thích vào một quyển vở kẻ ô. Chữ ông nghiêng nghiêng, đều tăm tắp, nét thanh nét đậm rõ ràng; học trò cũ về thăm, ai cũng xin được xem quyển vở ấy.
+
+Chương 4
+
+(4.1) Ông giáo già vẫn giữ thói quen chép lại những câu ông thích vào một quyển vở kẻ ô. Chữ ông nghiêng nghiêng, đều tăm tắp, nét thanh nét đậm rõ ràng; học trò cũ về thăm, ai cũng xin được xem quyển vở ấy.
+(4.2) Buổi sáng ở làng bắt đầu bằng tiếng gà gáy và mùi khói bếp. Bà cụ Tư dậy từ lúc trời còn mờ sương, quét sân, nhóm lửa, rồi ngồi têm trầu bên hiên nhà nhìn ra con đường đất chạy dọc bờ ruộng.
+(4.3) Thằng Tí lên tám, năm nay học lớp hai. Nó thích nhất là những ngày mưa, khi nước ngập sân và lũ cá rô theo dòng nước lách vào tận bậc thềm. "Bà ơi, cho cháu ra đồng một lát!" — nó nài nỉ, mắt sáng rỡ.
+(4.4) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+(4.5) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+(4.6) Ông giáo già vẫn giữ thói quen chép lại những câu ông thích vào một quyển vở kẻ ô. Chữ ông nghiêng nghiêng, đều tăm tắp, nét thanh nét đậm rõ ràng; học trò cũ về thăm, ai cũng xin được xem quyển vở ấy.
+(4.7) Buổi sáng ở làng bắt đầu bằng tiếng gà gáy và mùi khói bếp. Bà cụ Tư dậy từ lúc trời còn mờ sương, quét sân, nhóm lửa, rồi ngồi têm trầu bên hiên nhà nhìn ra con đường đất chạy dọc bờ ruộng.
+(4.8) Thằng Tí lên tám, năm nay học lớp hai. Nó thích nhất là những ngày mưa, khi nước ngập sân và lũ cá rô theo dòng nước lách vào tận bậc thềm. "Bà ơi, cho cháu ra đồng một lát!" — nó nài nỉ, mắt sáng rỡ.
+(4.9) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+(4.10) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+(4.11) Ông giáo già vẫn giữ thói quen chép lại những câu ông thích vào một quyển vở kẻ ô. Chữ ông nghiêng nghiêng, đều tăm tắp, nét thanh nét đậm rõ ràng; học trò cũ về thăm, ai cũng xin được xem quyển vở ấy.
+(4.12) Buổi sáng ở làng bắt đầu bằng tiếng gà gáy và mùi khói bếp. Bà cụ Tư dậy từ lúc trời còn mờ sương, quét sân, nhóm lửa, rồi ngồi têm trầu bên hiên nhà nhìn ra con đường đất chạy dọc bờ ruộng.
+
+Chương 5
+
+(5.1) Buổi sáng ở làng bắt đầu bằng tiếng gà gáy và mùi khói bếp. Bà cụ Tư dậy từ lúc trời còn mờ sương, quét sân, nhóm lửa, rồi ngồi têm trầu bên hiên nhà nhìn ra con đường đất chạy dọc bờ ruộng.
+(5.2) Thằng Tí lên tám, năm nay học lớp hai. Nó thích nhất là những ngày mưa, khi nước ngập sân và lũ cá rô theo dòng nước lách vào tận bậc thềm. "Bà ơi, cho cháu ra đồng một lát!" — nó nài nỉ, mắt sáng rỡ.
+(5.3) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+(5.4) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+(5.5) Ông giáo già vẫn giữ thói quen chép lại những câu ông thích vào một quyển vở kẻ ô. Chữ ông nghiêng nghiêng, đều tăm tắp, nét thanh nét đậm rõ ràng; học trò cũ về thăm, ai cũng xin được xem quyển vở ấy.
+(5.6) Buổi sáng ở làng bắt đầu bằng tiếng gà gáy và mùi khói bếp. Bà cụ Tư dậy từ lúc trời còn mờ sương, quét sân, nhóm lửa, rồi ngồi têm trầu bên hiên nhà nhìn ra con đường đất chạy dọc bờ ruộng.
+(5.7) Thằng Tí lên tám, năm nay học lớp hai. Nó thích nhất là những ngày mưa, khi nước ngập sân và lũ cá rô theo dòng nước lách vào tận bậc thềm. "Bà ơi, cho cháu ra đồng một lát!" — nó nài nỉ, mắt sáng rỡ.
+(5.8) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+(5.9) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+(5.10) Ông giáo già vẫn giữ thói quen chép lại những câu ông thích vào một quyển vở kẻ ô. Chữ ông nghiêng nghiêng, đều tăm tắp, nét thanh nét đậm rõ ràng; học trò cũ về thăm, ai cũng xin được xem quyển vở ấy.
+(5.11) Buổi sáng ở làng bắt đầu bằng tiếng gà gáy và mùi khói bếp. Bà cụ Tư dậy từ lúc trời còn mờ sương, quét sân, nhóm lửa, rồi ngồi têm trầu bên hiên nhà nhìn ra con đường đất chạy dọc bờ ruộng.
+(5.12) Thằng Tí lên tám, năm nay học lớp hai. Nó thích nhất là những ngày mưa, khi nước ngập sân và lũ cá rô theo dòng nước lách vào tận bậc thềm. "Bà ơi, cho cháu ra đồng một lát!" — nó nài nỉ, mắt sáng rỡ.
+
+Chương 6
+
+(6.1) Thằng Tí lên tám, năm nay học lớp hai. Nó thích nhất là những ngày mưa, khi nước ngập sân và lũ cá rô theo dòng nước lách vào tận bậc thềm. "Bà ơi, cho cháu ra đồng một lát!" — nó nài nỉ, mắt sáng rỡ.
+(6.2) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+(6.3) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+(6.4) Ông giáo già vẫn giữ thói quen chép lại những câu ông thích vào một quyển vở kẻ ô. Chữ ông nghiêng nghiêng, đều tăm tắp, nét thanh nét đậm rõ ràng; học trò cũ về thăm, ai cũng xin được xem quyển vở ấy.
+(6.5) Buổi sáng ở làng bắt đầu bằng tiếng gà gáy và mùi khói bếp. Bà cụ Tư dậy từ lúc trời còn mờ sương, quét sân, nhóm lửa, rồi ngồi têm trầu bên hiên nhà nhìn ra con đường đất chạy dọc bờ ruộng.
+(6.6) Thằng Tí lên tám, năm nay học lớp hai. Nó thích nhất là những ngày mưa, khi nước ngập sân và lũ cá rô theo dòng nước lách vào tận bậc thềm. "Bà ơi, cho cháu ra đồng một lát!" — nó nài nỉ, mắt sáng rỡ.
+(6.7) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+(6.8) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+(6.9) Ông giáo già vẫn giữ thói quen chép lại những câu ông thích vào một quyển vở kẻ ô. Chữ ông nghiêng nghiêng, đều tăm tắp, nét thanh nét đậm rõ ràng; học trò cũ về thăm, ai cũng xin được xem quyển vở ấy.
+(6.10) Buổi sáng ở làng bắt đầu bằng tiếng gà gáy và mùi khói bếp. Bà cụ Tư dậy từ lúc trời còn mờ sương, quét sân, nhóm lửa, rồi ngồi têm trầu bên hiên nhà nhìn ra con đường đất chạy dọc bờ ruộng.
+(6.11) Thằng Tí lên tám, năm nay học lớp hai. Nó thích nhất là những ngày mưa, khi nước ngập sân và lũ cá rô theo dòng nước lách vào tận bậc thềm. "Bà ơi, cho cháu ra đồng một lát!" — nó nài nỉ, mắt sáng rỡ.
+(6.12) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+
+Chương 7
+
+(7.1) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+(7.2) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+(7.3) Ông giáo già vẫn giữ thói quen chép lại những câu ông thích vào một quyển vở kẻ ô. Chữ ông nghiêng nghiêng, đều tăm tắp, nét thanh nét đậm rõ ràng; học trò cũ về thăm, ai cũng xin được xem quyển vở ấy.
+(7.4) Buổi sáng ở làng bắt đầu bằng tiếng gà gáy và mùi khói bếp. Bà cụ Tư dậy từ lúc trời còn mờ sương, quét sân, nhóm lửa, rồi ngồi têm trầu bên hiên nhà nhìn ra con đường đất chạy dọc bờ ruộng.
+(7.5) Thằng Tí lên tám, năm nay học lớp hai. Nó thích nhất là những ngày mưa, khi nước ngập sân và lũ cá rô theo dòng nước lách vào tận bậc thềm. "Bà ơi, cho cháu ra đồng một lát!" — nó nài nỉ, mắt sáng rỡ.
+(7.6) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+(7.7) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+(7.8) Ông giáo già vẫn giữ thói quen chép lại những câu ông thích vào một quyển vở kẻ ô. Chữ ông nghiêng nghiêng, đều tăm tắp, nét thanh nét đậm rõ ràng; học trò cũ về thăm, ai cũng xin được xem quyển vở ấy.
+(7.9) Buổi sáng ở làng bắt đầu bằng tiếng gà gáy và mùi khói bếp. Bà cụ Tư dậy từ lúc trời còn mờ sương, quét sân, nhóm lửa, rồi ngồi têm trầu bên hiên nhà nhìn ra con đường đất chạy dọc bờ ruộng.
+(7.10) Thằng Tí lên tám, năm nay học lớp hai. Nó thích nhất là những ngày mưa, khi nước ngập sân và lũ cá rô theo dòng nước lách vào tận bậc thềm. "Bà ơi, cho cháu ra đồng một lát!" — nó nài nỉ, mắt sáng rỡ.
+(7.11) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+(7.12) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+
+Chương 8
+
+(8.1) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+(8.2) Ông giáo già vẫn giữ thói quen chép lại những câu ông thích vào một quyển vở kẻ ô. Chữ ông nghiêng nghiêng, đều tăm tắp, nét thanh nét đậm rõ ràng; học trò cũ về thăm, ai cũng xin được xem quyển vở ấy.
+(8.3) Buổi sáng ở làng bắt đầu bằng tiếng gà gáy và mùi khói bếp. Bà cụ Tư dậy từ lúc trời còn mờ sương, quét sân, nhóm lửa, rồi ngồi têm trầu bên hiên nhà nhìn ra con đường đất chạy dọc bờ ruộng.
+(8.4) Thằng Tí lên tám, năm nay học lớp hai. Nó thích nhất là những ngày mưa, khi nước ngập sân và lũ cá rô theo dòng nước lách vào tận bậc thềm. "Bà ơi, cho cháu ra đồng một lát!" — nó nài nỉ, mắt sáng rỡ.
+(8.5) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+(8.6) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+(8.7) Ông giáo già vẫn giữ thói quen chép lại những câu ông thích vào một quyển vở kẻ ô. Chữ ông nghiêng nghiêng, đều tăm tắp, nét thanh nét đậm rõ ràng; học trò cũ về thăm, ai cũng xin được xem quyển vở ấy.
+(8.8) Buổi sáng ở làng bắt đầu bằng tiếng gà gáy và mùi khói bếp. Bà cụ Tư dậy từ lúc trời còn mờ sương, quét sân, nhóm lửa, rồi ngồi têm trầu bên hiên nhà nhìn ra con đường đất chạy dọc bờ ruộng.
+(8.9) Thằng Tí lên tám, năm nay học lớp hai. Nó thích nhất là những ngày mưa, khi nước ngập sân và lũ cá rô theo dòng nước lách vào tận bậc thềm. "Bà ơi, cho cháu ra đồng một lát!" — nó nài nỉ, mắt sáng rỡ.
+(8.10) Người ta bảo đọc sách là đi một chuyến xa mà không cần rời ghế. Mỗi trang giấy mở ra một khung cửa: có khi là phố cổ rêu phong, có khi là biển khơi lộng gió, có khi chỉ là một góc bếp ấm áp ngày đông.
+(8.11) Chiều xuống, dòng sông đổi màu theo từng phút: vàng nhạt, cam đỏ, tím sẫm, rồi lặng lẽ chìm vào bóng tối. Mấy chiếc thuyền nan neo sát bờ, đèn dầu leo lét, tiếng mái chèo khua nước nghe rất khẽ.
+(8.12) Ông giáo già vẫn giữ thói quen chép lại những câu ông thích vào một quyển vở kẻ ô. Chữ ông nghiêng nghiêng, đều tăm tắp, nét thanh nét đậm rõ ràng; học trò cũ về thăm, ai cũng xin được xem quyển vở ấy.
+
+HẾT.

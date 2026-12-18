@@ -1,11 +1,13 @@
 // M1: bản thử panel và cảm ứng cho Metalio E-Ink 4 Plus.
 // Panel, bus I2C và bộ mở rộng IO do mã của hãng (components/vendor_epd) điều khiển;
 // file này chỉ gọi vào đó theo đúng trình tự hãng dùng trong epd_refresh.cc.
+#include <dirent.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #include "driver/gpio.h"
 #include "driver/ledc.h"
@@ -28,6 +30,7 @@
 #include "epdiy.h"
 #include "font8x8_basic.h"
 #include "my_waveform.h"
+#include "reader.h"
 #include "sdcard.h"
 
 #define W DISPLAY_WIDTH   // 684, màn hình dọc
@@ -240,17 +243,69 @@ static void clean_every_cycle(void) {
     ESP_LOGI(TAG, "clean every %d pages (0 = off), saved: %s", clean_every, esp_err_to_name(err));
 }
 
+// ---------- Sách đang đọc ----------
+
+static char book_path[300];  // rỗng = không có sách, lật trang hiện trang chữ thử
+extern const uint8_t sample_start[] asm("_binary_sample_vi_txt_start");
+extern const uint8_t sample_end[] asm("_binary_sample_vi_txt_end");
+
+// File .txt đầu tiên trong thư mục (không tính file ẩn).
+static bool find_txt(const char *dir, char *out, size_t out_size) {
+    DIR *d = opendir(dir);
+    if (d == NULL) return false;
+    bool found = false;
+    for (struct dirent *e; !found && (e = readdir(d)) != NULL;) {
+        const size_t n = strlen(e->d_name);
+        if (e->d_type == DT_DIR || e->d_name[0] == '.' || n < 5 || strcasecmp(e->d_name + n - 4, ".txt") != 0) continue;
+        found = snprintf(out, out_size, "%s/%s", dir, e->d_name) < (int)out_size;
+    }
+    closedir(d);
+    return found;
+}
+
+// Vị trí đọc: đường dẫn sách và vị trí byte đầu trang, để đổi cỡ chữ không làm lạc chỗ.
+static long position_load(void) {
+    nvs_handle_t nvs;
+    if (nvs_open("ro", NVS_READONLY, &nvs) != ESP_OK) return 0;
+    char saved[sizeof(book_path)];
+    size_t len = sizeof(saved);
+    int32_t offset = 0;
+    if (nvs_get_str(nvs, "book", saved, &len) != ESP_OK || strcmp(saved, book_path) != 0 ||
+        nvs_get_i32(nvs, "pos", &offset) != ESP_OK) {
+        offset = 0;
+    }
+    nvs_close(nvs);
+    return offset;
+}
+
+static void position_save(long offset) {
+    nvs_handle_t nvs;
+    if (nvs_open("ro", NVS_READWRITE, &nvs) != ESP_OK) return;
+    nvs_set_str(nvs, "book", book_path);  // NVS không ghi lại khi giá trị không đổi
+    nvs_set_i32(nvs, "pos", (int32_t)offset);
+    nvs_commit(nvs);
+    nvs_close(nvs);
+}
+
 // Lật trang như CrossPoint: sóng lật trang không chớp, cứ clean_every trang thì một lần GC16 đầy đủ.
+// Trang đếm từ 1.
 static void show_page(int page, bool force_clean) {
     const bool clean = force_clean || (clean_every > 0 && pages_until_clean <= 1);
     char title[40];
-    if (clean_every > 0) {
-        snprintf(title, sizeof(title), "PAGE %d  CLEAN EVERY %d", page, clean_every);
-    } else {
-        snprintf(title, sizeof(title), "PAGE %d  CLEAN OFF", page);
-    }
     epd_hl_set_all_white(hl);
-    draw_text_page(page % 6, title);
+    if (book_path[0]) {
+        reader_draw(page - 1, hl->front_fb);
+        snprintf(title, sizeof(title), "%d / %d   %d%%", page, reader_page_count(), page * 100 / reader_page_count());
+        text(W - 32 - (int)strlen(title) * 16, H - 36, 2, title);
+        position_save(reader_page_offset(page - 1));
+    } else {
+        if (clean_every > 0) {
+            snprintf(title, sizeof(title), "PAGE %d  CLEAN EVERY %d", page, clean_every);
+        } else {
+            snprintf(title, sizeof(title), "PAGE %d  CLEAN OFF", page);
+        }
+        draw_text_page(page % 6, title);
+    }
     if (clean) {
         refresh("page clean GC16-48", &MY_WAVEFORM, MODE_GC16, true);
         pages_until_clean = clean_every;
@@ -453,6 +508,8 @@ static char touch_poll(void) {
         return key[0] == '?' ? 0 : key[0];
     }
     ESP_LOGI(TAG, "touch down raw x=%d y=%d points=%d", last_x, last_y, count);
+    // Đang đọc sách: chạm nửa phải sang trang sau, nửa trái về trang trước.
+    if (book_path[0]) return last_x >= W / 2 ? 'N' : 'P';
     const int x = last_x < 20 ? 20 : last_x > W - 21 ? W - 21 : last_x;
     const int y = last_y < 20 ? 20 : last_y > H - 21 ? H - 21 : last_y;
     fill(x - 20, y - 1, 41, 3, BLACK);
@@ -565,14 +622,38 @@ void app_main(void) {
 
     touch_init();
     light_init();
-    if (sd_mount()) sd_list(SD_MOUNT_POINT);
+    // M2: mở file .txt đầu tiên trong /sd/books, không có thì ở thư mục gốc của thẻ,
+    // không có nữa thì mở văn bản mẫu nhúng trong firmware.
+    int page = 1;
+    FILE *book = NULL;
+    if (sd_mount()) {
+        sd_list(SD_MOUNT_POINT);
+        sd_list(SD_MOUNT_POINT "/books");
+        if (find_txt(SD_MOUNT_POINT "/books", book_path, sizeof(book_path)) ||
+            find_txt(SD_MOUNT_POINT, book_path, sizeof(book_path))) {
+            book = fopen(book_path, "rb");
+        }
+    }
+    if (book == NULL) {
+        strcpy(book_path, "(sample)");
+        book = fmemopen((void *)sample_start, (size_t)(sample_end - sample_start), "rb");
+    }
+    if (reader_open(book, book_path)) {
+        page = reader_page_of_offset(position_load()) + 1;
+        ESP_LOGI(TAG, "book: %s, resuming at page %d of %d", book_path, page, reader_page_count());
+    } else {
+        book_path[0] = 0;
+    }
     ESP_LOGI(TAG, "keys: Vol+/Vol-/NEXT/PREV = turn page, HOME = next test pattern, AI short = light, "
                   "AI hold = change clean interval, POWER short = ghost test, hold POWER 3 s = off, "
                   "hold Vol+ and Vol- 3 s = crash test");
 
     int pattern = 1;
-    int page = 1;
-    if (panel_ok) show_pattern(pattern);
+    if (panel_ok && book_path[0]) {
+        show_page(page, true);
+    } else if (panel_ok) {
+        show_pattern(pattern);
+    }
 
     btn_t k_ai = {.name = "AI", .long_ms = BOARD_BOOT_LONG_PRESS_MS};
     btn_t k_up = {.name = "Vol+"};
@@ -637,7 +718,7 @@ void app_main(void) {
         }
         if (bezel == 'N') turn = 1;
         if (bezel == 'P') turn = -1;
-        if (turn && panel_ok && page + turn >= 1) {
+        if (turn && panel_ok && page + turn >= 1 && (!book_path[0] || page + turn <= reader_page_count())) {
             page += turn;
             show_page(page, false);
         }
