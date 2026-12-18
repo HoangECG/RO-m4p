@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <sys/stat.h>
 
 #include "driver/gpio.h"
 #include "driver/ledc.h"
@@ -25,6 +26,7 @@
 #include "boards/common/bus/i2c/shared_i2c_bus.h"
 #include "config.h"
 #include "epd_board_adapter.h"
+#include "epub.h"
 #include "epd_highlevel.h"
 #include "epd_panel.h"
 #include "epdiy.h"
@@ -245,46 +247,115 @@ static void clean_every_cycle(void) {
 
 // ---------- Sách đang đọc ----------
 
+#define BOOKS_DIR SD_MOUNT_POINT "/books"
+#define DATA_DIR SD_MOUNT_POINT "/.ro-m4p"
+#define SAMPLE "(sample)"
+
 static char book_path[300];  // rỗng = không có sách, lật trang hiện trang chữ thử
+static char book_dir[64];    // thư mục dữ liệu của sách trên thẻ (PLAN mục 7.5); rỗng với văn bản mẫu
 extern const uint8_t sample_start[] asm("_binary_sample_vi_txt_start");
 extern const uint8_t sample_end[] asm("_binary_sample_vi_txt_end");
 
-// File .txt đầu tiên trong thư mục (không tính file ẩn).
-static bool find_txt(const char *dir, char *out, size_t out_size) {
-    DIR *d = opendir(dir);
+static bool has_ext(const char *name, const char *ext) {
+    const size_t n = strlen(name), e = strlen(ext);
+    return n > e && strcasecmp(name + n - e, ext) == 0;
+}
+
+// Cuốn đứng sau `after` trong /sd/books (theo thứ tự của thẻ), quay vòng; after rỗng thì lấy cuốn đầu.
+static bool next_book(const char *after, char *out, size_t out_size) {
+    DIR *d = opendir(BOOKS_DIR);
     if (d == NULL) return false;
-    bool found = false;
+    char first[300] = "", path[300];
+    bool take = after[0] == 0, found = false;
     for (struct dirent *e; !found && (e = readdir(d)) != NULL;) {
-        const size_t n = strlen(e->d_name);
-        if (e->d_type == DT_DIR || e->d_name[0] == '.' || n < 5 || strcasecmp(e->d_name + n - 4, ".txt") != 0) continue;
-        found = snprintf(out, out_size, "%s/%s", dir, e->d_name) < (int)out_size;
+        if (e->d_type == DT_DIR || e->d_name[0] == '.' || !(has_ext(e->d_name, ".epub") || has_ext(e->d_name, ".txt")) ||
+            snprintf(path, sizeof(path), BOOKS_DIR "/%s", e->d_name) >= (int)sizeof(path)) {
+            continue;
+        }
+        if (first[0] == 0) strcpy(first, path);
+        if (take) {
+            found = true;
+        } else if (strcmp(path, after) == 0) {
+            take = true;
+        }
     }
     closedir(d);
+    if (!found && first[0]) {
+        strcpy(path, first);
+        found = true;
+    }
+    if (found) snprintf(out, out_size, "%s", path);
     return found;
 }
 
-// Vị trí đọc: đường dẫn sách và vị trí byte đầu trang, để đổi cỡ chữ không làm lạc chỗ.
-static long position_load(void) {
-    nvs_handle_t nvs;
-    if (nvs_open("ro", NVS_READONLY, &nvs) != ESP_OK) return 0;
-    char saved[sizeof(book_path)];
-    size_t len = sizeof(saved);
-    int32_t offset = 0;
-    if (nvs_get_str(nvs, "book", saved, &len) != ESP_OK || strcmp(saved, book_path) != 0 ||
-        nvs_get_i32(nvs, "pos", &offset) != ESP_OK) {
-        offset = 0;
+// Mở file chữ của một cuốn trên thẻ. EPUB được chuyển thành văn bản một lần, lưu trong thư mục dữ liệu của sách.
+static FILE *open_book_file(const char *path) {
+    struct stat st;
+    if (stat(path, &st) != 0) return NULL;
+    // Mã sách = băm FNV-1a của đường dẫn và kích thước.
+    uint32_t hash = 2166136261u;
+    for (const char *c = path; *c; ++c) hash = (hash ^ (uint8_t)*c) * 16777619u;
+    for (int i = 0; i < 4; ++i) hash = (hash ^ (uint8_t)(st.st_size >> (8 * i))) * 16777619u;
+    mkdir(DATA_DIR, 0775);
+    mkdir(DATA_DIR "/books", 0775);
+    snprintf(book_dir, sizeof(book_dir), DATA_DIR "/books/%08x", (unsigned)hash);
+    mkdir(book_dir, 0775);
+    if (!has_ext(path, ".epub")) return fopen(path, "rb");
+
+    char text_path[96], tmp_path[96];
+    snprintf(text_path, sizeof(text_path), "%s/text-v1.txt", book_dir);
+    snprintf(tmp_path, sizeof(tmp_path), "%s/text.tmp", book_dir);
+    if (stat(text_path, &st) != 0) {
+        const int64_t t0 = esp_timer_get_time();
+        if (!epub_to_text(path, tmp_path) || rename(tmp_path, text_path) != 0) return NULL;
+        ESP_LOGI(TAG, "book: converted to text in %d ms", (int)((esp_timer_get_time() - t0) / 1000));
     }
-    nvs_close(nvs);
+    return fopen(text_path, "rb");
+}
+
+// Vị trí đọc = vị trí byte đầu trang trong file chữ, để đổi cỡ chữ không làm lạc chỗ. Lưu theo từng cuốn trên thẻ.
+static long position_load(void) {
+    char path[96];
+    long offset = 0;
+    snprintf(path, sizeof(path), "%s/pos", book_dir);
+    FILE *f = book_dir[0] ? fopen(path, "r") : NULL;
+    if (f != NULL) {
+        if (fscanf(f, "%ld", &offset) != 1) offset = 0;
+        fclose(f);
+    }
     return offset;
 }
 
 static void position_save(long offset) {
+    char path[96];
+    snprintf(path, sizeof(path), "%s/pos", book_dir);
+    FILE *f = book_dir[0] ? fopen(path, "w") : NULL;
+    if (f == NULL) return;
+    fprintf(f, "%ld\n", offset);
+    fclose(f);
+}
+
+// Mở một cuốn (đường dẫn trên thẻ, hoặc SAMPLE) và trả về trang đang đọc dở (đếm từ 1). 0 nếu không mở được.
+static int open_book(const char *path) {
+    book_dir[0] = 0;
+    FILE *f = strcmp(path, SAMPLE) == 0 ? fmemopen((void *)sample_start, (size_t)(sample_end - sample_start), "rb")
+                                        : open_book_file(path);
+    char index_path[96];
+    snprintf(index_path, sizeof(index_path), "%s/pages.idx", book_dir);
+    if (!reader_open(f, path, book_dir[0] ? index_path : NULL)) {
+        book_path[0] = 0;
+        return 0;
+    }
+    snprintf(book_path, sizeof(book_path), "%s", path);
+    const int page = reader_page_of_offset(position_load()) + 1;
+    ESP_LOGI(TAG, "book: %s, page %d of %d", book_path, page, reader_page_count());
     nvs_handle_t nvs;
-    if (nvs_open("ro", NVS_READWRITE, &nvs) != ESP_OK) return;
-    nvs_set_str(nvs, "book", book_path);  // NVS không ghi lại khi giá trị không đổi
-    nvs_set_i32(nvs, "pos", (int32_t)offset);
-    nvs_commit(nvs);
-    nvs_close(nvs);
+    if (nvs_open("ro", NVS_READWRITE, &nvs) == ESP_OK) {
+        nvs_set_str(nvs, "book", book_path);  // cuốn mở lại lúc bật máy; NVS không ghi khi giá trị không đổi
+        nvs_commit(nvs);
+        nvs_close(nvs);
+    }
+    return page;
 }
 
 // Lật trang như CrossPoint: sóng lật trang không chớp, cứ clean_every trang thì một lần GC16 đầy đủ.
@@ -624,28 +695,24 @@ void app_main(void) {
     light_init();
     // M2: mở file .txt đầu tiên trong /sd/books, không có thì ở thư mục gốc của thẻ,
     // không có nữa thì mở văn bản mẫu nhúng trong firmware.
-    int page = 1;
-    FILE *book = NULL;
+    int page = 0;
+    char path[sizeof(book_path)] = "";
     if (sd_mount()) {
         sd_list(SD_MOUNT_POINT);
-        sd_list(SD_MOUNT_POINT "/books");
-        if (find_txt(SD_MOUNT_POINT "/books", book_path, sizeof(book_path)) ||
-            find_txt(SD_MOUNT_POINT, book_path, sizeof(book_path))) {
-            book = fopen(book_path, "rb");
+        // Cuốn mở lần trước; không có hoặc không mở được thì cuốn đầu tiên trong /sd/books.
+        nvs_handle_t nvs;
+        if (nvs_open("ro", NVS_READONLY, &nvs) == ESP_OK) {
+            size_t len = sizeof(path);
+            if (nvs_get_str(nvs, "book", path, &len) != ESP_OK) path[0] = 0;
+            nvs_close(nvs);
         }
+        if (path[0] && strcmp(path, SAMPLE) != 0) page = open_book(path);
+        if (page == 0 && next_book("", path, sizeof(path))) page = open_book(path);
     }
-    if (book == NULL) {
-        strcpy(book_path, "(sample)");
-        book = fmemopen((void *)sample_start, (size_t)(sample_end - sample_start), "rb");
-    }
-    if (reader_open(book, book_path)) {
-        page = reader_page_of_offset(position_load()) + 1;
-        ESP_LOGI(TAG, "book: %s, resuming at page %d of %d", book_path, page, reader_page_count());
-    } else {
-        book_path[0] = 0;
-    }
+    if (page == 0) page = open_book(SAMPLE);
+    if (page == 0) page = 1;
     ESP_LOGI(TAG, "keys: Vol+/Vol-/NEXT/PREV = turn page, HOME = next test pattern, AI short = light, "
-                  "AI hold = change clean interval, POWER short = ghost test, hold POWER 3 s = off, "
+                  "AI hold = change clean interval, POWER short = next book, hold POWER 3 s = off, "
                   "hold Vol+ and Vol- 3 s = crash test");
 
     int pattern = 1;
@@ -702,7 +769,15 @@ void app_main(void) {
         if (e_up == KEY_SHORT) turn = 1;
         if (e_down == KEY_SHORT) turn = -1;
         const key_event_t power = key_update(&k_power, !(in[1] & P1_POWER));
-        if (power == KEY_SHORT && panel_ok) ghost_test();
+        // POWER bấm ngắn (hoặc k qua cổng log): mở cuốn kế tiếp trong /sd/books.
+        if ((power == KEY_SHORT || ch == 'k') && panel_ok && next_book(book_path, path, sizeof(path))) {
+            fill(0, H / 2 - 40, W, 80, WHITE);
+            text(W / 2 - 15 * 12, H / 2 - 12, 3, "OPENING BOOK...");
+            refresh("DU-14 opening", my_waveform_fast_du(), MODE_DU, false);
+            page = open_book(path);
+            if (page == 0) page = open_book(SAMPLE);
+            show_page(page ? page : 1, true);
+        }
         if (power == KEY_LONG) {
             ESP_LOGI(TAG, "power off");
             light_set(false);

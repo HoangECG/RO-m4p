@@ -1,0 +1,828 @@
+I (67292) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (67312) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (67492) EpdStack: epd_prep core=0 min_free=3576/4096B (87%) used_peak=520B reserve=820B OK
+I (67492) EpdStack: epd_prep core=1 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (67492) epdiy: diff: 26ms, draw: 178ms, buffer update: 2ms, total: 206ms
+I (67502) m1: refresh DU-14 opening: phases=14 changed-only poweron=42 ms draw=207 ms (14 ms/phase) err=0x0
+I (75092) epub: /sd/books/Full 7 books - Harry Potter - J. K. Rowling.epub: 205 chapters, 0 missing, 8981591 bytes of text
+I (75102) m1: book: converted to text in 7572 ms
+I (81222) reader: opened /sd/books/Full 7 books - Harry Potter - J. K. Rowling.epub: 8981591 bytes, 9732 pages, paginated in 6121 ms
+I (81232) m1: book: /sd/books/Full 7 books - Harry Potter - J. K. Rowling.epub, page 1 of 9732
+I (81312) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (81332) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (81332) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (81952) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (81962) m1: refresh page clean GC16-48: phases=48 full poweron=42 ms draw=640 ms (13 ms/phase) err=0x0
+I (81962) m1: page 1 shown, clean, clean in 30
+I (82072) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (82092) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (82282) epdiy: diff: 26ms, draw: 177ms, buffer update: 6ms, total: 209ms
+I (82292) m1: refresh DU-14 opening: phases=14 changed-only poweron=71 ms draw=209 ms (14 ms/phase) err=0x0
+I (82942) epub: /sd/books/HP 1 - Harry Potter và Hòn Đá Phù Thủy - J.K. Rowling.epub: 22 chapters, 0 missing, 630557 bytes of text
+I (82942) m1: book: converted to text in 627 ms
+I (83532) reader: opened /sd/books/HP 1 - Harry Potter và Hòn Đá Phù Thủy - J.K. Rowling.epub: 630557 bytes, 714 pages, paginated in 582 ms
+I (83532) m1: book: /sd/books/HP 1 - Harry Potter và Hòn Đá Phù Thủy - J.K. Rowling.epub, page 1 of 714
+I (83622) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (83642) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (83642) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (84262) epdiy: full diff: 26ms, draw: 606ms, buffer update: 8ms, total: 640ms
+I (84272) m1: refresh page clean GC16-48: phases=48 full poweron=50 ms draw=641 ms (13 ms/phase) err=0x0
+I (84272) m1: page 1 shown, clean, clean in 30
+I (85332) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (85352) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (85532) epdiy: diff: 26ms, draw: 177ms, buffer update: 3ms, total: 206ms
+I (85542) m1: refresh DU-14 opening: phases=14 changed-only poweron=41 ms draw=206 ms (14 ms/phase) err=0x0
+I (86202) epub: /sd/books/HP 2 - Harry Potter và Phòng Chứa Bí Mật  - J.K. Rowling.epub: 22 chapters, 0 missing, 743742 bytes of text
+I (86202) m1: book: converted to text in 638 ms
+I (86862) reader: opened /sd/books/HP 2 - Harry Potter và Phòng Chứa Bí Mật  - J.K. Rowling.epub: 743742 bytes, 849 pages, paginated in 654 ms
+I (86872) m1: book: /sd/books/HP 2 - Harry Potter và Phòng Chứa Bí Mật  - J.K. Rowling.epub, page 1 of 849
+I (86952) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (86972) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (86972) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (87592) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (87602) m1: refresh page clean GC16-48: phases=48 full poweron=50 ms draw=640 ms (13 ms/phase) err=0x0
+I (87602) m1: page 1 shown, clean, clean in 30
+I (94362) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (94382) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (94562) epdiy: diff: 26ms, draw: 177ms, buffer update: 3ms, total: 206ms
+I (94572) m1: refresh DU-14 opening: phases=14 changed-only poweron=41 ms draw=206 ms (14 ms/phase) err=0x0
+I (95392) epub: /sd/books/HP 3 - Harry Potter và Tên Tù Nhân Ngục Azkaban - J.K. Rowling.epub: 26 chapters, 0 missing, 950203 bytes of text
+I (95392) m1: book: converted to text in 796 ms
+I (96132) reader: opened /sd/books/HP 3 - Harry Potter và Tên Tù Nhân Ngục Azkaban - J.K. Rowling.epub: 950203 bytes, 1077 pages, paginated in 735 ms
+I (96142) m1: book: /sd/books/HP 3 - Harry Potter và Tên Tù Nhân Ngục Azkaban - J.K. Rowling.epub, page 1 of 1077
+I (96222) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (96242) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (96242) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (96862) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (96872) m1: refresh page clean GC16-48: phases=48 full poweron=50 ms draw=640 ms (13 ms/phase) err=0x0
+I (96872) m1: page 1 shown, clean, clean in 30
+I (103392) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (103412) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (103592) epdiy: diff: 26ms, draw: 177ms, buffer update: 3ms, total: 206ms
+I (103602) m1: refresh DU-14 opening: phases=14 changed-only poweron=41 ms draw=206 ms (14 ms/phase) err=0x0
+I (105012) epub: /sd/books/HP 4 - Harry Potter và Chiếc Cốc Lửa - J.K. Rowling.epub: 42 chapters, 0 missing, 1609638 bytes of text
+I (105012) m1: book: converted to text in 1387 ms
+I (106222) reader: opened /sd/books/HP 4 - Harry Potter và Chiếc Cốc Lửa - J.K. Rowling.epub: 1609638 bytes, 1791 pages, paginated in 1197 ms
+I (106222) m1: book: /sd/books/HP 4 - Harry Potter và Chiếc Cốc Lửa - J.K. Rowling.epub, page 1 of 1791
+I (106312) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (106332) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (106332) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (106952) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (106962) m1: refresh page clean GC16-48: phases=48 full poweron=50 ms draw=640 ms (13 ms/phase) err=0x0
+I (106962) m1: page 1 shown, clean, clean in 30
+I (112402) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (112422) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (112602) epdiy: diff: 26ms, draw: 177ms, buffer update: 4ms, total: 207ms
+I (112622) m1: refresh DU-14 opening: phases=14 changed-only poweron=41 ms draw=208 ms (14 ms/phase) err=0x0
+I (114732) epub: /sd/books/HP 5 - Harry Potter và Hội Phượng Hoàng - J.K. Rowling.epub: 42 chapters, 0 missing, 2244742 bytes of text
+I (114732) m1: book: converted to text in 2088 ms
+I (116402) reader: opened /sd/books/HP 5 - Harry Potter và Hội Phượng Hoàng - J.K. Rowling.epub: 2244742 bytes, 2528 pages, paginated in 1656 ms
+I (116402) m1: book: /sd/books/HP 5 - Harry Potter và Hội Phượng Hoàng - J.K. Rowling.epub, page 1 of 2528
+I (116482) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (116502) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (116502) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (117122) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (117132) m1: refresh page clean GC16-48: phases=48 full poweron=50 ms draw=640 ms (13 ms/phase) err=0x0
+I (117132) m1: page 1 shown, clean, clean in 30
+I (121442) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (121462) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (121642) epdiy: diff: 26ms, draw: 177ms, buffer update: 3ms, total: 206ms
+I (121652) m1: refresh DU-14 opening: phases=14 changed-only poweron=50 ms draw=206 ms (14 ms/phase) err=0x0
+I (122912) epub: /sd/books/HP 6 - Harry Potter và Hoàng Tử Lai - J.K. Rowling.epub: 35 chapters, 0 missing, 1412267 bytes of text
+I (122922) m1: book: converted to text in 1238 ms
+I (124012) reader: opened /sd/books/HP 6 - Harry Potter và Hoàng Tử Lai - J.K. Rowling.epub: 1412267 bytes, 1456 pages, paginated in 1088 ms
+I (124012) m1: book: /sd/books/HP 6 - Harry Potter và Hoàng Tử Lai - J.K. Rowling.epub, page 1 of 1456
+I (124092) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (124112) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (124112) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (124732) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (124742) m1: refresh page clean GC16-48: phases=48 full poweron=50 ms draw=640 ms (13 ms/phase) err=0x0
+I (124742) m1: page 1 shown, clean, clean in 30
+I (130462) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (130482) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (130662) EpdStack: epd_prep core=0 min_free=3560/4096B (86%) used_peak=536B reserve=820B OK
+I (130662) EpdStack: epd_prep core=1 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (130662) epdiy: diff: 26ms, draw: 178ms, buffer update: 2ms, total: 206ms
+I (130672) m1: refresh DU-14 opening: phases=14 changed-only poweron=40 ms draw=207 ms (14 ms/phase) err=0x0
+I (132092) epub: /sd/books/HP 7 - Harry Potter và Bảo Bối Tử Thần - J.K. Rowling.epub: 43 chapters, 0 missing, 1612447 bytes of text
+I (132092) m1: book: converted to text in 1394 ms
+I (133262) reader: opened /sd/books/HP 7 - Harry Potter và Bảo Bối Tử Thần - J.K. Rowling.epub: 1612447 bytes, 1672 pages, paginated in 1162 ms
+I (133262) m1: book: /sd/books/HP 7 - Harry Potter và Bảo Bối Tử Thần - J.K. Rowling.epub, page 1 of 1672
+I (133332) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (133352) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (133352) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (133972) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (133982) m1: refresh page clean GC16-48: phases=48 full poweron=41 ms draw=640 ms (13 ms/phase) err=0x0
+I (133982) m1: page 1 shown, clean, clean in 30
+I (139482) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (139502) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (139682) epdiy: diff: 26ms, draw: 177ms, buffer update: 3ms, total: 206ms
+I (139692) m1: refresh DU-14 opening: phases=14 changed-only poweron=40 ms draw=206 ms (14 ms/phase) err=0x0
+I (140472) epub: /sd/books/21 Bài học cho thế kỷ 21 - Yuval Noah Harari.epub: 33 chapters, 0 missing, 889822 bytes of text
+I (140482) m1: book: converted to text in 762 ms
+I (141252) reader: opened /sd/books/21 Bài học cho thế kỷ 21 - Yuval Noah Harari.epub: 889822 bytes, 822 pages, paginated in 765 ms
+I (141252) m1: book: /sd/books/21 Bài học cho thế kỷ 21 - Yuval Noah Harari.epub, page 1 of 822
+I (141332) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (141352) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (141352) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (141972) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (141982) m1: refresh page clean GC16-48: phases=48 full poweron=45 ms draw=640 ms (13 ms/phase) err=0x0
+I (141982) m1: page 1 shown, clean, clean in 30
+I (148512) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (148532) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (148722) epdiy: diff: 26ms, draw: 177ms, buffer update: 5ms, total: 208ms
+I (148732) m1: refresh DU-14 opening: phases=14 changed-only poweron=50 ms draw=209 ms (14 ms/phase) err=0x0
+I (149572) epub: /sd/books/7 thoi quen de thanh dat - Stephen R. Covey.epub: 39 chapters, 0 missing, 823558 bytes of text
+I (149582) m1: book: converted to text in 818 ms
+I (150242) reader: opened /sd/books/7 thoi quen de thanh dat - Stephen R. Covey.epub: 823558 bytes, 816 pages, paginated in 654 ms
+I (150242) m1: book: /sd/books/7 thoi quen de thanh dat - Stephen R. Covey.epub, page 1 of 816
+I (150322) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (150342) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (150342) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (150962) epdiy: full diff: 26ms, draw: 606ms, buffer update: 8ms, total: 640ms
+I (150972) m1: refresh page clean GC16-48: phases=48 full poweron=43 ms draw=640 ms (13 ms/phase) err=0x0
+I (150972) m1: page 1 shown, clean, clean in 30
+I (157522) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (157542) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (157732) epdiy: diff: 26ms, draw: 177ms, buffer update: 7ms, total: 210ms
+I (157742) m1: refresh DU-14 opening: phases=14 changed-only poweron=50 ms draw=210 ms (15 ms/phase) err=0x0
+I (158232) epub: /sd/books/Ba người thầy vĩ đại - Robin Sharma.epub: 24 chapters, 0 missing, 523927 bytes of text
+I (158232) m1: book: converted to text in 464 ms
+I (158692) reader: opened /sd/books/Ba người thầy vĩ đại - Robin Sharma.epub: 523927 bytes, 509 pages, paginated in 454 ms
+I (158692) m1: book: /sd/books/Ba người thầy vĩ đại - Robin Sharma.epub, page 1 of 509
+I (158772) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (158792) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (158792) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (159412) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (159422) m1: refresh page clean GC16-48: phases=48 full poweron=47 ms draw=640 ms (13 ms/phase) err=0x0
+I (159422) m1: page 1 shown, clean, clean in 30
+I (166552) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (166572) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (166762) epdiy: diff: 26ms, draw: 177ms, buffer update: 5ms, total: 208ms
+I (166772) m1: refresh DU-14 opening: phases=14 changed-only poweron=50 ms draw=208 ms (14 ms/phase) err=0x0
+I (167462) epub: /sd/books/Bạn Không Thông Minh Lắm Đâu - David McRaney.epub: 55 chapters, 0 missing, 714233 bytes of text
+I (167472) m1: book: converted to text in 669 ms
+I (168062) reader: opened /sd/books/Bạn Không Thông Minh Lắm Đâu - David McRaney.epub: 714233 bytes, 677 pages, paginated in 584 ms
+I (168062) m1: book: /sd/books/Bạn Không Thông Minh Lắm Đâu - David McRaney.epub, page 1 of 677
+I (168142) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (168162) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (168162) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (168782) epdiy: full diff: 26ms, draw: 606ms, buffer update: 8ms, total: 640ms
+I (168792) m1: refresh page clean GC16-48: phases=48 full poweron=48 ms draw=640 ms (13 ms/phase) err=0x0
+I (168792) m1: page 1 shown, clean, clean in 30
+I (175582) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (175602) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (175782) epdiy: diff: 26ms, draw: 177ms, buffer update: 4ms, total: 207ms
+I (175802) m1: refresh DU-14 opening: phases=14 changed-only poweron=49 ms draw=207 ms (14 ms/phase) err=0x0
+I (176382) epub: /sd/books/Bệnh án của thần linh 2 - Natsukawa Sosuke.epub: 11 chapters, 0 missing, 526028 bytes of text
+I (176392) m1: book: converted to text in 559 ms
+I (176872) reader: opened /sd/books/Bệnh án của thần linh 2 - Natsukawa Sosuke.epub: 526028 bytes, 602 pages, paginated in 479 ms
+I (176872) m1: book: /sd/books/Bệnh án của thần linh 2 - Natsukawa Sosuke.epub, page 1 of 602
+I (176952) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (176972) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (176972) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (177592) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (177602) m1: refresh page clean GC16-48: phases=48 full poweron=49 ms draw=640 ms (13 ms/phase) err=0x0
+I (177602) m1: page 1 shown, clean, clean in 30
+I (184592) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (184612) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (184792) epdiy: diff: 26ms, draw: 177ms, buffer update: 3ms, total: 206ms
+I (184802) m1: refresh DU-14 opening: phases=14 changed-only poweron=49 ms draw=206 ms (14 ms/phase) err=0x0
+I (185762) epub: /sd/books/Bố Già - Mario Puzo.epub: 47 chapters, 0 missing, 1029598 bytes of text
+I (185772) m1: book: converted to text in 938 ms
+I (186532) reader: opened /sd/books/Bố Già - Mario Puzo.epub: 1029598 bytes, 1108 pages, paginated in 755 ms
+I (186532) m1: book: /sd/books/Bố Già - Mario Puzo.epub, page 1 of 1108
+I (186612) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (186632) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (186632) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (187252) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (187262) m1: refresh page clean GC16-48: phases=48 full poweron=46 ms draw=640 ms (13 ms/phase) err=0x0
+I (187262) m1: page 1 shown, clean, clean in 30
+I (193612) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (193632) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (193812) EpdStack: epd_prep core=0 min_free=3560/4096B (86%) used_peak=536B reserve=820B OK
+I (193812) EpdStack: epd_prep core=1 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (193822) epdiy: diff: 26ms, draw: 178ms, buffer update: 6ms, total: 210ms
+I (193832) m1: refresh DU-14 opening: phases=14 changed-only poweron=49 ms draw=210 ms (15 ms/phase) err=0x0
+I (194222) epub: /sd/books/Bức Tranh Kỳ Quái - Strange Pictures - Uketsu.epub: 8 chapters, 0 missing, 394896 bytes of text
+I (194232) m1: book: converted to text in 370 ms
+I (194632) reader: opened /sd/books/Bức Tranh Kỳ Quái - Strange Pictures - Uketsu.epub: 394896 bytes, 436 pages, paginated in 399 ms
+I (194642) m1: book: /sd/books/Bức Tranh Kỳ Quái - Strange Pictures - Uketsu.epub, page 1 of 436
+I (194732) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (194752) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (194752) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (195372) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (195382) m1: refresh page clean GC16-48: phases=48 full poweron=44 ms draw=640 ms (13 ms/phase) err=0x0
+I (195382) m1: page 1 shown, clean, clean in 30
+I (202632) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (202652) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (202842) epdiy: diff: 26ms, draw: 177ms, buffer update: 8ms, total: 211ms
+I (202852) m1: refresh DU-14 opening: phases=14 changed-only poweron=49 ms draw=211 ms (15 ms/phase) err=0x0
+I (203822) epub: /sd/books/Chuyện Người Tùy Nữ - Margaret Atwood.epub: 48 chapters, 0 missing, 653486 bytes of text
+I (203832) m1: book: converted to text in 949 ms
+I (204392) reader: opened /sd/books/Chuyện Người Tùy Nữ - Margaret Atwood.epub: 653486 bytes, 664 pages, paginated in 553 ms
+I (204392) m1: book: /sd/books/Chuyện Người Tùy Nữ - Margaret Atwood.epub, page 1 of 664
+I (204482) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (204502) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (204502) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (205122) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (205132) m1: refresh page clean GC16-48: phases=48 full poweron=41 ms draw=640 ms (13 ms/phase) err=0x0
+I (205132) m1: page 1 shown, clean, clean in 30
+I (211662) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (211682) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (211872) epdiy: diff: 26ms, draw: 177ms, buffer update: 7ms, total: 210ms
+I (211882) m1: refresh DU-14 opening: phases=14 changed-only poweron=48 ms draw=210 ms (15 ms/phase) err=0x0
+I (212632) epub: /sd/books/Con Đường Chẳng Mấy Ai Đi - M.D. Morgan Scott Peck.epub: 11 chapters, 0 missing, 882869 bytes of text
+I (212642) m1: book: converted to text in 731 ms
+I (213402) reader: opened /sd/books/Con Đường Chẳng Mấy Ai Đi - M.D. Morgan Scott Peck.epub: 882869 bytes, 786 pages, paginated in 756 ms
+I (213402) m1: book: /sd/books/Con Đường Chẳng Mấy Ai Đi - M.D. Morgan Scott Peck.epub, page 1 of 786
+I (213492) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (213512) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (213512) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (214132) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (214142) m1: refresh page clean GC16-48: phases=48 full poweron=48 ms draw=640 ms (13 ms/phase) err=0x0
+I (214142) m1: page 1 shown, clean, clean in 30
+I (220692) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (220712) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (220892) epdiy: diff: 26ms, draw: 177ms, buffer update: 4ms, total: 207ms
+I (220912) m1: refresh DU-14 opening: phases=14 changed-only poweron=49 ms draw=207 ms (14 ms/phase) err=0x0
+I (223942) epub: /sd/books/Cuốn theo chiều gió - Margaret Mitchell.epub: 189 chapters, 0 missing, 3240709 bytes of text
+I (223952) m1: book: converted to text in 3007 ms
+I (226182) reader: opened /sd/books/Cuốn theo chiều gió - Margaret Mitchell.epub: 3240709 bytes, 3266 pages, paginated in 2231 ms
+I (226192) m1: book: /sd/books/Cuốn theo chiều gió - Margaret Mitchell.epub, page 1 of 3266
+I (226272) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (226292) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (226292) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (226912) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (226922) m1: refresh page clean GC16-48: phases=48 full poweron=47 ms draw=640 ms (13 ms/phase) err=0x0
+I (226922) m1: page 1 shown, clean, clean in 30
+I (229712) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (229732) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (229922) epdiy: diff: 26ms, draw: 177ms, buffer update: 5ms, total: 208ms
+I (229932) m1: refresh DU-14 opening: phases=14 changed-only poweron=48 ms draw=208 ms (14 ms/phase) err=0x0
+I (230392) epub: /sd/books/Dám Hạnh Phúc - Kishimi Ichiro.epub: 57 chapters, 0 missing, 387370 bytes of text
+I (230402) m1: book: converted to text in 436 ms
+I (230792) reader: opened /sd/books/Dám Hạnh Phúc - Kishimi Ichiro.epub: 387370 bytes, 483 pages, paginated in 386 ms
+I (230792) m1: book: /sd/books/Dám Hạnh Phúc - Kishimi Ichiro.epub, page 1 of 483
+I (230872) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (230892) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (230892) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (231512) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (231522) m1: refresh page clean GC16-48: phases=48 full poweron=48 ms draw=640 ms (13 ms/phase) err=0x0
+I (231522) m1: page 1 shown, clean, clean in 30
+I (238732) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (238752) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (238932) epdiy: diff: 26ms, draw: 177ms, buffer update: 4ms, total: 207ms
+I (238952) m1: refresh DU-14 opening: phases=14 changed-only poweron=48 ms draw=207 ms (14 ms/phase) err=0x0
+I (239932) epub: /sd/books/Định Mệnh Chiến Tranh.epub: 24 chapters, 0 missing, 1028235 bytes of text
+I (239932) m1: book: converted to text in 953 ms
+I (240752) reader: opened /sd/books/Định Mệnh Chiến Tranh.epub: 1028235 bytes, 952 pages, paginated in 808 ms
+I (240752) m1: book: /sd/books/Định Mệnh Chiến Tranh.epub, page 1 of 952
+I (240832) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (240852) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (240852) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (241472) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (241482) m1: refresh page clean GC16-48: phases=48 full poweron=50 ms draw=640 ms (13 ms/phase) err=0x0
+I (241482) m1: page 1 shown, clean, clean in 30
+I (247752) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (247772) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (247952) epdiy: diff: 26ms, draw: 177ms, buffer update: 3ms, total: 206ms
+I (247962) m1: refresh DU-14 opening: phases=14 changed-only poweron=48 ms draw=206 ms (14 ms/phase) err=0x0
+I (248502) epub: /sd/books/Đời Sống Bí Ẩn Của Cây - Peter Wohlleben.epub: 42 chapters, 0 missing, 533404 bytes of text
+I (248502) m1: book: converted to text in 511 ms
+I (249002) reader: opened /sd/books/Đời Sống Bí Ẩn Của Cây - Peter Wohlleben.epub: 533404 bytes, 499 pages, paginated in 497 ms
+I (249012) m1: book: /sd/books/Đời Sống Bí Ẩn Của Cây - Peter Wohlleben.epub, page 1 of 499
+I (249092) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (249112) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (249112) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (249732) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (249742) m1: refresh page clean GC16-48: phases=48 full poweron=46 ms draw=640 ms (13 ms/phase) err=0x0
+I (249742) m1: page 1 shown, clean, clean in 30
+I (256752) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (256772) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (256952) EpdStack: epd_prep core=0 min_free=3560/4096B (86%) used_peak=536B reserve=820B OK
+I (256952) EpdStack: epd_prep core=1 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (256962) epdiy: diff: 26ms, draw: 178ms, buffer update: 5ms, total: 209ms
+I (256972) m1: refresh DU-14 opening: phases=14 changed-only poweron=48 ms draw=209 ms (14 ms/phase) err=0x0
+I (257422) epub: /sd/books/Đúng Việc - Giản Tư Trung.epub: 35 chapters, 0 missing, 463114 bytes of text
+I (257422) m1: book: converted to text in 422 ms
+I (257832) reader: opened /sd/books/Đúng Việc - Giản Tư Trung.epub: 463114 bytes, 449 pages, paginated in 402 ms
+I (257832) m1: book: /sd/books/Đúng Việc - Giản Tư Trung.epub, page 1 of 449
+I (257912) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (257932) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (257932) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (258552) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (258562) m1: refresh page clean GC16-48: phases=48 full poweron=50 ms draw=640 ms (13 ms/phase) err=0x0
+I (258562) m1: page 1 shown, clean, clean in 30
+I (265772) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (265792) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (265972) epdiy: diff: 26ms, draw: 177ms, buffer update: 3ms, total: 206ms
+I (265982) m1: refresh DU-14 opening: phases=14 changed-only poweron=47 ms draw=206 ms (14 ms/phase) err=0x0
+I (266392) epub: /sd/books/HAI MẶT CỦA GIA ĐÌNH - Choi Kwang Hyun.epub: 11 chapters, 0 missing, 449516 bytes of text
+I (266392) m1: book: converted to text in 381 ms
+I (266842) reader: opened /sd/books/HAI MẶT CỦA GIA ĐÌNH - Choi Kwang Hyun.epub: 449516 bytes, 415 pages, paginated in 439 ms
+I (266842) m1: book: /sd/books/HAI MẶT CỦA GIA ĐÌNH - Choi Kwang Hyun.epub, page 1 of 415
+I (266922) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (266942) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (266942) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (267562) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (267572) m1: refresh page clean GC16-48: phases=48 full poweron=50 ms draw=640 ms (13 ms/phase) err=0x0
+I (267572) m1: page 1 shown, clean, clean in 30
+I (274802) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (274822) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (275002) epdiy: diff: 26ms, draw: 177ms, buffer update: 3ms, total: 206ms
+I (275012) m1: refresh DU-14 opening: phases=14 changed-only poweron=47 ms draw=206 ms (14 ms/phase) err=0x0
+I (276292) epub: /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub: 74 chapters, 0 missing, 1223008 bytes of text
+I (276302) m1: book: converted to text in 1258 ms
+I (277222) reader: opened /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub: 1223008 bytes, 1292 pages, paginated in 911 ms
+I (277222) m1: book: /sd/books/Hai Số Phận - Jeffrey Archer & Nguyễn Việt Hải .epub, page 1 of 1292
+I (277312) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (277332) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (277332) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (277952) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (277962) m1: refresh page clean GC16-48: phases=48 full poweron=48 ms draw=640 ms (13 ms/phase) err=0x0
+I (277962) m1: page 1 shown, clean, clean in 30
+I (283832) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (283852) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (284042) epdiy: diff: 26ms, draw: 177ms, buffer update: 6ms, total: 209ms
+I (284052) m1: refresh DU-14 opening: phases=14 changed-only poweron=47 ms draw=210 ms (15 ms/phase) err=0x0
+I (292092) epub: /sd/books/Harry Potter - J.K. Rowling.epub: 285 chapters, 0 missing, 9208594 bytes of text
+I (292092) m1: book: converted to text in 8014 ms
+I (298372) reader: opened /sd/books/Harry Potter - J.K. Rowling.epub: 9208594 bytes, 10138 pages, paginated in 6266 ms
+I (298372) m1: book: /sd/books/Harry Potter - J.K. Rowling.epub, page 1 of 10138
+I (298452) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (298472) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (298472) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (299092) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (299102) m1: refresh page clean GC16-48: phases=48 full poweron=49 ms draw=640 ms (13 ms/phase) err=0x0
+I (299102) m1: page 1 shown, clean, clean in 30
+I (299212) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (299232) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (299412) epdiy: diff: 26ms, draw: 177ms, buffer update: 4ms, total: 207ms
+I (299432) m1: refresh DU-14 opening: phases=14 changed-only poweron=66 ms draw=207 ms (14 ms/phase) err=0x0
+I (300432) epub: /sd/books/Hoảng Loạn, Hỗn Loạn Và Cuồng Loạn - Robert Z.Aliber.epub: 18 chapters, 0 missing, 1009827 bytes of text
+I (300442) m1: book: converted to text in 880 ms
+I (301282) reader: opened /sd/books/Hoảng Loạn, Hỗn Loạn Và Cuồng Loạn - Robert Z.Aliber.epub: 1009827 bytes, 929 pages, paginated in 830 ms
+I (301282) m1: book: /sd/books/Hoảng Loạn, Hỗn Loạn Và Cuồng Loạn - Robert Z.Aliber.epub, page 1 of 929
+I (301362) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (301382) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (301382) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (302002) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (302012) m1: refresh page clean GC16-48: phases=48 full poweron=42 ms draw=640 ms (13 ms/phase) err=0x0
+I (302012) m1: page 1 shown, clean, clean in 30
+I (302122) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (302142) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (302332) epdiy: diff: 26ms, draw: 177ms, buffer update: 6ms, total: 209ms
+I (302342) m1: refresh DU-14 opening: phases=14 changed-only poweron=66 ms draw=209 ms (14 ms/phase) err=0x0
+I (302572) epub: /sd/books/Hoàng Tử Bé - Antoin.epub: 31 chapters, 0 missing, 115957 bytes of text
+I (302572) m1: book: converted to text in 202 ms
+I (302762) reader: opened /sd/books/Hoàng Tử Bé - Antoin.epub: 115957 bytes, 144 pages, paginated in 177 ms
+I (302762) m1: book: /sd/books/Hoàng Tử Bé - Antoin.epub, page 1 of 144
+I (302842) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (302862) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (302862) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (303482) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (303492) m1: refresh page clean GC16-48: phases=48 full poweron=44 ms draw=640 ms (13 ms/phase) err=0x0
+I (303492) m1: page 1 shown, clean, clean in 30
+I (310902) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (310922) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (311112) epdiy: diff: 26ms, draw: 177ms, buffer update: 6ms, total: 209ms
+I (311122) m1: refresh DU-14 opening: phases=14 changed-only poweron=47 ms draw=209 ms (14 ms/phase) err=0x0
+I (311662) epub: /sd/books/Khi Đàn Sếu Bay Về Phương Nam - Lisa Ridzén.epub: 116 chapters, 0 missing, 443070 bytes of text
+I (311672) m1: book: converted to text in 516 ms
+I (312082) reader: opened /sd/books/Khi Đàn Sếu Bay Về Phương Nam - Lisa Ridzén.epub: 443070 bytes, 535 pages, paginated in 403 ms
+I (312082) m1: book: /sd/books/Khi Đàn Sếu Bay Về Phương Nam - Lisa Ridzén.epub, page 1 of 535
+I (312162) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (312182) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (312182) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (312802) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (312812) m1: refresh page clean GC16-48: phases=48 full poweron=45 ms draw=640 ms (13 ms/phase) err=0x0
+I (312812) m1: page 1 shown, clean, clean in 30
+I (319922) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (319942) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (320122) EpdStack: epd_prep core=0 min_free=3560/4096B (86%) used_peak=536B reserve=820B OK
+I (320122) EpdStack: epd_prep core=1 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (320132) epdiy: diff: 26ms, draw: 178ms, buffer update: 5ms, total: 209ms
+I (320142) m1: refresh DU-14 opening: phases=14 changed-only poweron=46 ms draw=209 ms (14 ms/phase) err=0x0
+I (321022) epub: /sd/books/Làm Cha Mẹ Tỉnh Thức - Shefali Tsabary.epub: 112 chapters, 0 missing, 607007 bytes of text
+I (321022) m1: book: converted to text in 853 ms
+I (321512) reader: opened /sd/books/Làm Cha Mẹ Tỉnh Thức - Shefali Tsabary.epub: 607007 bytes, 630 pages, paginated in 480 ms
+I (321512) m1: book: /sd/books/Làm Cha Mẹ Tỉnh Thức - Shefali Tsabary.epub, page 1 of 630
+I (321592) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (321612) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (321612) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (322232) epdiy: full diff: 26ms, draw: 606ms, buffer update: 8ms, total: 640ms
+I (322242) m1: refresh page clean GC16-48: phases=48 full poweron=48 ms draw=640 ms (13 ms/phase) err=0x0
+I (322242) m1: page 1 shown, clean, clean in 30
+I (328932) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (328952) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (329132) epdiy: diff: 26ms, draw: 177ms, buffer update: 4ms, total: 207ms
+I (329152) m1: refresh DU-14 opening: phases=14 changed-only poweron=46 ms draw=208 ms (14 ms/phase) err=0x0
+I (330232) epub: /sd/books/Làm Sao Để Che Giấu Một Đế Quốc - Daniel Immerwahr.epub: 36 chapters, 0 missing, 1259701 bytes of text
+I (330232) m1: book: converted to text in 1050 ms
+I (331262) reader: opened /sd/books/Làm Sao Để Che Giấu Một Đế Quốc - Daniel Immerwahr.epub: 1259701 bytes, 1221 pages, paginated in 1018 ms
+I (331262) m1: book: /sd/books/Làm Sao Để Che Giấu Một Đế Quốc - Daniel Immerwahr.epub, page 1 of 1221
+I (331332) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (331352) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (331352) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (331972) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (331982) m1: refresh page clean GC16-48: phases=48 full poweron=41 ms draw=640 ms (13 ms/phase) err=0x0
+I (331982) m1: page 1 shown, clean, clean in 30
+I (337952) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (337972) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (338152) epdiy: diff: 26ms, draw: 177ms, buffer update: 3ms, total: 206ms
+I (338162) m1: refresh DU-14 opening: phases=14 changed-only poweron=46 ms draw=206 ms (14 ms/phase) err=0x0
+I (339612) epub: /sd/books/loi hoi dap cua keanu reeves.epub: 82 chapters, 0 missing, 1361618 bytes of text
+I (339622) m1: book: converted to text in 1423 ms
+I (340602) reader: opened /sd/books/loi hoi dap cua keanu reeves.epub: 1361618 bytes, 1521 pages, paginated in 978 ms
+I (340602) m1: book: /sd/books/loi hoi dap cua keanu reeves.epub, page 1 of 1521
+I (340692) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (340712) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (340712) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (341332) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (341342) m1: refresh page clean GC16-48: phases=48 full poweron=50 ms draw=640 ms (13 ms/phase) err=0x0
+I (341342) m1: page 1 shown, clean, clean in 30
+I (346992) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (347012) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (347202) epdiy: diff: 26ms, draw: 177ms, buffer update: 7ms, total: 210ms
+I (347212) m1: refresh DU-14 opening: phases=14 changed-only poweron=46 ms draw=210 ms (15 ms/phase) err=0x0
+I (348332) epub: /sd/books/Mindset - Tâm Lý Học Thành Công - Carol S. Dweck.epub: 134 chapters, 0 missing, 816770 bytes of text
+I (348342) m1: book: converted to text in 1094 ms
+I (348992) reader: opened /sd/books/Mindset - Tâm Lý Học Thành Công - Carol S. Dweck.epub: 816770 bytes, 851 pages, paginated in 650 ms
+I (348992) m1: book: /sd/books/Mindset - Tâm Lý Học Thành Công - Carol S. Dweck.epub, page 1 of 851
+I (349092) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (349112) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (349112) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (349732) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (349742) m1: refresh page clean GC16-48: phases=48 full poweron=50 ms draw=640 ms (13 ms/phase) err=0x0
+I (349742) m1: page 1 shown, clean, clean in 30
+I (356012) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (356032) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (356212) epdiy: diff: 26ms, draw: 177ms, buffer update: 4ms, total: 207ms
+I (356232) m1: refresh DU-14 opening: phases=14 changed-only poweron=46 ms draw=207 ms (14 ms/phase) err=0x0
+I (357392) epub: /sd/books/Ngày Mai Ngày Mai Ngày Mai Nữa - Gabrielle Zevin.epub: 96 chapters, 0 missing, 1127500 bytes of text
+I (357402) m1: book: converted to text in 1136 ms
+I (358322) reader: opened /sd/books/Ngày Mai Ngày Mai Ngày Mai Nữa - Gabrielle Zevin.epub: 1127500 bytes, 1181 pages, paginated in 916 ms
+I (358322) m1: book: /sd/books/Ngày Mai Ngày Mai Ngày Mai Nữa - Gabrielle Zevin.epub, page 1 of 1181
+I (358402) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (358422) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (358422) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (359042) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (359052) m1: refresh page clean GC16-48: phases=48 full poweron=50 ms draw=640 ms (13 ms/phase) err=0x0
+I (359052) m1: page 1 shown, clean, clean in 30
+I (365022) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (365042) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (365222) epdiy: diff: 26ms, draw: 177ms, buffer update: 3ms, total: 206ms
+I (365232) m1: refresh DU-14 opening: phases=14 changed-only poweron=45 ms draw=206 ms (14 ms/phase) err=0x0
+I (365912) epub: /sd/books/Nghệ thuật tinh tế của việc đếch quan tâm - Mark Manson.epub: 135 chapters, 0 missing, 568914 bytes of text
+I (365922) m1: book: converted to text in 652 ms
+I (366462) reader: opened /sd/books/Nghệ thuật tinh tế của việc đếch quan tâm - Mark Manson.epub: 568914 bytes, 594 pages, paginated in 538 ms
+I (366462) m1: book: /sd/books/Nghệ thuật tinh tế của việc đếch quan tâm - Mark Manson.epub, page 1 of 594
+I (366542) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (366562) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (366562) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (367182) epdiy: full diff: 26ms, draw: 606ms, buffer update: 8ms, total: 640ms
+I (367192) m1: refresh page clean GC16-48: phases=48 full poweron=44 ms draw=640 ms (13 ms/phase) err=0x0
+I (367192) m1: page 1 shown, clean, clean in 30
+I (374042) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (374062) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (374242) epdiy: diff: 26ms, draw: 177ms, buffer update: 4ms, total: 207ms
+I (374262) m1: refresh DU-14 opening: phases=14 changed-only poweron=45 ms draw=207 ms (14 ms/phase) err=0x0
+I (374522) epub: /sd/books/Ngôi Nhà Kỳ Quái 1 - Strange house - Uketsu.epub: 8 chapters, 0 missing, 230589 bytes of text
+I (374522) m1: book: converted to text in 232 ms
+I (374802) reader: opened /sd/books/Ngôi Nhà Kỳ Quái 1 - Strange house - Uketsu.epub: 230589 bytes, 256 pages, paginated in 269 ms
+I (374802) m1: book: /sd/books/Ngôi Nhà Kỳ Quái 1 - Strange house - Uketsu.epub, page 1 of 256
+I (374882) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (374902) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (374902) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (375522) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (375532) m1: refresh page clean GC16-48: phases=48 full poweron=49 ms draw=640 ms (13 ms/phase) err=0x0
+I (375532) m1: page 1 shown, clean, clean in 30
+I (383062) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (383082) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (383262) EpdStack: epd_prep core=0 min_free=3560/4096B (86%) used_peak=536B reserve=820B OK
+I (383262) EpdStack: epd_prep core=1 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (383262) epdiy: diff: 26ms, draw: 178ms, buffer update: 2ms, total: 206ms
+I (383272) m1: refresh DU-14 opening: phases=14 changed-only poweron=45 ms draw=207 ms (14 ms/phase) err=0x0
+I (383862) epub: /sd/books/Ngôi Nhà Kỳ Quái 2 - Stranger Building - Uketsu.epub: 38 chapters, 0 missing, 472219 bytes of text
+I (383862) m1: book: converted to text in 562 ms
+I (384332) reader: opened /sd/books/Ngôi Nhà Kỳ Quái 2 - Stranger Building - Uketsu.epub: 472219 bytes, 515 pages, paginated in 461 ms
+I (384332) m1: book: /sd/books/Ngôi Nhà Kỳ Quái 2 - Stranger Building - Uketsu.epub, page 1 of 515
+I (384432) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (384452) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (384452) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (385072) epdiy: full diff: 26ms, draw: 606ms, buffer update: 8ms, total: 640ms
+I (385082) m1: refresh page clean GC16-48: phases=48 full poweron=43 ms draw=640 ms (13 ms/phase) err=0x0
+I (385082) m1: page 1 shown, clean, clean in 30
+I (392092) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (392112) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (392302) epdiy: diff: 26ms, draw: 177ms, buffer update: 6ms, total: 209ms
+I (392312) m1: refresh DU-14 opening: phases=14 changed-only poweron=45 ms draw=209 ms (14 ms/phase) err=0x0
+I (393272) epub: /sd/books/Nhân Loại - Một Lịch Sử Tràn Đầy Hi Vọng - Rutger Bregman.epub: 32 chapters, 0 missing, 1068182 bytes of text
+I (393282) m1: book: converted to text in 939 ms
+I (394122) reader: opened /sd/books/Nhân Loại - Một Lịch Sử Tràn Đầy Hi Vọng - Rutger Bregman.epub: 1068182 bytes, 1078 pages, paginated in 830 ms
+I (394122) m1: book: /sd/books/Nhân Loại - Một Lịch Sử Tràn Đầy Hi Vọng - Rutger Bregman.epub, page 1 of 1078
+I (394202) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (394222) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (394222) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (394842) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (394852) m1: refresh page clean GC16-48: phases=48 full poweron=47 ms draw=640 ms (13 ms/phase) err=0x0
+I (394852) m1: page 1 shown, clean, clean in 30
+I (401122) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (401142) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (401332) epdiy: diff: 26ms, draw: 177ms, buffer update: 5ms, total: 208ms
+I (401342) m1: refresh DU-14 opening: phases=14 changed-only poweron=45 ms draw=208 ms (14 ms/phase) err=0x0
+I (402252) epub: /sd/books/Quyền Lực Của Địa Lý - Tim Marshall.epub: 37 chapters, 0 missing, 887589 bytes of text
+I (402262) m1: book: converted to text in 887 ms
+I (402942) reader: opened /sd/books/Quyền Lực Của Địa Lý - Tim Marshall.epub: 887589 bytes, 816 pages, paginated in 671 ms
+I (402942) m1: book: /sd/books/Quyền Lực Của Địa Lý - Tim Marshall.epub, page 1 of 816
+I (403022) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (403042) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (403042) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (403662) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (403672) m1: refresh page clean GC16-48: phases=48 full poweron=48 ms draw=640 ms (13 ms/phase) err=0x0
+I (403672) m1: page 1 shown, clean, clean in 30
+I (410142) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (410162) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (410342) epdiy: diff: 26ms, draw: 177ms, buffer update: 3ms, total: 206ms
+I (410352) m1: refresh DU-14 opening: phases=14 changed-only poweron=45 ms draw=206 ms (14 ms/phase) err=0x0
+I (411082) epub: /sd/books/Rừng Na-uy - Haruki Murakami.epub: 15 chapters, 0 missing, 855749 bytes of text
+I (411082) m1: book: converted to text in 700 ms
+I (411752) reader: opened /sd/books/Rừng Na-uy - Haruki Murakami.epub: 855749 bytes, 862 pages, paginated in 657 ms
+I (411752) m1: book: /sd/books/Rừng Na-uy - Haruki Murakami.epub, page 1 of 862
+I (411832) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (411852) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (411852) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (412472) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (412482) m1: refresh page clean GC16-48: phases=48 full poweron=49 ms draw=640 ms (13 ms/phase) err=0x0
+I (412482) m1: page 1 shown, clean, clean in 30
+I (419172) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (419192) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (419372) epdiy: diff: 26ms, draw: 177ms, buffer update: 4ms, total: 207ms
+I (419392) m1: refresh DU-14 opening: phases=14 changed-only poweron=45 ms draw=207 ms (14 ms/phase) err=0x0
+I (420502) epub: /sd/books/Sapiens - Lược sử loài người - Yuval Noah Harari.epub: 53 chapters, 0 missing, 1215669 bytes of text
+I (420512) m1: book: converted to text in 1083 ms
+I (421412) reader: opened /sd/books/Sapiens - Lược sử loài người - Yuval Noah Harari.epub: 1215669 bytes, 1142 pages, paginated in 901 ms
+I (421422) m1: book: /sd/books/Sapiens - Lược sử loài người - Yuval Noah Harari.epub, page 1 of 1142
+I (421502) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (421522) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (421522) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (422142) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (422152) m1: refresh page clean GC16-48: phases=48 full poweron=47 ms draw=640 ms (13 ms/phase) err=0x0
+I (422152) m1: page 1 shown, clean, clean in 30
+I (428182) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (428202) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (428382) epdiy: diff: 26ms, draw: 177ms, buffer update: 4ms, total: 207ms
+I (428402) m1: refresh DU-14 opening: phases=14 changed-only poweron=44 ms draw=208 ms (14 ms/phase) err=0x0
+I (428942) epub: /sd/books/Starbucks - Tôi đã tìm thấy ánh sáng - Michael Gates Gill.epub: 15 chapters, 0 missing, 609256 bytes of text
+I (428942) m1: book: converted to text in 511 ms
+I (429512) reader: opened /sd/books/Starbucks - Tôi đã tìm thấy ánh sáng - Michael Gates Gill.epub: 609256 bytes, 616 pages, paginated in 560 ms
+I (429512) m1: book: /sd/books/Starbucks - Tôi đã tìm thấy ánh sáng - Michael Gates Gill.epub, page 1 of 616
+I (429602) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (429622) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (429622) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (430242) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (430252) m1: refresh page clean GC16-48: phases=48 full poweron=45 ms draw=640 ms (13 ms/phase) err=0x0
+I (430252) m1: page 1 shown, clean, clean in 30
+I (437222) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (437242) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (437432) epdiy: diff: 26ms, draw: 177ms, buffer update: 7ms, total: 210ms
+I (437442) m1: refresh DU-14 opening: phases=14 changed-only poweron=44 ms draw=210 ms (15 ms/phase) err=0x0
+I (437862) epub: /sd/books/Ta Bat Dau Cuoc Doi Moi, Khi Nhan Ra Minh Chi Song Mot Lan - Raphaëlle Giordano.epub: 45 chapters, 0 missing, 390803 bytes of text
+I (437872) m1: book: converted to text in 394 ms
+I (438292) reader: opened /sd/books/Ta Bat Dau Cuoc Doi Moi, Khi Nhan Ra Minh Chi Song Mot Lan - Raphaëlle Giordano.epub: 390803 bytes, 419 pages, paginated in 412 ms
+I (438292) m1: book: /sd/books/Ta Bat Dau Cuoc Doi Moi, Khi Nhan Ra Minh Chi Song Mot Lan - Raphaëlle Giordano.epub, page 1 of 419
+I (438372) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (438392) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (438392) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (439012) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (439022) m1: refresh page clean GC16-48: phases=48 full poweron=41 ms draw=640 ms (13 ms/phase) err=0x0
+I (439022) m1: page 1 shown, clean, clean in 30
+I (446232) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (446252) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (446432) EpdStack: epd_prep core=0 min_free=3560/4096B (86%) used_peak=536B reserve=820B OK
+I (446432) EpdStack: epd_prep core=1 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (446442) epdiy: diff: 26ms, draw: 178ms, buffer update: 7ms, total: 211ms
+I (446452) m1: refresh DU-14 opening: phases=14 changed-only poweron=44 ms draw=211 ms (15 ms/phase) err=0x0
+I (450072) epub: /sd/books/TAM THỂ - Lưu Từ Hân.epub: 96 chapters, 0 missing, 4443568 bytes of text
+I (450072) m1: book: converted to text in 3590 ms
+I (453202) reader: opened /sd/books/TAM THỂ - Lưu Từ Hân.epub: 4443568 bytes, 4267 pages, paginated in 3116 ms
+I (453202) m1: book: /sd/books/TAM THỂ - Lưu Từ Hân.epub, page 1 of 4267
+I (453282) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (453302) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (453302) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (453922) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (453932) m1: refresh page clean GC16-48: phases=48 full poweron=47 ms draw=640 ms (13 ms/phase) err=0x0
+I (453932) m1: page 1 shown, clean, clean in 30
+I (455262) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (455282) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (455462) epdiy: diff: 26ms, draw: 177ms, buffer update: 4ms, total: 207ms
+I (455482) m1: refresh DU-14 opening: phases=14 changed-only poweron=44 ms draw=207 ms (14 ms/phase) err=0x0
+I (456302) epub: /sd/books/Thế Giới Để Bán.epub: 20 chapters, 0 missing, 915474 bytes of text
+I (456302) m1: book: converted to text in 789 ms
+I (457022) reader: opened /sd/books/Thế Giới Để Bán.epub: 915474 bytes, 876 pages, paginated in 712 ms
+I (457022) m1: book: /sd/books/Thế Giới Để Bán.epub, page 1 of 876
+I (457102) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (457122) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (457122) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (457742) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (457752) m1: refresh page clean GC16-48: phases=48 full poweron=43 ms draw=640 ms (13 ms/phase) err=0x0
+I (457752) m1: page 1 shown, clean, clean in 30
+I (464282) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (464302) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (464492) epdiy: diff: 26ms, draw: 177ms, buffer update: 6ms, total: 209ms
+I (464502) m1: refresh DU-14 opening: phases=14 changed-only poweron=43 ms draw=209 ms (14 ms/phase) err=0x0
+I (464832) epub: /sd/books/Thế Giới Quả Là Rộng Lớn - Kim Woo Choong.epub: 4 chapters, 0 missing, 350188 bytes of text
+I (464842) m1: book: converted to text in 302 ms
+I (465192) reader: opened /sd/books/Thế Giới Quả Là Rộng Lớn - Kim Woo Choong.epub: 350188 bytes, 326 pages, paginated in 349 ms
+I (465192) m1: book: /sd/books/Thế Giới Quả Là Rộng Lớn - Kim Woo Choong.epub, page 1 of 326
+I (465272) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (465292) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (465292) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (465912) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (465922) m1: refresh page clean GC16-48: phases=48 full poweron=44 ms draw=640 ms (13 ms/phase) err=0x0
+I (465922) m1: page 1 shown, clean, clean in 30
+I (473292) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (473312) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (473502) epdiy: diff: 26ms, draw: 177ms, buffer update: 6ms, total: 209ms
+I (473512) m1: refresh DU-14 opening: phases=14 changed-only poweron=43 ms draw=209 ms (14 ms/phase) err=0x0
+I (473932) epub: /sd/books/Thư cho em - Hoàng Nam Tiến.epub: 31 chapters, 0 missing, 397918 bytes of text
+I (473942) m1: book: converted to text in 393 ms
+I (474352) reader: opened /sd/books/Thư cho em - Hoàng Nam Tiến.epub: 397918 bytes, 416 pages, paginated in 406 ms
+I (474352) m1: book: /sd/books/Thư cho em - Hoàng Nam Tiến.epub, page 1 of 416
+I (474442) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (474462) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (474462) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (475082) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (475092) m1: refresh page clean GC16-48: phases=48 full poweron=50 ms draw=640 ms (13 ms/phase) err=0x0
+I (475092) m1: page 1 shown, clean, clean in 30
+I (482322) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (482342) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (482532) epdiy: diff: 26ms, draw: 177ms, buffer update: 5ms, total: 208ms
+I (482542) m1: refresh DU-14 opening: phases=14 changed-only poweron=43 ms draw=209 ms (14 ms/phase) err=0x0
+I (483122) epub: /sd/books/Tôi Tự Học.epub: 106 chapters, 0 missing, 418224 bytes of text
+I (483132) m1: book: converted to text in 552 ms
+I (483542) reader: opened /sd/books/Tôi Tự Học.epub: 418224 bytes, 468 pages, paginated in 403 ms
+I (483542) m1: book: /sd/books/Tôi Tự Học.epub, page 1 of 468
+I (483622) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (483642) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (483642) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (484262) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (484272) m1: refresh page clean GC16-48: phases=48 full poweron=45 ms draw=640 ms (13 ms/phase) err=0x0
+I (484272) m1: page 1 shown, clean, clean in 30
+I (491342) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (491362) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (491542) epdiy: diff: 26ms, draw: 177ms, buffer update: 4ms, total: 207ms
+I (491562) m1: refresh DU-14 opening: phases=14 changed-only poweron=43 ms draw=207 ms (14 ms/phase) err=0x0
+I (492042) epub: /sd/books/Trà Hoa Nữ - Alexandre Dumas.epub: 28 chapters, 0 missing, 485364 bytes of text
+I (492042) m1: book: converted to text in 448 ms
+I (492462) reader: opened /sd/books/Trà Hoa Nữ - Alexandre Dumas.epub: 485364 bytes, 527 pages, paginated in 409 ms
+I (492462) m1: book: /sd/books/Trà Hoa Nữ - Alexandre Dumas.epub, page 1 of 527
+I (492552) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (492572) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (492572) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (493192) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (493202) m1: refresh page clean GC16-48: phases=48 full poweron=46 ms draw=640 ms (13 ms/phase) err=0x0
+I (493202) m1: page 1 shown, clean, clean in 30
+I (500372) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (500392) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (500582) epdiy: diff: 26ms, draw: 177ms, buffer update: 6ms, total: 209ms
+I (500592) m1: refresh DU-14 opening: phases=14 changed-only poweron=43 ms draw=210 ms (15 ms/phase) err=0x0
+I (501542) epub: /sd/books/Trăm năm cô đơn - Gabriel Garcia Márquez.epub: 26 chapters, 0 missing, 1159014 bytes of text
+I (501552) m1: book: converted to text in 924 ms
+I (502382) reader: opened /sd/books/Trăm năm cô đơn - Gabriel Garcia Márquez.epub: 1159014 bytes, 1050 pages, paginated in 824 ms
+I (502382) m1: book: /sd/books/Trăm năm cô đơn - Gabriel Garcia Márquez.epub, page 1 of 1050
+I (502462) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (502482) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (502482) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (503102) epdiy: full diff: 26ms, draw: 606ms, buffer update: 8ms, total: 640ms
+I (503112) m1: refresh page clean GC16-48: phases=48 full poweron=46 ms draw=640 ms (13 ms/phase) err=0x0
+I (503112) m1: page 1 shown, clean, clean in 30
+I (509382) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (509402) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (509582) EpdStack: epd_prep core=0 min_free=3560/4096B (86%) used_peak=536B reserve=820B OK
+I (509582) EpdStack: epd_prep core=1 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (509592) epdiy: diff: 26ms, draw: 178ms, buffer update: 6ms, total: 210ms
+I (509602) m1: refresh DU-14 opening: phases=14 changed-only poweron=43 ms draw=210 ms (15 ms/phase) err=0x0
+I (510402) epub: /sd/books/Trưởng thành khi yêu.epub: 3 chapters, 0 missing, 837775 bytes of text
+I (510412) m1: book: converted to text in 661 ms
+I (511102) reader: opened /sd/books/Trưởng thành khi yêu.epub: 837775 bytes, 798 pages, paginated in 682 ms
+I (511102) m1: book: /sd/books/Trưởng thành khi yêu.epub, page 1 of 798
+I (511182) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (511202) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (511202) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (511822) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (511832) m1: refresh page clean GC16-48: phases=48 full poweron=41 ms draw=640 ms (13 ms/phase) err=0x0
+I (511832) m1: page 1 shown, clean, clean in 30
+I (518402) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (518422) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (518612) epdiy: diff: 26ms, draw: 177ms, buffer update: 7ms, total: 210ms
+I (518622) m1: refresh DU-14 opening: phases=14 changed-only poweron=43 ms draw=210 ms (15 ms/phase) err=0x0
+I (519322) epub: /sd/books/Tự Do Đầu Tiên Và Cuối Cùng - Jiddu Krishnamurti.epub: 6 chapters, 0 missing, 891909 bytes of text
+I (519332) m1: book: converted to text in 671 ms
+I (520052) reader: opened /sd/books/Tự Do Đầu Tiên Và Cuối Cùng - Jiddu Krishnamurti.epub: 891909 bytes, 772 pages, paginated in 715 ms
+I (520052) m1: book: /sd/books/Tự Do Đầu Tiên Và Cuối Cùng - Jiddu Krishnamurti.epub, page 1 of 772
+I (520142) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (520162) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (520162) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (520782) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (520792) m1: refresh page clean GC16-48: phases=48 full poweron=43 ms draw=640 ms (13 ms/phase) err=0x0
+I (520792) m1: page 1 shown, clean, clean in 30
+I (527422) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (527442) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (527632) epdiy: diff: 26ms, draw: 177ms, buffer update: 8ms, total: 211ms
+I (527642) m1: refresh DU-14 opening: phases=14 changed-only poweron=43 ms draw=211 ms (15 ms/phase) err=0x0
+I (528422) epub: /sd/books/Tương Lai Của Địa Lý - Tim Marshall.epub: 53 chapters, 0 missing, 594212 bytes of text
+I (528422) m1: book: converted to text in 747 ms
+I (528982) reader: opened /sd/books/Tương Lai Của Địa Lý - Tim Marshall.epub: 594212 bytes, 622 pages, paginated in 555 ms
+I (528992) m1: book: /sd/books/Tương Lai Của Địa Lý - Tim Marshall.epub, page 1 of 622
+I (529072) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (529092) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (529092) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (529712) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (529722) m1: refresh page clean GC16-48: phases=48 full poweron=43 ms draw=640 ms (13 ms/phase) err=0x0
+I (529722) m1: page 1 shown, clean, clean in 30
+I (536452) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (536472) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (536662) epdiy: diff: 26ms, draw: 177ms, buffer update: 5ms, total: 208ms
+I (536672) m1: refresh DU-14 opening: phases=14 changed-only poweron=42 ms draw=208 ms (14 ms/phase) err=0x0
+I (537552) epub: /sd/books/Vòng Quoanh Thế Giới Qua 20 Ngôn Ngữ.epub: 28 chapters, 0 missing, 958201 bytes of text
+I (537552) m1: book: converted to text in 849 ms
+I (538512) reader: opened /sd/books/Vòng Quoanh Thế Giới Qua 20 Ngôn Ngữ.epub: 958201 bytes, 919 pages, paginated in 953 ms
+I (538522) m1: book: /sd/books/Vòng Quoanh Thế Giới Qua 20 Ngôn Ngữ.epub, page 1 of 919
+I (538612) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (538632) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (538632) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (539252) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (539262) m1: refresh page clean GC16-48: phases=48 full poweron=40 ms draw=640 ms (13 ms/phase) err=0x0
+I (539262) m1: page 1 shown, clean, clean in 30
+I (545452) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (545472) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (545662) epdiy: diff: 26ms, draw: 177ms, buffer update: 8ms, total: 211ms
+I (545672) m1: refresh DU-14 opening: phases=14 changed-only poweron=42 ms draw=211 ms (15 ms/phase) err=0x0
+I (546112) epub: /sd/books/Vòng Xoáy Đi Lên - Alex Krob.epub: 22 chapters, 0 missing, 458074 bytes of text
+I (546112) m1: book: converted to text in 408 ms
+I (546572) reader: opened /sd/books/Vòng Xoáy Đi Lên - Alex Krob.epub: 458074 bytes, 436 pages, paginated in 452 ms
+I (546582) m1: book: /sd/books/Vòng Xoáy Đi Lên - Alex Krob.epub, page 1 of 436
+I (546712) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (546732) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (546732) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (547352) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (547362) m1: refresh page clean GC16-48: phases=48 full poweron=48 ms draw=640 ms (13 ms/phase) err=0x0
+I (547362) m1: page 1 shown, clean, clean in 30
+I (554472) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (554492) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (554672) epdiy: diff: 26ms, draw: 177ms, buffer update: 3ms, total: 206ms
+I (554682) m1: refresh DU-14 opening: phases=14 changed-only poweron=42 ms draw=206 ms (14 ms/phase) err=0x0
+I (555022) epub: /sd/books/Yêu Những Điều Không Hoàn Hảo - Hae Min.epub: 30 chapters, 0 missing, 292119 bytes of text
+I (555022) m1: book: converted to text in 307 ms
+I (555372) reader: opened /sd/books/Yêu Những Điều Không Hoàn Hảo - Hae Min.epub: 292119 bytes, 363 pages, paginated in 343 ms
+I (555372) m1: book: /sd/books/Yêu Những Điều Không Hoàn Hảo - Hae Min.epub, page 1 of 363
+I (555462) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (555482) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (555482) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (556102) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (556112) m1: refresh page clean GC16-48: phases=48 full poweron=47 ms draw=640 ms (13 ms/phase) err=0x0
+I (556112) m1: page 1 shown, clean, clean in 30
+I (563482) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (563502) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (563682) epdiy: diff: 26ms, draw: 177ms, buffer update: 3ms, total: 206ms
+I (563692) m1: refresh DU-14 opening: phases=14 changed-only poweron=42 ms draw=206 ms (14 ms/phase) err=0x0
+I (564112) epub: /sd/books/Tâm lý học đám đông.epub: 15 chapters, 0 missing, 403853 bytes of text
+I (564112) m1: book: converted to text in 387 ms
+I (564502) reader: opened /sd/books/Tâm lý học đám đông.epub: 403853 bytes, 371 pages, paginated in 382 ms
+I (564502) m1: book: /sd/books/Tâm lý học đám đông.epub, page 1 of 371
+I (564582) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (564602) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (564602) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (565222) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (565232) m1: refresh page clean GC16-48: phases=48 full poweron=49 ms draw=640 ms (13 ms/phase) err=0x0
+I (565232) m1: page 1 shown, clean, clean in 30
+I (572522) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (572542) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (572722) EpdStack: epd_prep core=0 min_free=3560/4096B (86%) used_peak=536B reserve=820B OK
+I (572722) EpdStack: epd_prep core=1 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (572722) epdiy: diff: 26ms, draw: 178ms, buffer update: 2ms, total: 206ms
+I (572732) m1: refresh DU-14 opening: phases=14 changed-only poweron=41 ms draw=206 ms (14 ms/phase) err=0x0
+I (572992) epub: /sd/books/Hoang Tu Be (Bui Giang dich) - Antoine de Saint-Exupery.epub: 35 chapters, 0 missing, 145788 bytes of text
+I (573002) m1: book: converted to text in 233 ms
+I (573222) reader: opened /sd/books/Hoang Tu Be (Bui Giang dich) - Antoine de Saint-Exupery.epub: 145788 bytes, 183 pages, paginated in 211 ms
+I (573222) m1: book: /sd/books/Hoang Tu Be (Bui Giang dich) - Antoine de Saint-Exupery.epub, page 1 of 183
+I (573312) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (573332) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (573332) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (573952) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (573962) m1: refresh page clean GC16-48: phases=48 full poweron=50 ms draw=640 ms (13 ms/phase) err=0x0
+I (573962) m1: page 1 shown, clean, clean in 30
+I (581532) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (581552) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (581742) epdiy: diff: 26ms, draw: 177ms, buffer update: 6ms, total: 209ms
+I (581752) m1: refresh DU-14 opening: phases=14 changed-only poweron=41 ms draw=209 ms (14 ms/phase) err=0x0
+I (583392) reader: opened /sd/books/Phong Thần Diễn Nghĩa - Hứa Trọng Lâm.epub: 2345370 bytes, 2673 pages, paginated in 1630 ms
+I (583392) m1: book: /sd/books/Phong Thần Diễn Nghĩa - Hứa Trọng Lâm.epub, page 1 of 2673
+I (583482) epd_eink4p: TPS PowerOn ok vcom=1600 mV
+I (583502) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (583502) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (584122) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (584132) m1: refresh page clean GC16-48: phases=48 full poweron=49 ms draw=640 ms (13 ms/phase) err=0x0
+I (584132) m1: page 1 shown, clean, clean in 30

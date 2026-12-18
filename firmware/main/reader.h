@@ -5,8 +5,9 @@
 #include <stdio.h>
 
 // Nhận một file TXT UTF-8 đã mở (bộ đọc giữ và tự đóng) và dàn trang; path chỉ để ghi log.
+// index_path (có thể NULL): nơi lưu bảng trang, để lần mở sau khỏi dàn trang lại.
 // Trả về false nếu f là NULL hoặc file không phải UTF-8.
-bool reader_open(FILE *f, const char *path);
+bool reader_open(FILE *f, const char *path, const char *index_path);
 
 int reader_page_count(void);
 long reader_page_offset(int page);       // vị trí byte đầu trang; trang đếm từ 0

@@ -147,6 +147,13 @@ static long layout_page(long start, uint8_t *fb) {
             c = rd_char();
             if (c == '\n') {
                 para_break = true;
+            } else if (c == '\f') {
+                // Sang trang (hết chương), trừ khi trang này còn trống.
+                if (n_words > 0 || y > TOP) {
+                    flush_line(fb, y, false);
+                    return rd_tell();
+                }
+                para_break = false;
             } else if (!is_space(c)) {
                 break;
             }
@@ -200,7 +207,37 @@ static long layout_page(long start, uint8_t *fb) {
 static long *pages;
 static int n_pages;
 
-bool reader_open(FILE *f, const char *path) {
+// Bảng trang lưu trên thẻ: phần đầu rồi các vị trí byte. Đổi cách dàn trang thì tăng số phiên bản.
+typedef struct {
+    uint32_t magic, layout, text_size, pages;
+} index_header_t;
+#define INDEX_MAGIC 0x58444952u  // "RIDX"
+#define INDEX_LAYOUT ((1u << 24) | (READER_FONT_PX << 16) | (MARGIN << 8) | (LINE_H & 0xFF))
+
+static bool index_load(const char *index_path, uint32_t text_size) {
+    FILE *f = fopen(index_path, "rb");
+    if (f == NULL) return false;
+    index_header_t head;
+    bool ok = fread(&head, sizeof(head), 1, f) == 1 && head.magic == INDEX_MAGIC && head.layout == INDEX_LAYOUT &&
+              head.text_size == text_size && head.pages > 0 && head.pages < 1000000;
+    if (ok) {
+        pages = malloc(head.pages * sizeof(long));
+        ok = pages != NULL && fread(pages, sizeof(long), head.pages, f) == head.pages;
+        n_pages = ok ? (int)head.pages : 0;
+    }
+    fclose(f);
+    return ok;
+}
+
+static void index_save(const char *index_path, uint32_t text_size) {
+    FILE *f = fopen(index_path, "wb");
+    if (f == NULL) return;
+    const index_header_t head = {INDEX_MAGIC, INDEX_LAYOUT, text_size, (uint32_t)n_pages};
+    const bool ok = fwrite(&head, sizeof(head), 1, f) == 1 && fwrite(pages, sizeof(long), (size_t)n_pages, f) == (size_t)n_pages;
+    if (fclose(f) != 0 || !ok) remove(index_path);
+}
+
+bool reader_open(FILE *f, const char *path, const char *index_path) {
     if (file) fclose(file);
     free(pages);
     pages = NULL;
@@ -223,18 +260,30 @@ bool reader_open(FILE *f, const char *path) {
     space_w = advance_of(' ');
 
     const int64_t t0 = esp_timer_get_time();
-    int capacity = 0;
-    for (long off = 0; off >= 0; off = layout_page(off, NULL)) {
-        if (n_pages == capacity) {
-            capacity = capacity ? capacity * 2 : 256;
-            long *grown = realloc(pages, (size_t)capacity * sizeof(long));
-            if (grown == NULL) break;
-            pages = grown;
+    fseek(file, 0, SEEK_END);
+    const uint32_t text_size = (uint32_t)ftell(file);
+    buf_pos = 0;
+    buf_len = buf_i = 0;
+    fseek(file, 0, SEEK_SET);
+    const bool from_index = index_path != NULL && index_load(index_path, text_size);
+    if (!from_index) {
+        free(pages);
+        pages = NULL;
+        n_pages = 0;
+        int capacity = 0;
+        for (long off = 0; off >= 0; off = layout_page(off, NULL)) {
+            if (n_pages == capacity) {
+                capacity = capacity ? capacity * 2 : 256;
+                long *grown = realloc(pages, (size_t)capacity * sizeof(long));
+                if (grown == NULL) break;
+                pages = grown;
+            }
+            pages[n_pages++] = off;
         }
-        pages[n_pages++] = off;
+        if (index_path != NULL && n_pages > 0) index_save(index_path, text_size);
     }
-    ESP_LOGI(TAG, "opened %s: %ld bytes, %d pages, paginated in %d ms", path, rd_tell(), n_pages,
-             (int)((esp_timer_get_time() - t0) / 1000));
+    ESP_LOGI(TAG, "opened %s: %u bytes, %d pages, %s in %d ms", path, (unsigned)text_size, n_pages,
+             from_index ? "index loaded" : "paginated", (int)((esp_timer_get_time() - t0) / 1000));
     return n_pages > 0;
 }
 

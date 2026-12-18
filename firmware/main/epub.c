@@ -1,0 +1,309 @@
+#include "epub.h"
+
+#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+
+#include "esp_log.h"
+
+#include "zip.h"
+
+static const char *TAG = "epub";
+
+// ---------- XML của container.xml và OPF: chỉ cần tìm thẻ và đọc thuộc tính ----------
+
+// Thẻ mở kế tiếp có tên (bỏ tiền tố không gian tên) bằng name, tính từ p. Trả về vị trí sau tên thẻ; *end là dấu '>'.
+static const char *next_tag(const char *p, const char *name, const char **end) {
+    const size_t len = strlen(name);
+    while ((p = strchr(p, '<')) != NULL) {
+        ++p;
+        const char *n = p;
+        while (isalnum((unsigned char)*n) || *n == '-' || *n == '_') ++n;
+        if (*n == ':') {
+            p = ++n;
+            while (isalnum((unsigned char)*n) || *n == '-' || *n == '_') ++n;
+        }
+        if ((size_t)(n - p) == len && strncmp(p, name, len) == 0) {
+            *end = strchr(n, '>');
+            return *end ? n : NULL;
+        }
+    }
+    return NULL;
+}
+
+// Giá trị của thuộc tính name trong khoảng [p, end).
+static bool attr(const char *p, const char *end, const char *name, char *out, size_t out_size) {
+    const size_t len = strlen(name);
+    for (; p + len + 2 < end; ++p) {
+        if (!isspace((unsigned char)p[-1]) || strncmp(p, name, len) != 0) continue;
+        const char *q = p + len;
+        while (q < end && isspace((unsigned char)*q)) ++q;
+        if (q >= end || *q != '=') continue;
+        ++q;
+        while (q < end && isspace((unsigned char)*q)) ++q;
+        if (q >= end || (*q != '"' && *q != '\'')) continue;
+        const char quote = *q++;
+        const char *close = memchr(q, quote, (size_t)(end - q));
+        if (close == NULL || (size_t)(close - q) >= out_size) return false;
+        memcpy(out, q, (size_t)(close - q));
+        out[close - q] = 0;
+        return true;
+    }
+    return false;
+}
+
+// Đường dẫn trong ZIP của href, tính từ thư mục chứa OPF: bỏ #phần, giải mã %XX, gộp "../".
+static void resolve(const char *opf_path, const char *href, char *out, size_t out_size) {
+    const char *slash = strrchr(opf_path, '/');
+    size_t n = slash ? (size_t)(slash - opf_path) + 1 : 0;
+    if (n >= out_size) n = 0;
+    memcpy(out, opf_path, n);
+    while (*href && *href != '#' && n + 1 < out_size) {
+        if (strncmp(href, "../", 3) == 0 && (n == 0 || out[n - 1] == '/')) {
+            href += 3;
+            if (n > 0) --n;
+            while (n > 0 && out[n - 1] != '/') --n;
+        } else if (href[0] == '%' && isxdigit((unsigned char)href[1]) && isxdigit((unsigned char)href[2])) {
+            const char hex[3] = {href[1], href[2], 0};
+            out[n++] = (char)strtol(hex, NULL, 16);
+            href += 3;
+        } else {
+            out[n++] = *href++;
+        }
+    }
+    out[n] = 0;
+}
+
+// ---------- XHTML -> văn bản ----------
+
+static struct {
+    FILE *out;
+    enum { S_TEXT, S_TAG, S_COMMENT, S_ENTITY } state;
+    char name[12];  // tên thẻ đang đọc, chữ thường
+    int name_len;
+    bool name_done, closing, self_closing;
+    int dashes;         // số dấu '-' liền trước, để nhận "-->"
+    char skip[8];       // đang bỏ qua nội dung của thẻ này (head, style, script)
+    char entity[10];
+    int entity_len;
+    bool line_start, pending_space;
+    bool failed;
+    char buf[4096];
+    size_t buf_len;
+} h;
+
+static void out_byte(char c) {
+    h.buf[h.buf_len++] = c;
+    if (h.buf_len == sizeof(h.buf)) {
+        if (fwrite(h.buf, 1, h.buf_len, h.out) != h.buf_len) h.failed = true;
+        h.buf_len = 0;
+    }
+}
+
+static void newline(void) {
+    if (!h.line_start) out_byte('\n');
+    h.line_start = true;
+    h.pending_space = false;
+}
+
+// Một byte chữ (UTF-8 đi qua nguyên vẹn). Khoảng trắng liền nhau gộp thành một.
+static void text_byte(char c) {
+    if (h.skip[0]) return;
+    if (c == ' ' || c == '\n' || c == '\r' || c == '\t') {
+        h.pending_space = true;
+        return;
+    }
+    if (h.pending_space && !h.line_start) out_byte(' ');
+    h.pending_space = false;
+    h.line_start = false;
+    out_byte(c);
+}
+
+static void text_codepoint(uint32_t cp) {
+    if (cp == 0xA0) cp = ' ';
+    if (cp < 0x80) {
+        text_byte((char)cp);
+    } else if (cp < 0x800) {
+        text_byte((char)(0xC0 | (cp >> 6)));
+        text_byte((char)(0x80 | (cp & 0x3F)));
+    } else if (cp < 0x10000) {
+        text_byte((char)(0xE0 | (cp >> 12)));
+        text_byte((char)(0x80 | ((cp >> 6) & 0x3F)));
+        text_byte((char)(0x80 | (cp & 0x3F)));
+    } else {
+        text_byte((char)(0xF0 | (cp >> 18)));
+        text_byte((char)(0x80 | ((cp >> 12) & 0x3F)));
+        text_byte((char)(0x80 | ((cp >> 6) & 0x3F)));
+        text_byte((char)(0x80 | (cp & 0x3F)));
+    }
+}
+
+static void entity_done(void) {
+    static const struct {
+        const char *name;
+        uint32_t cp;
+    } named[] = {
+        {"amp", '&'},      {"lt", '<'},       {"gt", '>'},       {"quot", '"'},     {"apos", '\''},
+        {"nbsp", 0xA0},    {"mdash", 0x2014}, {"ndash", 0x2013}, {"hellip", 0x2026}, {"lsquo", 0x2018},
+        {"rsquo", 0x2019}, {"ldquo", 0x201C}, {"rdquo", 0x201D}, {"copy", 0xA9},    {"laquo", 0xAB},
+        {"raquo", 0xBB},   {"deg", 0xB0},     {"times", 0xD7},
+    };
+    h.entity[h.entity_len] = 0;
+    if (h.entity[0] == '#') {
+        const bool hex = h.entity[1] == 'x' || h.entity[1] == 'X';
+        const uint32_t cp = (uint32_t)strtoul(h.entity + (hex ? 2 : 1), NULL, hex ? 16 : 10);
+        if (cp >= 0x20 && cp <= 0x10FFFF) text_codepoint(cp);
+        return;
+    }
+    for (size_t i = 0; i < sizeof(named) / sizeof(named[0]); ++i) {
+        if (strcmp(h.entity, named[i].name) == 0) {
+            text_codepoint(named[i].cp);
+            return;
+        }
+    }
+}
+
+static void tag_done(void) {
+    static const char *const blocks[] = {"p",  "div", "br", "h1", "h2",         "h3",      "h4",      "h5",    "h6",   "li",
+                                         "tr", "hr",  "dt", "dd", "blockquote", "section", "article", "table", "body", "pre"};
+    h.name[h.name_len] = 0;
+    if (h.skip[0]) {
+        if (h.closing && strcmp(h.name, h.skip) == 0) h.skip[0] = 0;
+        return;
+    }
+    if (!h.closing && !h.self_closing &&
+        (strcmp(h.name, "head") == 0 || strcmp(h.name, "style") == 0 || strcmp(h.name, "script") == 0)) {
+        strcpy(h.skip, h.name);
+        return;
+    }
+    for (size_t i = 0; i < sizeof(blocks) / sizeof(blocks[0]); ++i) {
+        if (strcmp(h.name, blocks[i]) == 0) {
+            newline();
+            return;
+        }
+    }
+}
+
+static bool html_sink(const uint8_t *data, size_t len, void *ctx) {
+    (void)ctx;
+    for (size_t i = 0; i < len; ++i) {
+        const char c = (char)data[i];
+        switch (h.state) {
+            case S_TEXT:
+                if (c == '<') {
+                    h.state = S_TAG;
+                    h.name_len = 0;
+                    h.name_done = h.closing = h.self_closing = false;
+                } else if (c == '&') {
+                    h.state = S_ENTITY;
+                    h.entity_len = 0;
+                } else {
+                    text_byte(c);
+                }
+                break;
+            case S_TAG:
+                if (c == '>') {
+                    tag_done();
+                    h.state = S_TEXT;
+                } else if (!h.name_done) {
+                    if (c == '/' && h.name_len == 0) {
+                        h.closing = true;
+                    } else if (isspace((unsigned char)c) || c == '/' || h.name_len == (int)sizeof(h.name) - 1) {
+                        h.name_done = true;
+                        h.self_closing = c == '/';
+                    } else {
+                        h.name[h.name_len++] = (char)tolower((unsigned char)c);
+                        if (h.name_len == 3 && memcmp(h.name, "!--", 3) == 0) {
+                            h.state = S_COMMENT;
+                            h.dashes = 0;
+                        }
+                    }
+                } else if (!isspace((unsigned char)c)) {
+                    h.self_closing = c == '/';
+                }
+                break;
+            case S_COMMENT:
+                if (c == '>' && h.dashes >= 2) h.state = S_TEXT;
+                h.dashes = c == '-' ? h.dashes + 1 : 0;
+                break;
+            case S_ENTITY:
+                if (c == ';') {
+                    entity_done();
+                    h.state = S_TEXT;
+                } else if (h.entity_len < (int)sizeof(h.entity) - 1 && (isalnum((unsigned char)c) || c == '#')) {
+                    h.entity[h.entity_len++] = c;
+                } else {
+                    // Không phải ký tự thực thể: giữ nguyên chữ đã đọc.
+                    text_byte('&');
+                    for (int k = 0; k < h.entity_len; ++k) text_byte(h.entity[k]);
+                    h.state = S_TEXT;
+                    --i;  // xét lại byte này như chữ thường
+                }
+                break;
+        }
+    }
+    return !h.failed;
+}
+
+// ---------- Cả cuốn ----------
+
+bool epub_to_text(const char *epub_path, const char *out_path) {
+    if (!zip_open(epub_path)) return false;
+    bool ok = false;
+    int chapters = 0, missing = 0;
+    char opf_path[256] = "", id[128], href[256], path[512];
+    const char *end;
+
+    char *container = zip_read_all("META-INF/container.xml", 64 * 1024);
+    const char *tag = container ? next_tag(container, "rootfile", &end) : NULL;
+    if (tag) attr(tag, end, "full-path", opf_path, sizeof(opf_path));
+    free(container);
+
+    char *opf = opf_path[0] ? zip_read_all(opf_path, 2 * 1024 * 1024) : NULL;
+    memset(&h, 0, sizeof(h));
+    h.out = opf ? fopen(out_path, "wb") : NULL;
+    if (h.out == NULL) {
+        ESP_LOGW(TAG, "%s: %s", epub_path, opf ? "cannot create the text file" : "no readable OPF");
+        goto done;
+    }
+    // Thứ tự đọc: từng itemref trong spine trỏ tới một item trong manifest qua id.
+    for (const char *ref = opf; (ref = next_tag(ref, "itemref", &end)) != NULL; ref = end) {
+        if (!attr(ref, end, "idref", id, sizeof(id))) continue;
+        bool found = false;
+        const char *item_end;
+        for (const char *item = opf; !found && (item = next_tag(item, "item", &item_end)) != NULL; item = item_end) {
+            char item_id[128];
+            found = attr(item, item_end, "id", item_id, sizeof(item_id)) && strcmp(item_id, id) == 0 &&
+                    attr(item, item_end, "href", href, sizeof(href));
+        }
+        zip_entry_t entry;
+        if (found) resolve(opf_path, href, path, sizeof(path));
+        if (!found || !zip_find(path, &entry)) {
+            ++missing;
+            continue;
+        }
+        h.state = S_TEXT;
+        h.skip[0] = 0;
+        h.line_start = true;
+        h.pending_space = false;
+        if (!zip_extract(&entry, html_sink, NULL)) {
+            ESP_LOGW(TAG, "chapter %s failed to extract", path);
+            if (h.failed) break;
+        }
+        newline();
+        out_byte('\f');
+        ++chapters;
+    }
+    if (h.buf_len > 0 && fwrite(h.buf, 1, h.buf_len, h.out) != h.buf_len) h.failed = true;
+    const long written = ftell(h.out);
+    if (fclose(h.out) != 0) h.failed = true;
+    ok = chapters > 0 && !h.failed;
+    ESP_LOGI(TAG, "%s: %d chapters, %d missing, %ld bytes of text%s", epub_path, chapters, missing, written,
+             h.failed ? ", WRITE FAILED" : "");
+done:
+    free(opf);
+    zip_close();
+    return ok;
+}

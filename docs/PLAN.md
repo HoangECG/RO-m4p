@@ -13,7 +13,7 @@ File này là bản tổng hợp đầy đủ để bắt đầu viết ROM. Th�
 | M0 (bản chẩn đoán) | **Đạt trên máy thật ngày 2026-12-18** (build và ghi từ Windows, cổng COM3) |
 | Sao lưu flash gốc | Xong ngày 2026-12-18: 16.777.216 byte, SHA-256 `33F7F982B8A6B5BC1D3EC616F5E8993BFC3C60B564252CD6D6E55F3E1A21B2B4`, lưu ở `backup/metalio-backup-16MB.bin` trong thư mục dự án (log M0 ở `backup/logs/`) |
 | Lưu ảnh (bóng chữ) | Chủ máy báo màn hình còn lưu ảnh chữ. Đã làm theo CrossPoint (mục 7.4): sóng lật trang 36 pha, cứ N trang một lần GC16 đầy đủ 48 pha trên mọi điểm ảnh, VCOM mức trung bình 1600 mV. Đã chạy trên máy (lật trang 489 ms, làm sạch 640 ms, không lỗi; N lưu qua lần khởi động lại); chủ máy đã thử trên máy ngày 2026-12-18 và báo hoàn tất |
-| M2 | Đang làm, thẳng trên máy thật. Xong: gắn thẻ nhớ, vẽ chữ tiếng Việt (FreeType + Roboto), đọc TXT có lưu vị trí. Kế tiếp: ZIP và EPUB, vì thẻ của chủ máy có 58 cuốn, tất cả là EPUB |
+| M2 | Đang làm, thẳng trên máy thật. Xong: gắn thẻ nhớ, vẽ chữ tiếng Việt (FreeType + Roboto), đọc TXT và EPUB (phần chữ) có lưu vị trí theo từng cuốn; cả 58 cuốn EPUB của chủ máy mở được. Kế tiếp: kiểu chữ đậm/nghiêng/tiêu đề, mục lục, ảnh; rồi Thư viện để chọn sách |
 | M1 (panel và cảm ứng) | **Đạt ngày 2026-12-18**: hình thử đúng, cảm ứng và phím viền đúng toạ độ, có số đo waveform, core dump chạy |
 | Việc kế tiếp cần máy | M2: thẻ nhớ (5.9); M3: lật trang nhanh |
 
@@ -327,7 +327,8 @@ Một pha mất khoảng 12,6 ms. Mỗi lần vẽ cộng thêm 26 ms tính đi�
 
 - [x] Vẽ chữ, phần đầu (`firmware/main/font.c`): FreeType 2.13 (thành phần `espressif/freetype`), Roboto Regular nhúng sẵn (Apache-2.0, `firmware/main/fonts/`), bộ đệm nét chữ trong PSRAM, chữ khử răng cưa bằng hai mức xám 3 và 5 như CrossPoint. Chưa làm: ba kiểu đậm/nghiêng, font trên thẻ, chuẩn hoá NFC (chữ tách dấu hiện đang vẽ bằng dấu rời của font).
 - [x] TXT, phần đầu (`firmware/main/reader.c`): UTF-8, đọc theo khối 4 KB, ngắt dòng theo từ, căn đều, cắt từ quá dài, dàn trang cả file lúc mở (văn bản mẫu 27 KB: 28 trang trong 156 ms), dòng trạng thái trang/tổng/%. Lật bằng phím, phím viền và chạm nửa trái/phải; vị trí đọc lưu trong NVS, khởi động lại về đúng trang (đã thử). Thẻ của chủ máy chỉ có EPUB nên đang thử bằng văn bản mẫu nhúng (`tools/make_sample_txt.py`). Chưa làm: UTF-16, nhận biết tiêu đề chương, lưu chỉ mục trang lên thẻ.
-- [ ] **[SIM]** ZIP và EPUB (6.1–6.5).
+- [x] ZIP và EPUB, phần chữ (`firmware/main/zip.c`, `epub.c`): mục lục ZIP trong RAM, giải nén theo dòng bằng tinfl trong ROM; `container.xml` → OPF → thứ tự đọc; XHTML → văn bản (đoạn, ký tự thực thể, bỏ `head`/`style`/`script`), mỗi chương sang trang mới. Sách được chuyển một lần thành `/.ro-m4p/books/<mã>/text-v1.txt`; bảng trang (`pages.idx`) và vị trí đọc (`pos`) lưu cùng thư mục. Đã mở lần lượt cả 58 cuốn EPUB trên thẻ của chủ máy, không lỗi (log `backup/logs/m2-epub-all-books.txt`): chuyển trung bình 1,1 s (lâu nhất 8 s), dàn trang trung bình 0,9 s (lâu nhất 6,3 s cho 10.138 trang), mở lại từ bảng trang đã lưu 4 ms. Bấm ngắn POWER mở cuốn kế tiếp trong `/books` (tạm, tới khi có Thư viện).
+- [ ] EPUB, phần còn lại: tên sách và tác giả, mục lục (6.2); đậm/nghiêng/tiêu đề (6.3, 6.4); ảnh và bìa (6.5).
 - [ ] **[SIM]** Ngắt dòng, dàn trang, vẽ trang (6.10–6.12).
 - [ ] **[SIM]** Vị trí đọc và điều hướng (6.13, 6.14).
 - [ ] **[SIM]** Test: sách mẫu sinh bằng script (tiếng Việt, chương dài, ảnh, EPUB lỗi); so ảnh trang với ảnh chuẩn.

@@ -2,7 +2,7 @@
 
 Firmware cho Metalio E-Ink 4 Plus (ESP32-S31). Kế hoạch và các mốc: [../docs/PLAN.md](../docs/PLAN.md).
 
-Hiện tại là **M1: bản thử panel và cảm ứng**. Nó vẽ hình thử lên màn hình e-ink, đo thời gian từng waveform, in toạ độ chạm; chưa đọc sách được. Phím: Vol+ / Vol− và phím viền NEXT / PREV lật trang chữ thử (lật trang kiểu CrossPoint, cứ N trang làm sạch một lần), phím viền HOME đổi hình thử, nút AI bấm ngắn bật/tắt đèn, giữ nút AI đổi N (Tắt / 1 / 5 / 10 / 15 / 20 / 30 / 40, lưu lại sau khi tắt máy; dòng đầu trang cho biết N đang dùng), bấm ngắn POWER chạy phép thử lưu ảnh, giữ POWER 3 giây tắt máy, giữ Vol+ và Vol− 3 giây gây treo có chủ đích để thử core dump.
+Hiện tại là **M1: bản thử panel và cảm ứng**. Nó vẽ hình thử lên màn hình e-ink, đo thời gian từng waveform, in toạ độ chạm; chưa đọc sách được. Phím: Vol+ / Vol− và phím viền NEXT / PREV lật trang chữ thử (lật trang kiểu CrossPoint, cứ N trang làm sạch một lần), phím viền HOME đổi hình thử, nút AI bấm ngắn bật/tắt đèn, giữ nút AI đổi N (Tắt / 1 / 5 / 10 / 15 / 20 / 30 / 40, lưu lại sau khi tắt máy; dòng đầu trang cho biết N đang dùng), bấm ngắn POWER mở cuốn kế tiếp trong `/books` trên thẻ (EPUB hoặc TXT; thẻ không có sách thì mở văn bản mẫu), chạm nửa phải / nửa trái màn hình cũng lật trang, giữ POWER 3 giây tắt máy, giữ Vol+ và Vol− 3 giây gây treo có chủ đích để thử core dump.
 
 Các mục "M0" bên dưới mô tả bản chẩn đoán trước đó (commit `47f8b9c`), giữ lại để tham khảo cách sao lưu, ghi máy và xem log.
 
