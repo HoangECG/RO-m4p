@@ -251,7 +251,7 @@ static void clean_every_cycle(void) {
 #define BOOKS_DIR SD_MOUNT_POINT "/books"
 #define DATA_DIR SD_MOUNT_POINT "/.ro-m4p"
 #define SAMPLE "(sample)"
-#define BOOK_TEXT "text-v3.txt"  // bản chữ của một cuốn EPUB trong thư mục dữ liệu của nó
+#define BOOK_TEXT "text-v5.txt"  // bản chữ của một cuốn EPUB trong thư mục dữ liệu của nó
 
 static char book_path[300];  // rỗng = không có sách, lật trang hiện trang chữ thử
 static char book_dir[64];    // thư mục dữ liệu của sách trên thẻ (PLAN mục 7.5); rỗng với văn bản mẫu
@@ -318,8 +318,8 @@ static FILE *open_book_file(const char *path) {
     if (stat(text_path, &st) != 0) {
         const int64_t t0 = esp_timer_get_time();
         if (!epub_to_text(path, tmp_path, toc_path) || rename(tmp_path, text_path) != 0) return NULL;
-        // Bản chữ của các phiên bản trước (chưa có mục lục, chưa có kiểu chữ).
-        for (int v = 1; v <= 2; ++v) {
+        // Bản chữ của các phiên bản trước.
+        for (int v = 1; v <= 4; ++v) {
             snprintf(old_path, sizeof(old_path), "%s/text-v%d.txt", book_dir, v);
             remove(old_path);
         }

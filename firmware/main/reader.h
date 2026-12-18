@@ -12,6 +12,7 @@
 #define TEXT_ITALIC_OFF '\x04'
 #define TEXT_HEAD_BIG '\x05'    // h1, h2
 #define TEXT_HEAD_SMALL '\x06'  // h3 trở xuống
+#define TEXT_CENTER '\x07'      // đoạn căn giữa, tới ký tự xuống dòng như tiêu đề
 
 // Nhận một file TXT UTF-8 đã mở (bộ đọc giữ và tự đóng) và dàn trang; path chỉ để ghi log.
 // index_path (có thể NULL): nơi lưu bảng trang, để lần mở sau khỏi dàn trang lại.

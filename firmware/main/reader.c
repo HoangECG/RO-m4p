@@ -79,6 +79,8 @@ static int32_t rd_char(void) {
 #define ST_HEAD_BIG 4
 #define ST_HEAD_SMALL 8
 #define ST_HEAD (ST_HEAD_BIG | ST_HEAD_SMALL)
+#define ST_CENTER 16
+#define ST_PARAGRAPH (ST_HEAD | ST_CENTER)  // hết ở cuối đoạn
 
 #define MAX_LINE_CP 512
 #define MAX_LINE_WORDS 128
@@ -91,7 +93,7 @@ static struct {
     int width;
 } words[MAX_LINE_WORDS];
 static int n_words, n_cp, line_w;
-static uint8_t line_head;  // mức tiêu đề của dòng đang gom
+static uint8_t line_head;  // mức tiêu đề và căn giữa của dòng đang gom
 
 static int px_of(uint8_t style) { return style & ST_HEAD_BIG ? 48 : style & ST_HEAD_SMALL ? 40 : READER_FONT_PX; }
 static int line_h_of(uint8_t style) { return px_of(style) * 13 / 10; }
@@ -104,11 +106,11 @@ static void flush_line(uint8_t *fb, int y, bool justify) {
         const int gaps = n_words - 1;
         int extra = justify && gaps > 0 && !line_head ? CONTENT_W - line_w : 0;
         if (extra > CONTENT_W / 4) extra = 0;  // dòng quá thưa thì để lệch trái
-        int x = MARGIN;
+        int x = line_head & ST_CENTER ? MARGIN + (CONTENT_W - line_w) / 2 : MARGIN;
         const int ascent = font_ascent(px);
         for (int i = 0; i < n_words; ++i) {
             for (int k = words[i].start; k < words[i].start + words[i].len; ++k) {
-                x += gfx_char(fb, x, y + ascent, px, font_of(line_style[k] | line_head), line_cp[k]);
+                x += gfx_char(fb, x, y + ascent, px, font_of(line_style[k] | (line_head & ST_HEAD)), line_cp[k]);
             }
             if (i < gaps) x += space_w + extra / gaps + (i < extra % gaps);
         }
@@ -127,6 +129,7 @@ static bool style_code(int32_t c, uint8_t *style) {
         case 4: *style &= (uint8_t)~FONT_ITALIC; return true;
         case 5: *style = (uint8_t)((*style & ~ST_HEAD) | ST_HEAD_BIG); return true;
         case 6: *style = (uint8_t)((*style & ~ST_HEAD) | ST_HEAD_SMALL); return true;
+        case 7: *style |= ST_CENTER; return true;
         default: return false;
     }
 }
@@ -148,7 +151,7 @@ static long layout_page(long start, uint8_t style, uint8_t *fb) {
             c = rd_char();
             if (c == '\n') {
                 para_break = true;
-                style &= (uint8_t)~ST_HEAD;  // tiêu đề hết ở cuối đoạn
+                style &= (uint8_t)~ST_PARAGRAPH;  // tiêu đề và căn giữa hết ở cuối đoạn
             } else if (c == '\f') {
                 // Sang trang (hết chương), trừ khi trang này còn trống.
                 style = 0;
@@ -208,7 +211,7 @@ static long layout_page(long start, uint8_t style, uint8_t *fb) {
                 next_style = word_style;
                 return word_off;
             }
-            line_head = word_style & ST_HEAD;
+            line_head = word_style & ST_PARAGRAPH;
         }
         para_break = false;
 
@@ -235,7 +238,7 @@ typedef struct {
     uint32_t magic, layout, text_size, pages;
 } index_header_t;
 #define INDEX_MAGIC 0x58444952u  // "RIDX"
-#define INDEX_LAYOUT ((2u << 24) | (READER_FONT_PX << 16) | (MARGIN << 8) | (LINE_H & 0xFF))
+#define INDEX_LAYOUT ((3u << 24) | (READER_FONT_PX << 16) | (MARGIN << 8) | (LINE_H & 0xFF))
 
 static void pages_free(void) {
     free(pages);
