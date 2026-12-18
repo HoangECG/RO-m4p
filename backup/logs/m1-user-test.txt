@@ -1,0 +1,352 @@
+I (121481) m1: key Vol+ short
+I (121481) m1: pattern 2: text-page
+I (121571) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (121591) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (121591) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (122201) EpdStack: epd_prep core=0 min_free=3576/4096B (87%) used_peak=520B reserve=820B OK
+I (122201) EpdStack: epd_prep core=1 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (122211) epdiy: full diff: 26ms, draw: 606ms, buffer update: 8ms, total: 640ms
+I (122221) m1: refresh GC16: phases=48 full poweron=42 ms draw=641 ms (13 ms/phase) err=0x0
+I (128941) m1: key Vol+ short
+I (128941) m1: pattern 3: alignment
+I (129011) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (129031) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (129031) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (129651) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (129661) m1: refresh GC16: phases=48 full poweron=45 ms draw=640 ms (13 ms/phase) err=0x0
+I (139041) m1: key Vol+ short
+I (139041) m1: pattern 0: white
+I (139091) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (139111) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (139111) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (139731) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (139741) m1: refresh GC16: phases=48 full poweron=47 ms draw=640 ms (13 ms/phase) err=0x0
+I (150741) m1: key Vol+ short
+I (150741) m1: pattern 1: 16-gray-bars
+I (150961) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (150981) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (150981) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (151601) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (151611) m1: refresh GC16: phases=48 full poweron=48 ms draw=640 ms (13 ms/phase) err=0x0
+I (168111) m1: touch down bezel PREV raw x=200 y=1600
+I (168131) m1: touch up at raw x=200 y=1600
+I (169491) m1: key AI short
+I (169491) m1: light on
+I (176271) m1: key AI long
+I (176271) m1: benchmark start
+I (176361) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (176381) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (176381) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (177001) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (177011) m1: refresh GC16-48 full: phases=48 full poweron=42 ms draw=640 ms (13 ms/phase) err=0x0
+I (178601) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (178621) epd_path: [upd] waveform_idx=0 type=1 phases=20 temp_range=0 mode=0x18101
+I (178881) epdiy: diff: 26ms, draw: 252ms, buffer update: 8ms, total: 286ms
+I (178891) m1: refresh DU-20: phases=20 changed-only poweron=42 ms draw=286 ms (14 ms/phase) err=0x0
+I (180481) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (180501) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (180691) epdiy: diff: 26ms, draw: 177ms, buffer update: 7ms, total: 210ms
+I (180701) m1: refresh DU-14: phases=14 changed-only poweron=42 ms draw=210 ms (15 ms/phase) err=0x0
+I (182291) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (182311) epd_path: [upd] waveform_idx=0 type=1 phases=8 temp_range=0 mode=0x18101
+I (182411) EpdStack: epd_prep core=0 min_free=3576/4096B (87%) used_peak=520B reserve=820B OK
+I (182421) EpdStack: epd_prep core=1 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (182421) epdiy: diff: 26ms, draw: 102ms, buffer update: 7ms, total: 135ms
+I (182431) m1: refresh DU-8: phases=8 changed-only poweron=42 ms draw=135 ms (16 ms/phase) err=0x0
+I (184021) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (184041) epd_path: [upd] waveform_idx=2 type=5 phases=48 temp_range=0 mode=0x18105
+I (184661) epdiy: diff: 26ms, draw: 605ms, buffer update: 7ms, total: 638ms
+I (184671) m1: refresh GL16-48: phases=48 changed-only poweron=42 ms draw=639 ms (13 ms/phase) err=0x0
+I (186261) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (186281) epd_path: [upd] waveform_idx=2 type=5 phases=37 temp_range=0 mode=0x18105
+I (186761) epdiy: diff: 26ms, draw: 467ms, buffer update: 7ms, total: 500ms
+I (186771) m1: refresh GL16-37: phases=37 changed-only poweron=42 ms draw=500 ms (13 ms/phase) err=0x0
+I (188361) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (188381) epd_path: [upd] waveform_idx=0 type=5 phases=30 temp_range=0 mode=0x18105
+I (188771) epdiy: diff: 26ms, draw: 378ms, buffer update: 8ms, total: 412ms
+I (188781) m1: refresh GL16-gray8-30: phases=30 changed-only poweron=42 ms draw=412 ms (13 ms/phase) err=0x0
+I (190371) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (190391) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (190391) epd_path: [upd] waveform_idx=1 type=2 phases=36 temp_range=0 mode=0x102
+I (190861) epdiy: full diff: 26ms, draw: 454ms, buffer update: 9ms, total: 489ms
+I (190871) m1: refresh GC16-36 full: phases=36 full poweron=42 ms draw=489 ms (13 ms/phase) err=0x0
+I (192371) m1: benchmark done
+I (193611) m1: key Vol- short
+I (193611) m1: pattern 0: white
+I (193661) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (193681) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (193681) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (194301) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (194311) m1: refresh GC16: phases=48 full poweron=47 ms draw=640 ms (13 ms/phase) err=0x0
+W (209391) m1: crash test: aborting on purpose
+
+abort() was called at PC 0x4000cb31 on core 0
+Core  0 register dump:
+MEPC    : 0x2f00bde2  RA      : 0x2f00bd98  SP      : 0x2f020090  GP      : 0x2f011108  
+TP      : 0x2f020240  T0      : 0x37363534  T1      : 0x7271706f  T2      : 0x33323130  
+S0/FP   : 0x2f0200cc  S1      : 0x2f0200cc  A0      : 0x2f0200cc  A1      : 0x2f0200ae  
+A2      : 0x00000000  A3      : 0x00000000  A4      : 0x00000001  A5      : 0x2f019000  
+A6      : 0x2f020079  A7      : 0x76757473  S2      : 0x2f0200b0  S3      : 0x00000001  
+S4      : 0x2f019000  S5      : 0x000000b4  S6      : 0x00000000  S7      : 0x00000001  
+S8      : 0x00000001  S9      : 0x00000002  S10     : 0x00000001  S11     : 0x400354b4  
+T3      : 0x6e6d6c6b  T4      : 0x6a696867  T5      : 0x66656463  T6      : 0x62613938  
+MSTATUS : 0x00011881  MTVEC   : 0x2f000003  MCAUSE  : 0x00000002  MTVAL   : 0x00000000  
+MHARTID : 0x00000000  
+
+Stack memory:
+2f020090: 0x00000bb8 0x00000000 0x2f0200cc 0x2f00a086 0x00000001 0x00000002 0x00000001 0x00000030
+2f0200b0: 0x30303034 0x31336263 0x2f019000 0x2f0139f0 0x2f0200b0 0x2f013a0c 0x2f0200ac 0x726f6261
+2f0200d0: 0x20292874 0x20736177 0x6c6c6163 0x61206465 0x43502074 0x34783020 0x63303030 0x20313362
+2f0200f0: 0x63206e6f 0x2065726f 0x00000030 0x00030000 0x00000bb8 0x00000000 0x40035000 0x4000cb34
+2f020110: 0x40030ce8 0x00000025 0x00000008 0x4001f17e 0x00000000 0x00000000 0x40035138 0x4003271f
+2f020130: 0x2f080000 0x4003b4a0 0x06c84000 0x00000040 0x40035424 0x000001f4 0x00000000 0x00000001
+2f020150: 0x40035428 0x00000000 0x00000000 0x00000001 0x40035430 0x00000000 0x00000000 0x00000001
+2f020170: 0x00000000 0x00000000 0x40035438 0x00000bb8 0x00000000 0x00000001 0x00000000 0x00000000
+2f020190: 0x00000000 0x00000000 0x00000000 0x00000000 0x400193f2 0x00000001 0x00000001 0x00000000
+2f0201b0: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+2f0201d0: 0x00000000 0x00000003 0x40032000 0x4000756a 0x00000000 0x00000000 0x00000000 0x00000000
+2f0201f0: 0x00000000 0x00001388 0x00000003 0x00000000 0x00000000 0x00000000 0x00000000 0x40026114
+2f020210: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+2f020230: 0x00000000 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0x0000000b 0x2f010c78 0x2f010c28 0x2f010bd8
+2f020250: 0x00000000 0x2f01c080 0x2f01c080 0x00000000 0x00000000 0x00000000 0xa5a5a5a5 0xa5a5a5a5
+2f020270: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0x00000064 0x2f01fe70 0x00005192 0x2f0145c4
+2f020290: 0x2f0145c4 0x2f020284 0x2f0145bc 0x00000018 0x50000ee0 0x50000ee0 0x2f020284 0x00000000
+2f0202b0: 0x00000001 0x2f01c080 0x6e69616d 0x00000000 0x00000000 0x00000000 0x00000000 0x2f020270
+2f0202d0: 0x00000001 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000600 0xa5a5a5a5
+2f0202f0: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+2f020310: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+2f020330: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+2f020350: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+2f020370: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+2f020390: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+2f0203b0: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+2f0203d0: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+2f0203f0: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+2f020410: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+2f020430: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+2f020450: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+2f020470: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+
+
+
+ELF file SHA256: da07a339f
+
+I (8068) esp_core_dump_flash: Save core dump to flash...
+I (8069) esp_core_dump_common: Backing up stack @ 0x2f01ff60 and use core dump stack @ 0x2f016240
+I (8069) esp_core_dump_flash: Erase flash 8192 bytes @ 0xff0000
+I (8153) esp_core_dump_flash: Write end offset 0x1880, check sum length 32
+I (8153) esp_core_dump_common: Core dump used 1296 bytes on stack. 592 bytes left free.
+I (8153) esp_core_dump_common: Restoring stack @ 0x2f01ff60
+I (8153) esp_core_dump_flash: Core dump has been saved to flash.
+Rebooting...
+ESP-ROM:esp32s31-20251218
+Build:Dec 18 2025
+rst:0xc (SW_CPU_RESET),boot:0x58 (SPI_FAST_FLASH_BOOT)
+Core0 Saved PC:0x2f000b38
+Core1 Saved PC:0x2f00829a
+SPI mode:DIO, clock div:1
+load:0x2f0740c0,len:0x1720
+load:0x2f06a2b0,len:0xc30
+load:0x2f06cfb0,len:0x337c
+entry 0x2f06a2ba
+I (27) boot: ESP-IDF v6.1.0 2nd stage bootloader
+I (27) boot: compile time Dec 18 2026 11:11:35
+I (27) boot: Multicore bootloader
+I (29) boot: chip revision: v0.0
+I (29) boot: efuse block revision: v0.5
+I (30) boot.esp32s31: SPI Speed      : 80MHz
+I (30) boot.esp32s31: SPI Mode       : DIO
+I (30) boot.esp32s31: SPI Flash Size : 16MB
+I (30) boot: Enabling RNG early entropy source...
+I (31) boot: Partition Table:
+I (31) boot: ## Label            Usage          Type ST Offset   Length
+I (31) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (32) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (32) boot:  2 factory          factory app      00 00 00010000 00800000
+I (33) boot:  3 coredump         Unknown data     01 03 00ff0000 00010000
+I (35) boot: End of partition table
+I (35) esp_image: segment 0: paddr=00010020 vaddr=40030020 size=14764h ( 83812) map
+I (49) esp_image: segment 1: paddr=0002478c vaddr=2e000000 size=00024h (    36) load
+I (51) esp_image: segment 2: paddr=000247b8 vaddr=2f000000 size=0b860h ( 47200) load
+I (60) esp_image: segment 3: paddr=00030020 vaddr=40000020 size=28774h (165748) map
+I (84) esp_image: segment 4: paddr=0005879c vaddr=2f00b860 size=05064h ( 20580) load
+I (89) esp_image: segment 5: paddr=0005d808 vaddr=2f010900 size=03a2ch ( 14892) load
+I (97) boot: Loaded app from partition at offset 0x10000
+I (97) boot: Disabling RNG early entropy source...
+I (101) oct_psram: vendor id    : 0x0d (AP)
+I (101) oct_psram: Latency      : 0x01 (Fixed)
+I (101) oct_psram: DriveStr.    : 0x00 (25 Ohm)
+I (102) oct_psram: dev id       : 0x03 (generation 4)
+I (102) oct_psram: density      : 0x05 (128 Mbit)
+I (102) oct_psram: good-die     : 0x06 (Pass)
+I (103) oct_psram: SRF          : 0x02 (Slow Refresh)
+I (103) oct_psram: BurstType    : 0x00 ( Wrap)
+I (103) oct_psram: BurstLen     : 0x03 (2048 Byte)
+I (104) oct_psram: BitMode      : 0x00 (X8 Mode)
+I (104) oct_psram: Readlatency  : 0x04 (14 cycles@Fixed)
+I (104) oct_psram: DriveStrength: 0x00 (1/1)
+I (105) MSPI Timing: Enter psram timing tuning
+I (251) esp_psram: Found 16MB PSRAM device
+I (252) esp_psram: Speed: 200MHz
+I (252) oct_psram: psram CS IO is dedicated
+I (253) cpu_start: Multicore app
+I (592) esp_psram: SPI SRAM memory test OK
+I (601) cpu_start: Pro cpu start user code
+I (601) cpu_start: cpu freq: 320000000 Hz
+I (601) app_init: Application information:
+I (601) app_init: Project name:     ro_m4p
+I (602) app_init: App version:      1
+I (602) app_init: Compile time:     Dec 18 2026 11:09:50
+I (602) app_init: ELF file SHA256:  da07a339f...
+I (602) app_init: ESP-IDF:          v6.1.0
+I (602) efuse_init: Min chip rev:     v0.0
+I (603) efuse_init: Max chip rev:     v0.99 
+I (603) efuse_init: Chip rev:         v0.0
+I (603) heap_init: Initializing. RAM available for dynamic allocation:
+I (603) heap_init: At 2F0193B0 len 00061C00 (391 KiB): RAM
+I (604) heap_init: At 2F07AFB0 len 000041C0 (16 KiB): RAM
+I (604) heap_init: At 2E000024 len 00007FC4 (31 KiB): RTCRAM
+I (604) esp_psram: Adding pool of 16384K of PSRAM memory to heap allocator
+I (605) spi_flash: detected chip: generic
+I (605) spi_flash: flash io: dio
+I (606) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (607) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (607) oct_psram: psram CS IO is dedicated
+I (607) esp_core_dump_flash: Init core dump to flash
+I (608) esp_core_dump_flash: Found partition 'coredump' @ ff0000 65536 bytes
+I (614) esp_core_dump_flash: Core dump data checksum is correct
+I (614) esp_core_dump_flash: Found core dump 6272 bytes in flash @ 0xff0000
+I (616) main_task: Started on CPU0
+I (616) esp_psram: Reserving pool of 64K of internal memory for DMA/internal allocations
+I (616) main_task: Calling app_main()
+I (616) m1: RO-m4p M1 panel + touch test, reset reason 4
+I (616) m1: PSRAM free 16381 KB, internal free 405 KB
+I (625) esp_core_dump_flash: Core dump data checksum is correct
+W (626) m1: core dump: found one from a previous crash, erasing it
+I (766) EpdPanel: EPDiy init E0470A14-AF 34Pin VCOM=1200 mV
+W (766) epd_eink4p: boot: cleared retained GPIO interrupt mask=0x4
+I (766) epd_eink4p: boot: released EPD/SD/I2C/FL gpio holds
+W (766) i2c.common: GPIO 0 is not usable, maybe conflict with others
+W (766) i2c.common: GPIO 1 is not usable, maybe conflict with others
+I (766) I2cBus: new master I2C1 ready SDA=0 SCL=1 100kHz synchronous
+I (766) epd_eink4p: TCA/PCA9555 ACK at 0x20
+I (766) epd_eink4p: TPS↔TCA: VCOM=P0 PWRUP=P1 WAKE=P2 PG=P7 | P5/P12/P14 out P16=RTC_IN | P0=0x7F
+I (846) epd_eink4p: I2C scan SDA=0 SCL=1 (probe only):
+I (846) epd_eink4p:   found 0x19
+I (846) epd_eink4p:   found 0x20
+I (846) epd_eink4p:   found 0x38
+I (856) epd_eink4p:   found 0x51
+I (856) epd_eink4p:   found 0x55
+I (856) epd_eink4p:   found 0x6B
+I (856) epdiy: using resolution 304x684 (LCD clocks x lines; panel FB is 1216x684, line_bytes=304)
+W (866) epd_dram: LCD bounce×2=4864 B (2432×2) + dma_desc=32 B (align=64) INTERNAL|DMA
+I (866) epdiy: S31 data D0..D7 via IOMUX LCD_DATA0..7 (GPIO8..15)
+I (866) epdiy: CKV RMT src=80000000Hz div=8 → 10000000Hz
+I (866) epdiy: PCLK gate clk_en=1 sel=2 clkm_div=1 clkcnt_n=1 equ=0 hp_en=1 hp_div=3
+I (866) epdiy: pclk freq: 20000000 Hz (requested 20000000)
+I (866) epdiy: line width: 16.9us, 338 cycles
+I (866) epdiy: PROBE bounce=8 always_on=1 d0_toggle=0 | expect EOF≈135us | scope: D0=GPIO8 XCL=GPIO16 XLE=GPIO17 CKV=GPIO40
+I (866) epdiy: LCD init done.
+I (866) epd_eink4p: init ok 1216x684 bus=8 pclk=20MHz I2C SDA=0 SCL=1 ioexp=ok addr=0x20
+I (866) epd: Space used for waveform LUT: 1K
+I (866) EpdStack: epd_prep x2 stack=4096B in SPIRAM
+I (866) EpdStack: epd_prep core=0 min_free=3784/4096B (92%) used_peak=312B reserve=820B OK
+I (866) EpdStack: epd_prep core=1 min_free=3776/4096B (92%) used_peak=320B reserve=820B OK
+W (876) epd_dram: hl FB in PSRAM: front+back+diff=1624 KB; dirty_cols INTERNAL=608 B
+I (876) EpdPanel: EPDiy DRAM base: INTERNAL used=29352 B (28 KB) DMA-cap used=29352 B (28 KB) | free INTERNAL 405→377 KB
+I (876) EpdPanel: path: rotation=LANDSCAPE waveform=MY_WAVEFORM modes=3 hl.front=0x5006b5c0 VE_pack=REV
+I (926) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (936) EpdPanel: ready native=1216x684 (UI logical 684x1216)
+I (2756) m1: vcom attempt 1: 10 bytes: AT ERROR  
+I (3876) m1: vcom: chip version reply: 15 bytes: AT+GVER=V1.00  
+I (3876) m1: vcom: 1200 mV (DEFAULT, record not read)
+I (4186) epd_eink4p: TP RST pulse on TCA P12 (io=10)
+I (4186) m1: touch: ok chip=0x64 fw=0x04
+I (4186) m1: keys: Vol+/Vol- = next/previous pattern, AI short = light, AI hold = refresh benchmark, hold POWER 3 s = off, hold Vol+ and Vol- 3 s = crash test
+I (4186) m1: pattern 1: 16-gray-bars
+I (4406) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (4406) epdiy: suspect clk val=c0000201 cnt_n=1 equ=0 idle=0 edge=0 div=1 a=0 b=0 sel=2 en=1
+I (4406) epdiy: suspect hp src=1 en=1 div=3 num=0 den=2
+I (4406) epdiy: suspect user val=01002000 cmd=0 cmd2=0 dummy=0 dmy=0 dout_en=1 dout_len=0 always=1 byte=0 bit=0
+I (4406) epdiy: suspect misc val=04000008 rgb=1 wire=0 bk=1 vfk=0 vbk=0 next=0 conv=0 conv8=0 rgb888=0
+I (4406) epdiy: suspect rgb hsw=9 hb=12 ha=304 ht=338 va=683 vt=685
+I (4406) epdiy: suspect dma bb=2432 desc_size=2432 desc_len=2432 line_bytes=304 dummy_bytes=0 bounce=8
+I (5216) epd_path: [upd] from_white mode=0x2 temp=25 fb=1216x684/% wf=0x4003fec8 front=0x5006b5c0 back=0x50005d00
+I (5246) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (5246) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (5856) EpdStack: epd_prep core=0 min_free=3576/4096B (87%) used_peak=520B reserve=820B OK
+I (5856) EpdStack: epd_prep core=1 min_free=3568/4096B (87%) used_peak=528B reserve=820B OK
+I (5866) epdiy: full diff: 26ms, draw: 606ms, buffer update: 9ms, total: 641ms
+I (5876) m1: refresh GC16: phases=48 full after-clear poweron=47 ms draw=1462 ms (0 ms/phase) err=0x0
+I (20016) m1: key Vol+ short
+I (20016) m1: pattern 2: text-page
+I (20106) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (20126) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (20126) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (20746) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (20756) m1: refresh GC16: phases=48 full poweron=42 ms draw=640 ms (13 ms/phase) err=0x0
+I (21376) m1: key Vol- short
+I (21376) m1: pattern 1: 16-gray-bars
+I (21596) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (21616) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (21616) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (22236) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (22246) m1: refresh GC16: phases=48 full poweron=48 ms draw=640 ms (13 ms/phase) err=0x0
+I (22486) m1: key Vol- short
+I (22486) m1: pattern 0: white
+I (22536) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (22556) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (22556) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (23176) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (23186) m1: refresh GC16: phases=48 full poweron=47 ms draw=640 ms (13 ms/phase) err=0x0
+I (33206) m1: key Vol- short
+I (33206) m1: pattern 3: alignment
+I (33276) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (33296) epd_path: [upd] full draw_base packing=1PPB|mode=0x2 area=1216x684 diff_fb=0x500d0e80
+I (33296) epd_path: [upd] waveform_idx=1 type=2 phases=48 temp_range=0 mode=0x102
+I (33916) epdiy: full diff: 26ms, draw: 605ms, buffer update: 9ms, total: 640ms
+I (33926) m1: refresh GC16: phases=48 full poweron=45 ms draw=640 ms (13 ms/phase) err=0x0
+I (37186) m1: touch down raw x=641 y=72 points=1
+I (37236) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (37256) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (37436) epdiy: diff: 26ms, draw: 177ms, buffer update: 1ms, total: 204ms
+I (37446) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=50 ms draw=203 ms (14 ms/phase) err=0x0
+I (38286) m1: touch up at raw x=641 y=72
+I (58226) m1: touch down raw x=55 y=76 points=1
+I (58276) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (58296) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (58476) epdiy: diff: 26ms, draw: 177ms, buffer update: 1ms, total: 204ms
+I (58486) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=50 ms draw=203 ms (14 ms/phase) err=0x0
+I (60646) m1: touch up at raw x=55 y=76
+I (68186) m1: touch down raw x=621 y=1156 points=1
+I (68236) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (68256) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (68436) EpdStack: epd_prep core=0 min_free=3576/4096B (87%) used_peak=520B reserve=820B OK
+I (68436) EpdStack: epd_prep core=1 min_free=3552/4096B (86%) used_peak=544B reserve=820B OK
+I (68436) epdiy: diff: 26ms, draw: 178ms, buffer update: 0ms, total: 204ms
+I (68446) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=50 ms draw=204 ms (14 ms/phase) err=0x0
+I (70026) m1: touch up at raw x=621 y=1156
+I (71006) m1: touch down raw x=27 y=1173 points=1
+I (71056) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (71076) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (71256) epdiy: diff: 26ms, draw: 177ms, buffer update: 1ms, total: 204ms
+I (71266) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=50 ms draw=203 ms (14 ms/phase) err=0x0
+I (75146) m1: touch up at raw x=27 y=1190
+I (77626) m1: touch down raw x=628 y=60 points=1
+I (77676) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (77696) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (77876) epdiy: diff: 26ms, draw: 177ms, buffer update: 1ms, total: 204ms
+I (77886) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=50 ms draw=203 ms (14 ms/phase) err=0x0
+I (81446) m1: touch up at raw x=628 y=60
+I (83886) m1: touch down raw x=37 y=59 points=1
+I (83936) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (83956) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (84136) epdiy: diff: 26ms, draw: 177ms, buffer update: 0ms, total: 203ms
+I (84146) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=50 ms draw=203 ms (14 ms/phase) err=0x0
+I (86506) m1: touch up at raw x=31 y=56
+I (91146) m1: touch down raw x=350 y=621 points=1
+I (91196) epd_eink4p: TPS PowerOn ok vcom=1200 mV
+I (91216) epd_path: [upd] waveform_idx=0 type=1 phases=14 temp_range=0 mode=0x18101
+I (91396) epdiy: diff: 26ms, draw: 177ms, buffer update: 1ms, total: 204ms
+I (91406) m1: refresh DU-14 touch mark: phases=14 changed-only poweron=50 ms draw=203 ms (14 ms/phase) err=0x0
+I (93106) m1: touch up at raw x=350 y=621

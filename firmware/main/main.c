@@ -257,6 +257,13 @@ static void touch_init(void) {
     gpio_set_pull_mode(TOUCH_INT_PIN, GPIO_PULLUP_ONLY);
     uint8_t chip = 0, fw = 0;
     const bool ok = touch_read(0xA3, &chip, 1) && touch_read(0xA6, &fw, 1);
+    // Như hãng: chân INT giữ mức thấp suốt lúc ngón tay còn chạm. Mặc định của chip chỉ phát xung ngắn,
+    // vòng lặp 20 ms bắt hụt và phải giữ lâu mới nhận.
+    const uint8_t int_mode = 0x00;
+    if (shared_i2c_bus_lock(100)) {
+        shared_i2c_bus_write_reg_locked(I2C_NUM_1, TOUCH_I2C_ADDR, 0xA4, &int_mode, 1, 50);
+        shared_i2c_bus_unlock();
+    }
     ESP_LOGI(TAG, "touch: %s chip=0x%02X fw=0x%02X%s", ok ? "ok" : "FAILED", chip, fw,
              ok && fw != 0x04 ? " (vendor expects fw 0x04)" : "");
 }
