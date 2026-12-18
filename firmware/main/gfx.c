@@ -47,30 +47,40 @@ static uint32_t next_cp(const char **s) {
     return more ? 0xFFFD : cp;
 }
 
+static int ui_percent = 100, ui_style;
+
+void gfx_ui(int percent, int style) {
+    ui_percent = percent;
+    ui_style = style;
+}
+
 int gfx_width(int px, const char *utf8) {
     int w = 0;
-    for (uint32_t cp; (cp = next_cp(&utf8)) != 0;) w += gfx_advance(px, 0, cp);
+    px = px * ui_percent / 100;
+    for (uint32_t cp; (cp = next_cp(&utf8)) != 0;) w += gfx_advance(px, ui_style, cp);
     return w;
 }
 
 int gfx_text(uint8_t *fb, int x, int y, int px, const char *utf8, int max_w) {
-    const int baseline = y + font_ascent(px);
-    const int dots = gfx_advance(px, 0, 0x2026);
+    px = px * ui_percent / 100;
+    const int style = ui_style;
+    const int baseline = y + font_ascent(px, style);
+    const int dots = gfx_advance(px, style, 0x2026);
     // Bề rộng cả chuỗi quyết định có cần dấu ba chấm không.
     int total = 0;
     for (const char *s = utf8; total <= max_w;) {
         const uint32_t cp = next_cp(&s);
         if (cp == 0) break;
-        total += gfx_advance(px, 0, cp);
+        total += gfx_advance(px, style, cp);
     }
     const int limit = total > max_w ? max_w - dots : max_w;
     int w = 0;
     for (uint32_t cp; (cp = next_cp(&utf8)) != 0;) {
-        if (w + gfx_advance(px, 0, cp) > limit) {
-            w += gfx_char(fb, x + w, baseline, px, 0, 0x2026);
+        if (w + gfx_advance(px, style, cp) > limit) {
+            w += gfx_char(fb, x + w, baseline, px, style, 0x2026);
             break;
         }
-        w += gfx_char(fb, x + w, baseline, px, 0, cp);
+        w += gfx_char(fb, x + w, baseline, px, style, cp);
     }
     return w;
 }

@@ -1,6 +1,7 @@
 #include "image.h"
 
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "esp_log.h"
@@ -389,4 +390,25 @@ uint8_t *image_shrink(const uint8_t *gray, int w, int h, int max_w, int max_h, i
 void image_blit(const uint8_t *gray, int w, int h, uint8_t *fb, int x, int y) {
     const scaler_t s = {.out = (uint8_t *)gray, .tw = w, .th = h};
     blit(&s, fb, x, y);
+}
+
+uint8_t *image_file_thumbnail(const char *file, int max_w, int max_h, int *w, int *h) {
+    const int64_t t0 = esp_timer_get_time();
+    FILE *f = fopen(file, "rb");
+    long size = 0;
+    if (f != NULL && fseek(f, 0, SEEK_END) == 0) size = ftell(f);
+    uint8_t *data = size >= 8 && size <= MAX_FILE ? malloc((size_t)size) : NULL;
+    bool ok = data != NULL && fseek(f, 0, SEEK_SET) == 0 && fread(data, 1, (size_t)size, f) == (size_t)size;
+    if (f != NULL) fclose(f);
+    int iw = 0, ih = 0;
+    ok = ok && header_size(data, (size_t)size, &iw, &ih) && iw > 0 && ih > 0 && iw <= MAX_SIDE && ih <= MAX_SIDE;
+    scaler_t s = {0};
+    if (ok) {
+        fit(iw, ih, max_w, max_h, &s.tw, &s.th);
+        ok = memcmp(data, PNG_SIG, 8) == 0 ? png_decode(data, (size_t)size, &s) : jpeg_decode(data, (size_t)size, &s);
+    }
+    ESP_LOGI(TAG, "%s: %dx%d -> %dx%d, %s in %d ms", file, iw, ih, s.tw, s.th, ok ? "decoded" : "FAILED",
+             (int)((esp_timer_get_time() - t0) / 1000));
+    free(data);
+    return scaler_take(&s, ok, w, h);
 }

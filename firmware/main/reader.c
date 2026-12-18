@@ -124,7 +124,7 @@ static void flush_line(uint8_t *fb, int y, bool justify) {
         int extra = justify && layout.justify && gaps > 0 && !line_head ? CONTENT_W - line_w : 0;
         if (extra > CONTENT_W / 4) extra = 0;  // dòng quá thưa thì để lệch trái
         int x = line_head & ST_CENTER ? MARGIN + (CONTENT_W - line_w) / 2 : MARGIN;
-        const int ascent = font_ascent(px);
+        const int ascent = font_ascent(px, 0);
         for (int i = 0; i < n_words; ++i) {
             for (int k = words[i].start; k < words[i].start + words[i].len; ++k) {
                 x += gfx_char(fb, x, y + ascent, px, font_of(line_style[k] | (line_head & ST_HEAD)), line_cp[k]);

@@ -10,11 +10,14 @@ int gfx_char(uint8_t *fb, int x, int baseline, int px, int style, uint32_t codep
 
 int gfx_advance(int px, int style, uint32_t codepoint);
 
-// Bề rộng của một chuỗi UTF-8 kiểu chữ thường.
+// Chữ giao diện (gfx_width, gfx_text): cỡ chữ nhân với percent / 100, kiểu chữ là style (0 hoặc FONT_UI).
+void gfx_ui(int percent, int style);
+
+// Bề rộng của một chuỗi UTF-8 chữ giao diện.
 int gfx_width(int px, const char *utf8);
 
 // Một điểm ảnh, mức xám 0 (đen) .. 15 (trắng); chỉ làm tối đi.
 void gfx_pixel(uint8_t *fb, int x, int y, uint8_t gray);
 
-// Vẽ một dòng UTF-8 kiểu chữ thường, mép trên của dòng ở y. Dài hơn max_w thì cắt và thêm dấu ba chấm. Trả về bề rộng đã vẽ.
+// Vẽ một dòng UTF-8 chữ giao diện, mép trên của dòng ở y. Dài hơn max_w thì cắt và thêm dấu ba chấm. Trả về bề rộng đã vẽ.
 int gfx_text(uint8_t *fb, int x, int y, int px, const char *utf8, int max_w);
