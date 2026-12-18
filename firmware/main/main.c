@@ -202,6 +202,7 @@ void app_main(void) {
     bool boot_was = false;
     int port1_was = 0xFF;
     int power_held_ms = 0;
+    bool power_armed = false;
     int since_battery_ms = 0;
 
     for (;;) {
@@ -226,8 +227,10 @@ void app_main(void) {
                 if (light_on) light_set(light_percent);
             }
             if (pressed & P1_POWER) ESP_LOGI(TAG, "key POWER");
+            // Chỉ tính giữ POWER sau khi phím đã được nhả một lần, để lần giữ phím lúc bật máy không tắt máy lại.
+            if (port1 & P1_POWER) power_armed = true;
             power_held_ms = (port1 & P1_POWER) ? 0 : power_held_ms + POLL_MS;
-            if (power_held_ms >= POWER_OFF_HOLD_MS) {
+            if (power_armed && power_held_ms >= POWER_OFF_HOLD_MS) {
                 power_off();
                 power_held_ms = 0;
             }

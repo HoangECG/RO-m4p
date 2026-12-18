@@ -1,0 +1,55 @@
+I (15492) m0: battery: 4343 mV, 164 mA, 100 %
+I (20496) m0: battery: 4343 mV, 164 mA, 100 %
+I (25500) m0: battery: 4343 mV, 164 mA, 100 %
+I (30504) m0: battery: 4344 mV, 164 mA, 100 %
+I (35508) m0: battery: 4343 mV, 161 mA, 100 %
+I (40512) m0: battery: 4344 mV, 163 mA, 100 %
+I (45516) m0: battery: 4344 mV, 162 mA, 100 %
+I (50519) m0: battery: 4343 mV, 162 mA, 100 %
+I (55524) m0: battery: 4344 mV, 163 mA, 100 %
+I (60528) m0: battery: 4344 mV, 164 mA, 100 %
+I (65532) m0: battery: 4344 mV, 165 mA, 100 %
+I (70536) m0: battery: 4344 mV, 164 mA, 100 %
+I (75540) m0: battery: 4345 mV, 164 mA, 100 %
+I (80544) m0: battery: 4345 mV, 163 mA, 100 %
+I (85548) m0: battery: 4344 mV, 164 mA, 100 %
+I (90552) m0: battery: 4346 mV, 164 mA, 100 %
+I (95556) m0: battery: 4345 mV, 159 mA, 100 %
+I (100560) m0: battery: 4345 mV, 161 mA, 100 %
+I (105564) m0: battery: 4344 mV, 159 mA, 100 %
+I (110568) m0: battery: 4345 mV, 161 mA, 100 %
+I (115572) m0: battery: 4345 mV, 159 mA, 100 %
+I (120576) m0: battery: 4344 mV, 155 mA, 100 %
+I (125580) m0: battery: 4344 mV, 155 mA, 100 %
+I (130584) m0: battery: 4345 mV, 161 mA, 100 %
+I (135588) m0: battery: 4345 mV, 158 mA, 100 %
+I (140592) m0: battery: 4345 mV, 160 mA, 100 %
+I (145596) m0: battery: 4345 mV, 156 mA, 100 %
+I (150600) m0: battery: 4346 mV, 160 mA, 100 %
+I (155604) m0: battery: 4345 mV, 155 mA, 100 %
+I (160608) m0: battery: 4345 mV, 153 mA, 100 %
+I (165612) m0: battery: 4345 mV, 154 mA, 100 %
+I (170616) m0: battery: 4345 mV, 156 mA, 100 %
+I (175620) m0: battery: 4345 mV, 155 mA, 100 %
+I (180624) m0: battery: 4346 mV, 153 mA, 100 %
+I (185628) m0: battery: 4346 mV, 155 mA, 100 %
+I (190632) m0: battery: 4346 mV, 155 mA, 100 %
+I (194312) m0: key AI
+I (194312) m0: light: 60 % (duty 61 of 1023)
+I (195636) m0: battery: 4346 mV, 154 mA, 100 %
+I (196196) m0: key Vol+
+I (196196) m0: light: 80 % (duty 81 of 1023)
+I (196636) m0: key Vol+
+I (196636) m0: light: 100 % (duty 102 of 1023)
+I (198196) m0: key Vol-
+I (198196) m0: light: 80 % (duty 81 of 1023)
+I (198716) m0: key Vol-
+I (198716) m0: light: 60 % (duty 61 of 1023)
+I (200356) m0: key AI
+I (200356) m0: light: 0 % (duty 0 of 1023)
+I (200640) m0: battery: 4346 mV, 150 mA, 100 %
+I (202080) m0: key POWER
+I (204620) m0: key POWER
+I (205644) m0: battery: 4345 mV, 152 mA, 100 %
+I (207604) m0: power off
+I (207604) m0: light: 0 % (duty 0 of 1023)

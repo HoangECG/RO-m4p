@@ -1,6 +1,6 @@
 # Plan triển khai: ROM đọc sách mới cho Metalio E-Ink 4 Plus
 
-Cập nhật: 2026-12-17.
+Cập nhật: 2026-12-18.
 
 File này là bản tổng hợp đầy đủ để bắt đầu viết ROM. Thông số phần cứng chi tiết nằm ở [metalio-4plus.yaml](metalio-4plus.yaml); cách build và ghi máy nằm ở [../firmware/README.md](../firmware/README.md).
 
@@ -10,11 +10,10 @@ File này là bản tổng hợp đầy đủ để bắt đầu viết ROM. Th�
 |---|---|
 | Hướng đi | Đã chốt với chủ máy: dự án mới, dựa trên tài liệu thiết kế của hãng |
 | Môi trường build | Đã cài: ESP-IDF 6.1 tại `~/esp/esp-idf-v6.1`, công cụ tại `~/.espressif` (khoảng 4,3 GB) |
-| M0 (bản chẩn đoán) | Đã build được trên Mac (app 227 KB). **Chưa chạy trên máy** |
-| Sao lưu flash gốc | Chưa làm |
-| Mã nguồn | `firmware/` và `docs/` chưa commit |
+| M0 (bản chẩn đoán) | **Đạt trên máy thật ngày 2026-12-18** (build và ghi từ Windows, cổng COM3) |
+| Sao lưu flash gốc | Xong ngày 2026-12-18: 16.777.216 byte, SHA-256 `33F7F982B8A6B5BC1D3EC616F5E8993BFC3C60B564252CD6D6E55F3E1A21B2B4`, lưu ở `backup/metalio-backup-16MB.bin` trong thư mục dự án (log M0 ở `backup/logs/`) |
 | Việc kế tiếp không cần máy | Dựng trình giả lập và bộ đọc sách (M2) |
-| Việc kế tiếp cần máy | Chủ máy sao lưu flash, ghi M0, gửi log |
+| Việc kế tiếp cần máy | M1: panel và cảm ứng |
 
 ## 1. Mục tiêu
 
@@ -281,8 +280,10 @@ Ký hiệu: **[SIM]** làm và thử trên Mac; **[MÁY]** cần chủ máy ghi 
 
 - [x] Cài ESP-IDF 6.1; khung dự án; build ra `.bin` cho esp32s31.
 - [x] Bản chẩn đoán: I2C, bộ mở rộng IO, phím, pin, đèn; không đụng panel.
-- [ ] **[MÁY]** Sao lưu flash 16 MB.
-- [ ] **[MÁY]** Ghi M0, gửi log.
+- [x] **[MÁY]** Sao lưu flash 16 MB.
+- [x] **[MÁY]** Ghi M0, gửi log.
+
+Kết quả đo ngày 2026-12-18: 6/6 chip I2C; pin 4337–4345 mV khi cắm sạc ở 100% (cao hơn mốc 4211 mV của đường cong xả); giữ POWER 3 giây tắt được máy kể cả khi đang cắm USB; bật lại bằng POWER khoảng 1 giây. Firmware gốc dùng bố cục nvs / otadata / app0 / app1 / spiffs / coredump.
 
 Đạt khi: `IO expander: ok`; tìm thấy 6/6 chip I2C; pin có số hợp lý; nút AI bật/tắt đèn; Vol± đổi độ sáng; giữ POWER 3 giây tắt máy.
 
@@ -434,6 +435,7 @@ Giả lập không thay được: tốc độ và bóng mờ thật của e-ink,
 - Build: `cd firmware && idf.py build`. Target đã đặt là `esp32s31` (lần đầu cần `idf.py --preview set-target esp32s31`).
 - Ghi máy: esptool 5.7.0 đi kèm, `--chip esp32s31`.
 - Trình giả lập sẽ cần thêm SDL2 (`brew install sdl2`), chưa cài.
+- Windows (đã dùng cho M0): ESP-IDF 6.1 cài bằng `eim` vào `D:\esp\v6.1\esp-idf`, công cụ ở `C:\Espressif\tools`. Kích hoạt: `. C:\Espressif\tools\Microsoft.v6.1.PowerShell_profile.ps1`. Chi tiết ở `firmware/README.md`.
 
 ## 15. Các hướng đã loại
 

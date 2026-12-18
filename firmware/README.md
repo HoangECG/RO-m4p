@@ -51,6 +51,30 @@ idf.py -p /dev/cu.usbmodemXXXX monitor
 
 Thoát bằng `Ctrl+]`.
 
+## Trên Windows
+
+Đã chạy trọn M0 theo cách này ngày 2026-12-18.
+
+```powershell
+. C:\Espressif\tools\Microsoft.v6.1.PowerShell_profile.ps1
+cd firmware
+idf.py --preview set-target esp32s31   # một lần trên mỗi bản clone
+idf.py build
+```
+
+- Cổng là `COMx` (xem Device Manager → Ports), thay cho `/dev/cu.usbmodemXXXX`.
+- `read-flash` của esptool bị đứt cổng giữa chừng trên Windows. Dùng `python tools/backup_flash.py COM3 out.bin` (đọc từng khúc 128 KB có kiểm MD5); đọc hai lần và so SHA-256.
+- Bắt log: `python tools/capture_log.py COM3 <số giây> out.txt` (thêm `reset` ở cuối để khởi động lại máy trước khi bắt).
+- Các script trong `tools/` cần `pip install esptool`.
+- Bản sao lưu firmware gốc: `backup/metalio-backup-16MB.bin`, mã băm ở file `.sha256` bên cạnh.
+- Ghi thì chạy bình thường với lệnh esptool mà `idf.py build` in ra (có `--no-stub`).
+- Reset qua USB sau khi ghi đưa máy vào thẳng firmware mới, không cần tắt/bật tay.
+- Máy chỉ gửi log khi chương trình đọc cổng bật DTR.
+
+## Bật và tắt máy khi chạy M0
+
+M0 không vẽ lên màn hình và đèn mặc định tắt, nên máy bật lên trông như vẫn tắt. Bật máy: bấm POWER khoảng 1 giây rồi nhả, sau đó bấm nút AI để thấy đèn. Giữ POWER 3 giây tắt được máy kể cả khi đang cắm USB.
+
 ## M0 đạt khi
 
 - Log có dòng `IO expander: ok`.

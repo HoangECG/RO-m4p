@@ -1,0 +1,69 @@
+ESP-ROM:esp32s31-20251218
+Build:Dec 18 2025
+rst:0x17 (CHIP_USB_UART_RESET),boot:0x58 (SPI_FAST_FLASH_BOOT)
+Core0 Saved PC:0x2f00554e
+Core1 Saved PC:0x2f00554e
+SPI mode:DIO, clock div:1
+load:0x2f0740c0,len:0x1720
+load:0x2f06a2b0,len:0xc30
+load:0x2f06cfb0,len:0x337c
+entry 0x2f06a2ba
+I (205) boot: ESP-IDF v6.1.0 2nd stage bootloader
+I (206) boot: compile time Dec 18 2026 10:42:04
+I (206) boot: Multicore bootloader
+I (208) boot: chip revision: v0.0
+I (208) boot: efuse block revision: v0.5
+I (208) boot.esp32s31: SPI Speed      : 80MHz
+I (209) boot.esp32s31: SPI Mode       : DIO
+I (209) boot.esp32s31: SPI Flash Size : 16MB
+I (209) boot: Enabling RNG early entropy source...
+I (210) boot: Partition Table:
+I (210) boot: ## Label            Usage          Type ST Offset   Length
+I (210) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (211) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (212) boot:  2 factory          factory app      00 00 00010000 00800000
+I (212) boot:  3 coredump         Unknown data     01 03 00ff0000 00010000
+I (214) boot: End of partition table
+I (214) esp_image: segment 0: paddr=00010020 vaddr=40020020 size=0bd14h ( 48404) map
+I (225) esp_image: segment 1: paddr=0001bd3c vaddr=2e000000 size=00024h (    36) load
+I (227) esp_image: segment 2: paddr=0001bd68 vaddr=2f000000 size=042b0h ( 17072) load
+I (232) esp_image: segment 3: paddr=00020020 vaddr=40000020 size=1ceb4h (118452) map
+I (253) esp_image: segment 4: paddr=0003cedc vaddr=2f0042b0 size=07db8h ( 32184) load
+I (261) esp_image: segment 5: paddr=00044c9c vaddr=2f00c080 size=028c0h ( 10432) load
+I (267) boot: Loaded app from partition at offset 0x10000
+I (267) boot: Disabling RNG early entropy source...
+I (270) cpu_start: Multicore app
+I (278) cpu_start: Pro cpu start user code
+I (279) cpu_start: cpu freq: 320000000 Hz
+I (279) app_init: Application information:
+I (279) app_init: Project name:     ro_m4p
+I (279) app_init: App version:      1
+I (279) app_init: Compile time:     Dec 18 2026 10:41:20
+I (280) app_init: ELF file SHA256:  e4fad981f...
+I (280) app_init: ESP-IDF:          v6.1.0
+I (280) efuse_init: Min chip rev:     v0.0
+I (280) efuse_init: Max chip rev:     v0.99 
+I (280) efuse_init: Chip rev:         v0.0
+I (281) heap_init: Initializing. RAM available for dynamic allocation:
+I (281) heap_init: At 2F0102E0 len 0006ACD0 (427 KiB): RAM
+I (281) heap_init: At 2F07AFB0 len 000041C0 (16 KiB): RAM
+I (282) heap_init: At 2E000024 len 00007FC4 (31 KiB): RTCRAM
+I (283) spi_flash: detected chip: generic
+I (283) spi_flash: flash io: dio
+I (283) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (284) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (285) main_task: Started on CPU0
+I (286) main_task: Calling app_main()
+I (286) m0: RO-m4p M0 diagnostic, reset reason 11
+I (288) m0: IO expander: ok
+I (591) m0: I2C 0x19 SC7A20H accelerometer
+I (592) m0: I2C 0x20 TCA9555 IO expander
+I (596) m0: I2C 0x38 FT6336U touch
+I (600) m0: I2C 0x51 PCF8563 RTC
+I (601) m0: I2C 0x55 BQ27220 fuel gauge
+I (604) m0: I2C 0x6B CX25601N charger
+I (606) m0: I2C scan: 6 of 6 expected devices found
+I (609) m0: battery: 4338 mV, 259 mA, 100 %
+I (610) m0: keys: AI = light on/off, Vol+/Vol- = brightness, hold POWER 3 s = power off
+I (5614) m0: battery: 4337 mV, 255 mA, 100 %
+I (10617) m0: battery: 4337 mV, 254 mA, 100 %
