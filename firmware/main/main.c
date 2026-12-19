@@ -1577,6 +1577,9 @@ static void show_menu(void) {
         gfx_text(hl->front_fb, 32, y + S(24), 32, labels[i], W - (i == MENU_LIGHT ? 250 : i == MENU_ORIENT ? 320 : 110));
         if (i == MENU_LIGHT) {
             toggle_draw(W - 32 - 76, y + (MENU_ROW_H - 36) / 2, light_on);
+        } else if (i == MENU_FAV) {
+            // Ngôi sao đen = cuốn đang đọc đã ở trong mục Ưa thích, sao viền = chưa.
+            star(W - 32 - 22, y + MENU_ROW_H / 2, 22, fav_find(book_path) >= 0);
         } else {
             if (i == MENU_ORIENT) {
                 char value[40];
