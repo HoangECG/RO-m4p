@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RO-m4p web installer</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.55 system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .sub { opacity: .7; margin: 0 0 28px; }
+  ol { padding-left: 22px; }
+  li { margin: 6px 0; }
+  button { font: inherit; font-weight: 600; padding: 12px 28px; border: 0; border-radius: 8px;
+           background: #1a1a1a; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  @media (prefers-color-scheme: dark) { button { background: #f2f2f2; color: #111; } }
+  progress { width: 100%; height: 14px; margin-top: 20px; }
+  #status { font-weight: 600; margin: 12px 0 4px; min-height: 1.5em; }
+  #status.error { color: #c62828; }
+  #status.done { color: #2e7d32; }
+  pre { font-size: 12px; line-height: 1.4; max-height: 240px; overflow: auto; padding: 10px;
+        border: 1px solid #8884; border-radius: 6px; white-space: pre-wrap; }
+  .note { border-left: 3px solid #e0a800; padding: 6px 14px; margin: 20px 0; background: #e0a80018; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<h1>RO-m4p</h1>
+<p class="sub">Reading-only firmware for the Metalio E-Ink 4 Plus. Install it from this page over USB.</p>
+
+<div class="note">
+  This replaces the firmware on the device. Books and files on the SD card are not touched.
+  To be able to go back, back up the original firmware first:
+  see <a href="https://github.com/HoangECG/RO-m4p#back-up-and-restore-the-original-firmware">the README</a>.
+</div>
+
+<ol>
+  <li>Use Chrome or Edge on a computer (Windows, macOS or Linux).</li>
+  <li>Connect the device with a USB-C data cable and turn it on.</li>
+  <li>Click <b>Install</b> and pick the port named <i>USB JTAG/serial debug unit</i>.</li>
+  <li>Wait about two minutes. Do not unplug the cable. The device restarts when it is done.</li>
+</ol>
+<p>No port in the list? Turn the device off, hold the <b>AI</b> button, press <b>POWER</b>, then try again.</p>
+
+<p><button id="install">Install</button></p>
+<progress id="bar" value="0" max="1" hidden></progress>
+<p id="status"></p>
+<details><summary>Log</summary><pre id="log"></pre></details>
+
+<script type="module">
+import { ESPLoader, Transport } from "https://cdn.jsdelivr.net/npm/esptool-js@0.7.1/bundle.js";
+
+// Same files and addresses as firmware/build/flasher_args.json.
+const FILES = [
+  [0x2000,   "firmware/bootloader.bin"],
+  [0x8000,   "firmware/partition-table.bin"],
+  [0xc10000, "firmware/ota_data_initial.bin"],
+  [0x10000,  "firmware/ro_m4p.bin"],
+];
+const CHIP = "ESP32-S31";
+
+const button = document.getElementById("install");
+const bar = document.getElementById("bar");
+const statusLine = document.getElementById("status");
+const logBox = document.getElementById("log");
+
+function status(text, kind = "") { statusLine.textContent = text; statusLine.className = kind; }
+function log(text) { logBox.textContent += text; logBox.scrollTop = logBox.scrollHeight; }
+const terminal = { clean() {}, writeLine(s) { log(s + "\n"); }, write(s) { log(s); } };
+
+if (!("serial" in navigator)) {
+  button.disabled = true;
+  status("This browser cannot talk to USB serial devices. Use Chrome or Edge on a computer.", "error");
+}
+
+button.addEventListener("click", async () => {
+  let port;
+  try {
+    port = await navigator.serial.requestPort();
+  } catch {
+    return;  // the user closed the port list
+  }
+  button.disabled = true;
+  bar.hidden = false;
+  bar.value = 0;
+  logBox.textContent = "";
+  const transport = new Transport(port, false);
+  try {
+    status("Downloading firmware…");
+    const fileArray = [];
+    for (const [address, url] of FILES) {
+      const reply = await fetch(url, { cache: "no-cache" });
+      if (!reply.ok) throw new Error(`Could not download ${url} (${reply.status})`);
+      fileArray.push({ address, data: new Uint8Array(await reply.arrayBuffer()) });
+    }
+
+    status("Connecting…");
+    const loader = new ESPLoader({ transport, baudrate: 115200, romBaudrate: 115200, terminal });
+    await loader.main();
+    if (loader.chip.CHIP_NAME !== CHIP) {
+      throw new Error(`This is a ${loader.chip.CHIP_NAME}, not a Metalio E-Ink 4 Plus (${CHIP}). Nothing was written.`);
+    }
+
+    const total = fileArray.reduce((sum, file) => sum + file.data.length, 0);
+    const before = fileArray.map((_, i) => fileArray.slice(0, i).reduce((sum, file) => sum + file.data.length, 0));
+    await loader.writeFlash({
+      fileArray,
+      flashMode: "keep", flashFreq: "keep", flashSize: "keep",
+      eraseAll: false,
+      compress: true,
+      reportProgress(index, written, size) {
+        const done = (before[index] + fileArray[index].data.length * written / size) / total;
+        bar.value = done;
+        status(`Writing… ${Math.floor(done * 100)}%`);
+      },
+    });
+
+    await loader.after("hard_reset");
+    bar.value = 1;
+    status("Done. The device is restarting. If the screen does not change, hold POWER for 3 seconds, then press it again.", "done");
+  } catch (error) {
+    log("\n" + error + "\n");
+    status(error.message || String(error), "error");
+  } finally {
+    try { await transport.disconnect(); } catch {}
+    button.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

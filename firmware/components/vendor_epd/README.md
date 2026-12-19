@@ -33,7 +33,7 @@ Lớp ghép `epd_board_adapter.c` sở hữu bus I2C và bộ mở rộng IO. M�
 ## Giấy phép
 
 - Mã của hãng: MIT, xem `LICENSE.vendor`.
-- EPDiy gốc (https://github.com/vroland/epdiy): LGPL-3.0.
+- EPDiy gốc (https://github.com/vroland/epdiy): LGPL-3.0, xem `LICENSE.epdiy`.
 - `waveforms/my_gray8_*.h`: Apache-2.0, xem `waveforms/LICENSE.gray8`.
 
 Phát hành bản build cho người khác phải kèm các thông báo giấy phép này.
