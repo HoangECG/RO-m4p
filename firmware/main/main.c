@@ -1564,20 +1564,25 @@ static void show_files(void) {
 
 // ---------- Menu khi đọc (chạm giữa trang), theo menu trong sách của CrossPoint ----------
 
-enum { MENU_TOC, MENU_MARKS, MENU_MARK, MENU_FAV, MENU_GOTO, MENU_LIGHT, MENU_CLEAN, MENU_SETTINGS, MENU_CACHE, MENU_COUNT };
+enum { MENU_TOC, MENU_MARKS, MENU_MARK, MENU_FAV, MENU_GOTO, MENU_ORIENT, MENU_LIGHT, MENU_CLEAN, MENU_SETTINGS, MENU_CACHE, MENU_COUNT };
 
 static void show_menu(void) {
     fav_load();
     const char *const labels[MENU_COUNT] = {"Mục lục", "Dấu trang", mark_on_page(shown_page) >= 0 ? "Bỏ dấu trang này" : "Đánh dấu trang này",
-                                            fav_find(book_path) >= 0 ? "Bỏ khỏi ưa thích" : "Thêm vào ưa thích", "Đi tới…", "Đèn", "Làm sạch màn hình", "Cài đặt", "Xoá bộ đệm cuốn này"};
+                                            fav_find(book_path) >= 0 ? "Bỏ khỏi ưa thích" : "Thêm vào ưa thích", "Đi tới…", "Hướng đọc sách", "Đèn", "Làm sạch màn hình", "Cài đặt", "Xoá bộ đệm cuốn này"};
     screen = SCR_MENU;
     plain_frame("Menu", "Chạm một dòng để chọn  ·  ‹ để quay lại trang sách");
     for (int i = 0; i < MENU_COUNT; ++i) {
         const int y = LIST_TOP + i * MENU_ROW_H;
-        gfx_text(hl->front_fb, 32, y + S(24), 32, labels[i], W - (i == MENU_LIGHT ? 250 : 110));
+        gfx_text(hl->front_fb, 32, y + S(24), 32, labels[i], W - (i == MENU_LIGHT ? 250 : i == MENU_ORIENT ? 320 : 110));
         if (i == MENU_LIGHT) {
             toggle_draw(W - 32 - 76, y + (MENU_ROW_H - 36) / 2, light_on);
         } else {
+            if (i == MENU_ORIENT) {
+                char value[40];
+                setting_text(SET_ORIENT, set_orient, value, sizeof(value));
+                gfx_text(hl->front_fb, W - 70 - gfx_width(28, value), y + S(26), 28, value, 200);
+            }
             gfx_text(hl->front_fb, W - 50, y + S(22), 32, "›", 20);
         }
         fill(32, y + MENU_ROW_H - 1, W - 64, 1, BLACK);
@@ -1663,8 +1668,9 @@ static void show_settings(void) {
     ESP_LOGI(TAG, "settings shown: %s", names[settings_cat]);
 }
 
-// Pop-up của mục đang chỉnh, vẽ đè lên màn Cài đặt. popup_y là mép trên của hộp.
+// Pop-up của mục đang chỉnh, vẽ đè lên màn Cài đặt (hoặc lên menu khi đọc: popup_menu). popup_y là mép trên của hộp.
 static int popup_setting, popup_y;
+static bool popup_menu;
 
 static void show_popup(int i) {
     const int n = i == SET_INFO ? INFO_LINES : settings[i].count;
@@ -1723,7 +1729,12 @@ static void screen_redraw(int page) {
             break;
         case SCR_SETTINGS: show_settings(); break;
         case SCR_POPUP:
-            show_settings();
+            if (popup_menu) {
+                shown_page = page;
+                show_menu();
+            } else {
+                show_settings();
+            }
             show_popup(popup_setting);
             break;
     }
@@ -2077,6 +2088,19 @@ static key_event_t key_update(btn_t *k, bool pressed) {
     return KEY_NONE;
 }
 
+// Nút AI: giữ = bật / tắt đèn ở mọi nơi. Bấm ngắn thì trả về true và người gọi quyết định: mở menu khi đang đọc sách,
+// lùi một cấp ở các màn hình khác.
+static btn_t k_ai = {.name = "AI", .long_ms = BOARD_BOOT_LONG_PRESS_MS};
+
+static bool ai_poll(void) {
+    const key_event_t e = key_update(&k_ai, gpio_get_level(BOOT_BUTTON_GPIO) == 0);
+    if (e == KEY_LONG) {
+        light_on = !light_on;
+        light_set(light_on);
+    }
+    return e == KEY_SHORT;
+}
+
 // ---------- Chuyển file qua Wi-Fi (theo File Transfer của CrossPoint) ----------
 // Chạy như một chuỗi màn hình riêng, có vòng chờ thao tác riêng, cho tới khi người dùng thoát về màn hình chính.
 
@@ -2086,13 +2110,14 @@ enum { IN_TAP = 256, IN_HOME, IN_BACK, IN_NEXT, IN_PREV };
 static bool go_home;
 
 // Chờ một thao tác: ký tự từ cổng log (1..255), hoặc IN_TAP (toạ độ trong tap_x, tap_y), IN_HOME, IN_NEXT, IN_PREV,
-// IN_BACK (vuốt sang phải như iOS, hoặc chạm nút quay lại ở góc trên bên trái) = lùi một cấp.
+// IN_BACK (vuốt sang phải như iOS, chạm nút quay lại ở góc trên bên trái, hoặc bấm nút AI) = lùi một cấp.
 static int modal_input(void) {
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(POLL_MS));
         battery_poll(true);  // màn hình nào chờ ở đây cũng có dòng tiêu đề
         const int ch = fgetc(stdin);
         if (ch > 0 && ch < 256) return ch;
+        if (ai_poll()) return IN_BACK;
         const char touch = touch_poll();
         if (touch == 'T') return BACK_ZONE(tap_x, tap_y) ? IN_BACK : IN_TAP;
         if (touch == 'H') {
@@ -2115,7 +2140,7 @@ static int list_input(int top, int row_h) {
             go_home = true;
             return IN_HOME;
         }
-        if (in == 'B') return IN_BACK;
+        if (in == 'B' || in == 'a') return IN_BACK;
         if (in == 'n') return IN_NEXT;
         if (in == 'p') return IN_PREV;
         if (in >= '0' && in <= '9') {
@@ -2204,7 +2229,8 @@ static bool goto_modal(int *page) {
     }
 }
 
-#define UPDATE_FILE SD_MOUNT_POINT "/firmware.bin"
+#define UPDATE_MAX 6
+#define UPDATE_ROW_H S(96)
 
 static void update_progress(int percent) {
     char s[40];
@@ -2238,6 +2264,49 @@ static bool transfer_ask(const char *title, const char *big, const char *small, 
         if (in != IN_TAP || tap_y < ASK_TOP) continue;
         const int row = (tap_y - ASK_TOP) / MENU_ROW_H;
         if (row <= 1) return row == 0;
+    }
+}
+
+// Pop-up chọn bản firmware để cài, vẽ đè lên màn Cài đặt: mọi file .bin ở thư mục gốc của thẻ nhớ là firmware của
+// RO-m4p (tối đa UPDATE_MAX), mỗi dòng có tên file và phiên bản. Có một bản cũng hiện để chọn. Trả về số bản tìm thấy;
+// chọn một bản thì path và version được ghi, không chọn (chạm ra ngoài, lùi, HOME) thì path rỗng.
+static int update_pick(char *path, size_t path_size, char *version, size_t version_size) {
+    static char names[UPDATE_MAX][160], versions[UPDATE_MAX][80];
+    int n = 0;
+    path[0] = 0;
+    DIR *d = opendir(SD_MOUNT_POINT);
+    for (struct dirent *e; d != NULL && n < UPDATE_MAX && (e = readdir(d)) != NULL;) {
+        const char *dot = strrchr(e->d_name, '.');
+        if (dot == NULL || strcasecmp(dot, ".bin") != 0 || e->d_name[0] == '.' || strlen(e->d_name) >= sizeof(names[0])) continue;
+        snprintf(path, path_size, SD_MOUNT_POINT "/%.159s", e->d_name);
+        if (update_check(path, versions[n], sizeof(versions[n]))) strcpy(names[n++], e->d_name);
+    }
+    if (d != NULL) closedir(d);
+    path[0] = 0;
+    if (n == 0) return 0;
+    const int h = POP_HEAD_H + n * UPDATE_ROW_H + 16, w = W - 40, x = 20, top = (H - h) / 2;
+    round_box(x - 4, top - 4, w + 8, h + 8, 16, 2, WHITE, KEEP);
+    gfx_text(hl->front_fb, x + 24, top + S(22), 30, "Chọn bản firmware", w - 48);
+    fill(x + 24, top + S(72), w - 48, 2, BLACK);
+    for (int k = 0; k < n; ++k) {
+        const int y = top + POP_HEAD_H + k * UPDATE_ROW_H;
+        gfx_text(hl->front_fb, x + 28, y + S(8), 30, names[k], w - 56);
+        gfx_text(hl->front_fb, x + 28, y + S(52), 22, versions[k], w - 56);
+        if (k + 1 < n) fill(x + 24, y + UPDATE_ROW_H - 1, w - 48, 1, BLACK);
+    }
+    refresh("update pick", page_waveform(), MODE_GC16, true);
+    ESP_LOGI(TAG, "update: %d firmware files on the card", n);
+    for (;;) {
+        const int in = list_input(top + POP_HEAD_H, UPDATE_ROW_H);
+        if (in == IN_HOME || in == IN_BACK) return n;
+        if (in != IN_TAP) continue;
+        const int k = tap_y >= top + POP_HEAD_H ? (tap_y - top - POP_HEAD_H) / UPDATE_ROW_H : -1;
+        if (tap_x >= x && tap_x < x + w && k >= 0 && k < n) {
+            snprintf(path, path_size, SD_MOUNT_POINT "/%s", names[k]);
+            snprintf(version, version_size, "%s", versions[k]);
+            ESP_LOGI(TAG, "update: picked %s", names[k]);
+        }
+        return n;  // chạm ra ngoài hộp = đóng
     }
 }
 
@@ -2559,7 +2628,7 @@ static void transfer_usb(void) {
                   5);
     text_wrap(32, y + 20, 24, "Trong lúc này máy dừng đọc sách và không dùng thẻ nhớ.", W - 64, 3);
     refresh("usb drive", page_waveform(), MODE_GC16, true);
-    for (char touch = 0; !usb_drive_ejected() && touch != 'H' && touch != 'R'; touch = touch_poll()) {
+    for (char touch = 0; !usb_drive_ejected() && touch != 'H' && touch != 'R' && !ai_poll(); touch = touch_poll()) {
         vTaskDelay(pdMS_TO_TICKS(POLL_MS));
         battery_poll(true);  // cắm cáp là bắt đầu sạc: tia sét hiện lên
     }
@@ -2704,8 +2773,8 @@ void app_main(void) {
     }
     if (page == 0 && lib_count == 0) page = open_book(SAMPLE);
     ESP_LOGI(TAG, "keys: Vol+/PREV = previous page, Vol-/NEXT = next page, HOME = library / back, "
-                  "tap left / middle / right third = previous / contents / next, AI short = light, "
-                  "AI hold = change clean interval, hold POWER 3 s = off, hold Vol+ and Vol- 3 s = crash test");
+                  "tap left / middle / right third = previous / contents / next, AI short = menu when reading / back elsewhere, "
+                  "AI hold = light,hold POWER 3 s = off, hold Vol+ and Vol- 3 s = crash test");
 
     int pattern = 1;
     const bool resumed = resume_take();  // lần trước máy tắt nguồn trong lúc ngủ: vào lại màn hình trước khi ngủ
@@ -2720,7 +2789,6 @@ void app_main(void) {
     }
     if (page == 0) page = 1;
 
-    btn_t k_ai = {.name = "AI", .long_ms = BOARD_BOOT_LONG_PRESS_MS};
     btn_t k_up = {.name = "Vol+"};
     btn_t k_down = {.name = "Vol-"};
     btn_t k_power = {.name = "POWER", .long_ms = BOARD_POWER_LONG_PRESS_MS};
@@ -2798,12 +2866,19 @@ void app_main(void) {
         }
         bool open_settings = ch == 'S' && screen != SCR_SETTINGS && screen != SCR_POPUP;
 
-        const key_event_t ai = key_update(&k_ai, gpio_get_level(BOOT_BUTTON_GPIO) == 0);
-        if (ai == KEY_SHORT) {
+        // Nút AI bấm ngắn (a từ cổng log): đang đọc thì mở menu, ở màn hình khác thì lùi một cấp. A = giữ nút AI.
+        if (ch == 'A') {
             light_on = !light_on;
             light_set(light_on);
         }
-        if (ai == KEY_LONG) cycle_clean = true;
+        bool ai_menu = false;
+        if (ai_poll() || ch == 'a') {
+            if (screen == SCR_READ) {
+                ai_menu = true;
+            } else {
+                go_back = true;
+            }
+        }
         if (cycle_clean && panel_ok && screen == SCR_READ) {
             clean_every_cycle();
             show_page(page, true);
@@ -2829,7 +2904,7 @@ void app_main(void) {
         const char touch = panel_ok ? touch_poll() : 0;
         // Tự ngủ khi không có thao tác nào trong set_sleep_after phút.
         static int64_t last_input_us;
-        if (ch > 0 || ai != KEY_NONE || up || down || !(in[1] & P1_POWER) || touch) last_input_us = esp_timer_get_time();
+        if (ch > 0 || gpio_get_level(BOOT_BUTTON_GPIO) == 0 || up || down || !(in[1] & P1_POWER) || touch) last_input_us = esp_timer_get_time();
         if (set_sleep_after > 0 && esp_timer_get_time() - last_input_us > (int64_t)set_sleep_after * 60 * 1000000) sleep_now = true;
         if (sleep_now && panel_ok) {
             // Ngủ: hiện màn hình ngủ, tắt đèn, chỉ còn chờ phím nguồn (cảm ứng không đánh thức; Vol và AI chỉ đánh
@@ -2906,7 +2981,10 @@ void app_main(void) {
             tap = false;
         }
         // Phím HOME về thẳng màn hình chính: pop-up đang mở thì đóng, rồi màn Cài đặt tự thoát ở dưới.
-        if (home && screen == SCR_POPUP) screen = SCR_SETTINGS;
+        if (home && screen == SCR_POPUP) {
+            screen = SCR_SETTINGS;
+            popup_menu = false;
+        }
         if (!panel_ok) continue;
 
         if (open_settings) {
@@ -2920,7 +2998,7 @@ void app_main(void) {
         static int64_t tap_at, menu_at;  // tap_at: lúc có lần chạm đang chờ, 0 = không chờ
         const int64_t now = esp_timer_get_time();
         if (screen != SCR_READ) tap_at = 0;
-        if (screen == SCR_READ && book_path[0] && ((tap && tap_at) || ch == 'm')) {
+        if (screen == SCR_READ && book_path[0] && ((tap && tap_at) || ch == 'm' || ai_menu)) {
             tap_at = 0;
             menu_at = now;
             show_menu();
@@ -3108,6 +3186,9 @@ void app_main(void) {
             } else if (row == MENU_SETTINGS) {
                 settings_from = SCR_READ;
                 show_settings();
+            } else if (row == MENU_ORIENT) {
+                popup_menu = true;
+                show_popup(SET_ORIENT);
             } else if (row == MENU_LIGHT) {
                 light_on = !light_on;
                 light_set(light_on);
@@ -3139,15 +3220,15 @@ void app_main(void) {
                 setting_set(row, !*settings[row].value);
                 show_settings();
             } else if (row == SET_UPDATE) {
-                char version[80], small[240];
+                char file[200], version[80], small[240];
                 const esp_app_desc_t *app = esp_app_get_description();
-                if (!update_check(UPDATE_FILE, version, sizeof(version))) {
+                if (update_pick(file, sizeof(file), version, sizeof(version)) == 0) {
                     transfer_alert("Cập nhật firmware", "Không thấy bản cập nhật",
-                                   "Chép file firmware.bin của RO-m4p vào thư mục gốc của thẻ nhớ rồi thử lại.");
-                } else {
-                    snprintf(small, sizeof(small), T("Trên thẻ: %s. Đang chạy: %.24s, %s %s."), version, app->version, app->date, app->time);
-                    if (transfer_ask("Cập nhật firmware", "Cài bản firmware trên thẻ nhớ?", small, "Cập nhật?")) {
-                        const char *failed = update_install(UPDATE_FILE, update_progress);
+                                   "Chép file .bin của firmware RO-m4p vào thư mục gốc của thẻ nhớ rồi thử lại.");
+                } else if (file[0] && !go_home) {
+                    snprintf(small, sizeof(small), T("Bản này: %s. Đang chạy: %.24s, %s %s."), version, app->version, app->date, app->time);
+                    if (transfer_ask("Cập nhật firmware", strrchr(file, '/') + 1, small, "Cập nhật?")) {
+                        const char *failed = update_install(file, update_progress);
                         if (failed == NULL) {
                             transfer_notice("Cập nhật firmware", "Đã cập nhật", "Máy đang khởi động lại…", "");
                             reader_close();
@@ -3212,7 +3293,20 @@ void app_main(void) {
                     if (popup_setting == SET_READ_FONT) font_apply(true);
                     if (light_on) light_set(true);
                 }
-                show_settings();
+                if (popup_menu) {
+                    // Pop-up mở từ menu khi đọc (hướng đọc sách): dàn trang lại nếu vừa đổi, rồi về trang sách.
+                    popup_menu = false;
+                    if (book_path[0] && layout_sig() != book_layout) {
+                        char again[sizeof(book_path)];
+                        snprintf(again, sizeof(again), "%s", book_path);
+                        const int reopened = open_book(again);
+                        if (reopened > 0) page = reopened;
+                    }
+                    screen = SCR_READ;
+                    show_page(page, true);
+                } else {
+                    show_settings();
+                }
             }
         }
 

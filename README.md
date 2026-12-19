@@ -109,7 +109,7 @@ python ..\tools\esptool-win.py --chip esp32s31 -p COM3 --before default-reset --
 
 ### Cập nhật không cần cáp
 
-Chép `build/ro_m4p.bin` vào thư mục gốc của thẻ nhớ với tên `firmware.bin`, rồi trên máy vào Cài đặt › Hệ thống › Cập nhật firmware từ thẻ nhớ. Mất khoảng nửa phút.
+Chép `build/ro_m4p.bin` vào thư mục gốc của thẻ nhớ (tên gì cũng được, miễn đuôi `.bin`; để được nhiều bản cùng lúc, tối đa 6), rồi trên máy vào Cài đặt › Hệ thống › Cập nhật firmware từ thẻ nhớ. Máy hiện pop-up liệt kê các bản firmware RO-m4p tìm thấy (tên file, phiên bản, ngày giờ dựng), kể cả khi chỉ có một bản; chạm một bản để chọn, máy hỏi lại rồi mới cài. Mất khoảng nửa phút.
 
 ### Xem log
 
@@ -214,8 +214,8 @@ Màn hình đang hiện được giữ trong biến `screen` (`SCR_READ`, `SCR_H
 |---|---|
 | POWER, bấm | Ngủ / thức |
 | POWER, giữ 3 giây | Tắt máy |
-| AI, bấm | Bật / tắt đèn |
-| AI, giữ | Đổi số trang giữa hai lần làm sạch màn hình |
+| AI, bấm | Đang đọc sách: mở menu (bấm lần nữa để đóng). Ở mọi màn hình khác: lùi một cấp |
+| AI, giữ nửa giây | Bật / tắt đèn, ở mọi màn hình |
 | Vol+ / Vol− | Trang trước / sau (đảo được trong Cài đặt) |
 | HOME (viền) | Về thẳng màn hình chính; từ màn hình chính về lại trang sách |
 | PREV / NEXT (viền) | Trang trước / sau |
@@ -231,7 +231,7 @@ Màn hình đang hiện được giữ trong biến `screen` (`SCR_READ`, `SCR_H
 
 ### Menu khi đọc
 
-Mục lục · Dấu trang · Đánh dấu / Bỏ dấu trang này · Thêm vào / Bỏ khỏi ưa thích · Đi tới… · Đèn · Làm sạch màn hình · Cài đặt · Xoá bộ đệm cuốn này. Về màn hình chính bằng phím HOME (menu không có dòng riêng cho việc này).
+Mục lục · Dấu trang · Đánh dấu / Bỏ dấu trang này · Thêm vào / Bỏ khỏi ưa thích · Đi tới… · Hướng đọc sách (pop-up Dọc / Ngang / Ngang đảo chiều) · Đèn (nút gạt) · Làm sạch màn hình · Cài đặt · Xoá bộ đệm cuốn này. Về màn hình chính bằng phím HOME (menu không có dòng riêng cho việc này).
 
 ### Chuyển file
 
@@ -264,7 +264,7 @@ Mục bật-tắt là nút gạt; mục nhiều lựa chọn có mũi tên và m
 /books/              sách (Thư viện đọc thư mục này)
 /fonts/              phông TTF/OTF thêm
 /waiting_screen/     ảnh cho màn hình ngủ
-/firmware.bin        nếu có: bản để cập nhật từ thẻ
+/*.bin               nếu có: các bản firmware để cập nhật từ thẻ
 /.ro-m4p/            dữ liệu của ROM
     recent.txt           các cuốn đọc gần đây
     favorites.txt        các cuốn ưa thích (tối đa 24)
@@ -335,6 +335,7 @@ Mỗi phần là `lệnh:số giây chờ`; log được ghi nối vào file.
 | `=N.` | Tới trang N của cuốn đang đọc |
 | `h` | Phím HOME |
 | `B` | Lùi một cấp (như vuốt phải) |
+| `a` / `A` | Nút AI bấm ngắn / giữ |
 | `m` | Mở menu khi đọc |
 | `S` | Mở Cài đặt |
 | `z` | Ngủ; `z` lần nữa = thức |
